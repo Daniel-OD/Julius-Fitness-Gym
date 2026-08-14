@@ -3,6 +3,10 @@
 use App\Filament\Resources\CheckIns\CheckInResource;
 use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Filament\Resources\Members\MemberResource;
+use App\Filament\Widgets\Office\OfficeExpiredSubscriptionsWidget;
+use App\Filament\Widgets\Office\OfficeExpiringSoonWidget;
+use App\Filament\Widgets\Office\OfficePresentNowWidget;
+use App\Filament\Widgets\Office\OfficeTodayStatsWidget;
 use App\Models\User;
 use Database\Seeders\EmployeeRoleSeeder;
 use Filament\Facades\Filament;
@@ -106,6 +110,46 @@ it('office panel does not register the shield roles resource', function (): void
     );
 
     expect($hasRoleResource)->toBeFalse();
+});
+
+/**
+ * The office panel allowlists its resources/widgets by hand (not auto-discovery)
+ * specifically so front-desk staff can't reach admin-only pages. That guarantee
+ * only holds as long as every *newly added* admin resource/widget is also
+ * deliberately excluded — nothing enforced that until this test. It fails loudly
+ * the moment a new app/Filament/Resources/**Resource.php file exists that isn't
+ * either CheckInResource or explicitly reviewed and added to $knownOfficeSafe.
+ */
+it('office panel excludes every admin resource discovered on disk except check-in', function (): void {
+    $discovered = collect(glob(app_path('Filament/Resources/*/*Resource.php')) ?: [])
+        ->map(function (string $path): string {
+            $name = basename($path, '.php');
+            $dir = basename(dirname($path));
+
+            return "App\\Filament\\Resources\\{$dir}\\{$name}";
+        })
+        ->filter(fn (string $class): bool => class_exists($class));
+
+    expect($discovered)->not->toBeEmpty();
+
+    $officeResources = Filament::getPanel('office')->getResources();
+
+    $leaked = $discovered
+        ->reject(fn (string $class): bool => $class === CheckInResource::class)
+        ->filter(fn (string $class): bool => in_array($class, $officeResources, true));
+
+    expect($leaked->values()->all())->toBe([]);
+});
+
+it('office panel registers exactly its four scoped widgets, nothing from admin', function (): void {
+    $widgets = Filament::getPanel('office')->getWidgets();
+
+    expect($widgets)->toEqualCanonicalizing([
+        OfficeTodayStatsWidget::class,
+        OfficePresentNowWidget::class,
+        OfficeExpiringSoonWidget::class,
+        OfficeExpiredSubscriptionsWidget::class,
+    ]);
 });
 
 // ─── Employee role seeder ─────────────────────────────────────────────────────

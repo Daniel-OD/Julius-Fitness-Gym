@@ -104,8 +104,8 @@ it('registers portal members as inactive until they get a subscription', functio
         'name' => 'Test Member',
         'email' => 'register-status@example.com',
         'contact' => '0712345678',
-        'password' => 'password123',
-        'password_confirmation' => 'password123',
+        'password' => 'Password123',
+        'password_confirmation' => 'Password123',
     ]);
 
     $member = Member::where('email', 'register-status@example.com')->first();

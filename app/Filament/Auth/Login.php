@@ -21,9 +21,16 @@ class Login extends BaseLogin
         if (Filament::auth()->check()) {
             $lockedPanelId = FilamentSession::authenticatedPanelId();
 
+            if ($lockedPanelId === null && $currentPanelId !== null) {
+                FilamentSession::lockToPanel($currentPanelId);
+                $lockedPanelId = $currentPanelId;
+            }
+
             if ($lockedPanelId === $currentPanelId) {
                 redirect()->intended($this->intendedUrlFor(Filament::auth()->user()));
 
+                // Stop here — the session is valid for this panel and must be
+                // preserved. Falling through would invalidate it via logout.
                 return;
             }
 
