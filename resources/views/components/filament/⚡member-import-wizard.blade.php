@@ -208,11 +208,26 @@ new class extends Component
             }
         }
 
-        $result = $this->importService()->importChunk(
-            $mappedRows,
-            $offset,
-            $this->duplicateAction,
-        );
+        try {
+            $result = $this->importService()->importChunk(
+                $mappedRows,
+                $offset,
+                $this->duplicateAction,
+            );
+        } catch (\Throwable $exception) {
+            $this->importing = false;
+            $this->clearImportCache();
+            $this->clearStoredFile();
+
+            Notification::make()
+                ->title(__('app.settings.import.errors.chunk_failed'))
+                ->body($exception->getMessage())
+                ->danger()
+                ->persistent()
+                ->send();
+
+            return ['done' => true, 'progress' => $this->importProgress, 'total' => $this->importTotal];
+        }
 
         $this->importedCount += $result->imported;
         $this->skippedCount += $result->skippedDuplicates;

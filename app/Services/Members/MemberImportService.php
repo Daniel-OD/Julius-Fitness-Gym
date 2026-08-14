@@ -242,6 +242,7 @@ class MemberImportService
             'goal' => 'fitness',
         ], fn (mixed $value): bool => $value !== null && $value !== '');
     }
+
     /**
      * @param  array<string, mixed>  $row
      */
@@ -283,7 +284,7 @@ class MemberImportService
         if (! $error && $this->subscriptionProvisioner->hasSubscriptionData($row)) {
             $planName = $this->normalizePlanName($row);
             $amount = $this->valueParser->parseAmount($row['plan_amount'] ?? null);
-            $error = $this->checkPlanIdentifier($planName, $amount);
+            $error = $this->checkPlanIdentifier($row, $planName, $amount);
         }
 
         return $error;
@@ -332,7 +333,7 @@ class MemberImportService
             : null;
     }
 
-    private function checkPlanIdentifier(?string $planName, $amount): ?string
+    private function checkPlanIdentifier(array $row, ?string $planName, $amount): ?string
     {
         if ($planName === null && $amount === null) {
             return __('app.settings.import.errors.missing_plan_identifier');
