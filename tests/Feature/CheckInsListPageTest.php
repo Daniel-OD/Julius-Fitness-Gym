@@ -68,5 +68,5 @@ it('exports the filtered check-ins as csv', function (): void {
         ->test(ListCheckIns::class)
         ->callTableAction('exportCsv')
         ->assertSuccessful()
-        ->assertDownload();
+        ->assertFileDownloaded();
 });

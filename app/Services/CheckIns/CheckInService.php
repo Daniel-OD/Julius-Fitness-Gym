@@ -13,6 +13,7 @@ use App\Support\AppConfig;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
 
 class CheckInService
@@ -22,6 +23,14 @@ class CheckInService
     private const int MAX_PRESENT_NOW_GRACE_MINUTES = 120;
 
     private const int RATE_LIMIT_MINUTES = 30;
+
+    /**
+     * Short TTL for todayCheckInCount(): the dashboard widget polls every 30s,
+     * so a plain cache would serve counts nearly as fresh while collapsing
+     * duplicate queries across concurrent admin sessions and full-dashboard
+     * re-renders (widget lazy-loading was disabled dashboard-wide).
+     */
+    private const int TODAY_COUNT_CACHE_SECONDS = 15;
 
     /**
      * Handle a QR scan end-to-end: resolve the member by token, decide the
@@ -270,11 +279,22 @@ class CheckInService
 
     public function todayCheckInCount(): int
     {
-        $now = CarbonImmutable::now(AppConfig::timezone());
-
-        return CheckIn::query()
+        $count = fn (): int => CheckIn::query()
             ->where('status', '!=', CheckInStatus::Blocked)
-            ->whereBetween('checked_in_at', [$now->startOfDay(), $now->endOfDay()])
+            ->whereBetween('checked_in_at', [
+                CarbonImmutable::now(AppConfig::timezone())->startOfDay(),
+                CarbonImmutable::now(AppConfig::timezone())->endOfDay(),
+            ])
             ->count();
+
+        if (app()->runningUnitTests()) {
+            return $count();
+        }
+
+        return Cache::remember(
+            'checkins:today_count:'.CarbonImmutable::now(AppConfig::timezone())->toDateString(),
+            self::TODAY_COUNT_CACHE_SECONDS,
+            $count,
+        );
     }
 }

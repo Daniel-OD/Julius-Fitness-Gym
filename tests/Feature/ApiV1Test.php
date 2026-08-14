@@ -73,6 +73,32 @@ it('login returns sanctum token', function (): void {
     ])->assertOk()->assertJsonStructure(['token']);
 });
 
+it('accepts a bearer token still within the configured expiration window', function (): void {
+    $user = User::factory()->create(['password' => bcrypt('password')]);
+
+    $token = postJson('/api/v1/auth/login', [
+        'email' => $user->email,
+        'password' => 'password',
+    ])->assertOk()->json('token');
+
+    $this->travel((int) config('sanctum.expiration') - 1)->minutes();
+
+    $this->withToken($token)->getJson('/api/v1/me')->assertOk();
+});
+
+it('rejects a bearer token once it is older than the configured expiration window', function (): void {
+    $user = User::factory()->create(['password' => bcrypt('password')]);
+
+    $token = postJson('/api/v1/auth/login', [
+        'email' => $user->email,
+        'password' => 'password',
+    ])->assertOk()->json('token');
+
+    $this->travel((int) config('sanctum.expiration') + 1)->minutes();
+
+    $this->withToken($token)->getJson('/api/v1/me')->assertUnauthorized();
+});
+
 it('login fails with wrong password', function (): void {
     $user = User::factory()->create(['password' => bcrypt('password')]);
 
