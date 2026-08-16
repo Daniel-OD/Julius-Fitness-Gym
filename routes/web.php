@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\GithubAuthController;
 use App\Http\Controllers\CheckinController;
 use App\Http\Controllers\ClientPortalController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\Member\AuthController as MemberAuthController;
 use App\Http\Controllers\Member\DashboardController as MemberDashboardController;
 use App\Http\Controllers\Member\ForgotPasswordController;
@@ -101,6 +102,9 @@ Route::middleware('auth')->group(function () {
 
     Route::get('members/{member}/qr', [MemberController::class, 'qr'])->name('web.members.qr');
     Route::get('members/{member}/qr/download', [MemberController::class, 'qrDownload'])->name('web.members.qr.download');
+
+    Route::get('invoices/{invoice}/preview', [InvoiceController::class, 'preview'])->name('invoices.preview');
+    Route::get('invoices/{invoice}/download', [InvoiceController::class, 'download'])->name('invoices.download');
 });
 
 require __DIR__.'/auth.php';
