@@ -10,6 +10,8 @@ use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
+use function Pest\Laravel\actingAs;
+
 uses(RefreshDatabase::class);
 
 function checkInsAdmin(): User
@@ -67,6 +69,5 @@ it('exports the filtered check-ins as csv', function (): void {
     Livewire::actingAs(checkInsAdmin())
         ->test(ListCheckIns::class)
         ->callTableAction('exportCsv')
-        ->assertSuccessful()
-        ->assertDownload();
+        ->assertFileDownloaded();
 });

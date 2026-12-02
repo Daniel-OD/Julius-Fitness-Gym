@@ -8,6 +8,8 @@ use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 
+use function Pest\Laravel\artisan;
+
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {

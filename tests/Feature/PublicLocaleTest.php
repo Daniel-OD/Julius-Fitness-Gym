@@ -5,6 +5,10 @@ use App\Models\Member;
 use App\Support\PublicLocale;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
+use function Pest\Laravel\from;
+use function Pest\Laravel\get;
+use function Pest\Laravel\withSession;
+
 uses(RefreshDatabase::class);
 
 it('renders homepage in romanian by default', function (): void {

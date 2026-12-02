@@ -12,6 +12,8 @@ use App\Support\Members\MemberImportDataset;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 
+use function Pest\Laravel\actingAs;
+
 uses(RefreshDatabase::class);
 
 function memberImportCsvPath(): string

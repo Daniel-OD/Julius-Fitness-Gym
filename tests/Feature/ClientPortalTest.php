@@ -11,6 +11,8 @@ use Carbon\CarbonImmutable;
 use Database\Seeders\ClientRoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
+use function Pest\Laravel\actingAs;
+
 uses(RefreshDatabase::class);
 
 function portalClientUser(?Member $member = null): User

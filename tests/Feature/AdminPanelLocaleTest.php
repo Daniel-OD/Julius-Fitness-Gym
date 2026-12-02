@@ -5,6 +5,8 @@ use App\Filament\Resources\Members\MemberResource;
 use App\Http\Middleware\SetAppLocale;
 use Filament\Facades\Filament;
 
+use function Pest\Laravel\actingAs;
+
 it('includes locale middleware on the admin panel stack', function (): void {
     expect(Filament::getPanel('admin')->getMiddleware())->toContain(SetAppLocale::class);
 });
