@@ -142,6 +142,23 @@ class CheckInService
     }
 
     /**
+     * Record a front-desk check-in, or return null if the member is already present.
+     */
+    public function createManualCheckIn(int $memberId): ?CheckIn
+    {
+        if ($this->hasOpenSession($memberId)) {
+            return null;
+        }
+
+        return CheckIn::create([
+            'member_id' => $memberId,
+            'subscription_id' => $this->activeSubscriptionFor($memberId)?->id,
+            'checked_in_at' => now(),
+            'method' => 'manual',
+        ]);
+    }
+
+    /**
      * The member's currently valid subscription, if any.
      */
     public function activeSubscriptionFor(int $memberId, ?Carbon $now = null): ?Subscription

@@ -4,6 +4,7 @@ use App\Enums\CheckInStatus;
 use App\Filament\Resources\CheckIns\Pages\ListCheckIns;
 use App\Models\CheckIn;
 use App\Models\Member;
+use App\Models\Subscription;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -70,4 +71,26 @@ it('exports the filtered check-ins as csv', function (): void {
         ->test(ListCheckIns::class)
         ->callTableAction('exportCsv')
         ->assertFileDownloaded();
+});
+
+it('records a manual check-in once while the member is present', function (): void {
+    $member = Member::factory()->create();
+    $subscription = Subscription::factory()->create([
+        'member_id' => $member->id,
+        'start_date' => now()->subDay()->toDateString(),
+        'end_date' => now()->addMonth()->toDateString(),
+        'status' => 'ongoing',
+    ]);
+
+    $page = Livewire::actingAs(checkInsAdmin())->test(ListCheckIns::class);
+
+    $page->callTableAction('manualCheckIn', data: ['member_id' => $member->id])->assertHasNoTableActionErrors();
+    $page->callTableAction('manualCheckIn', data: ['member_id' => $member->id]);
+
+    expect(CheckIn::query()->where('member_id', $member->id)->count())->toBe(1);
+
+    $checkIn = CheckIn::query()->where('member_id', $member->id)->firstOrFail();
+
+    expect($checkIn->method)->toBe('manual')
+        ->and($checkIn->subscription_id)->toBe($subscription->id);
 });

@@ -9,6 +9,7 @@ use App\Models\Member;
 use App\Models\Subscription;
 use App\Services\CheckIns\CheckInService;
 use App\Support\AppConfig;
+use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
 use Filament\Facades\Filament;
@@ -267,7 +268,7 @@ class CheckInResource extends Resource
 
                         Notification::make()
                             ->title(__('app.checkins.manual_checkin_done_for', ['name' => $member->name]))
-                            ->body($checkInService->activeSubscriptionFor($memberId)?->plan?->name ?? __('app.members.qr.no_subscription'))
+                            ->body($checkInService->activeSubscriptionFor($memberId)?->plan->name ?? __('app.members.qr.no_subscription'))
                             ->success()
                             ->send();
                     }),
