@@ -6,10 +6,13 @@ use App\Models\Invoice;
 use App\Support\Invoices\InvoiceDocument;
 use App\Support\Invoices\InvoiceDocumentNotRenderable;
 use App\Support\Invoices\InvoicePdfRenderer;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Response;
 
 class InvoiceController extends Controller
 {
+    use AuthorizesRequests;
+
     public function preview(Invoice $invoice, InvoicePdfRenderer $renderer): Response
     {
         $this->authorize('view', $invoice);

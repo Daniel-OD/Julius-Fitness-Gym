@@ -92,6 +92,28 @@ it('verifies account via signed link', function (): void {
     expect($member->fresh()->hasVerifiedEmail())->toBeTrue();
 });
 
+it('verifies account via the link sent in the notification', function (): void {
+    Notification::fake();
+
+    $member = Member::factory()->create([
+        'password' => 'password',
+        'email_verified_at' => null,
+    ]);
+
+    $member->sendEmailVerificationNotification();
+
+    $url = Notification::sent($member, MemberVerifyEmailNotification::class)
+        ->first()
+        ->toMail($member)
+        ->actionUrl;
+
+    actingAs($member, 'member')
+        ->get($url)
+        ->assertRedirect(route('member.dashboard'));
+
+    expect($member->fresh()->hasVerifiedEmail())->toBeTrue();
+});
+
 it('shows the login page', function (): void {
     get(route('member.login'))
         ->assertOk()
