@@ -191,3 +191,26 @@ CSV);
         ->and($result->subscriptionsCreated)->toBe(1)
         ->and(Subscription::query()->count())->toBe(1);
 });
+
+it('rejects a row with an invalid subscription value', function (string $field, string $errorKey): void {
+    $row = ['row_number' => 2, 'name' => 'Ana Pop', 'email' => 'ana@example.test', 'plan_name' => 'Lunar', $field => 'abc'];
+
+    $analysis = app(MemberImportService::class)->analyze([$row]);
+
+    expect($analysis->errorCount)->toBe(1)
+        ->and($analysis->rowErrors[0]['message'])->toBe(__("app.settings.import.errors.{$errorKey}"));
+})->with([
+    'amount' => ['plan_amount', 'invalid_plan_amount'],
+    'days' => ['plan_days', 'invalid_plan_days'],
+    'start date' => ['subscription_start', 'invalid_subscription_start'],
+    'end date' => ['subscription_end', 'invalid_subscription_end'],
+]);
+
+it('does not create a member from a row with an invalid subscription value', function (): void {
+    $row = ['row_number' => 2, 'name' => 'Ana Pop', 'email' => 'ana@example.test', 'plan_name' => 'Lunar', 'subscription_start' => 'abc'];
+
+    $result = app(MemberImportService::class)->importChunk([$row], 0, 'skip');
+
+    expect($result->failed)->toBe(1)
+        ->and(Member::query()->where('email', 'ana@example.test')->exists())->toBeFalse();
+});
