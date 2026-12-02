@@ -90,3 +90,21 @@ it('dispatches SendNewMemberNotification after plan selection', function (): voi
 
     Queue::assertPushed(SendNewMemberNotification::class, fn ($job): bool => $job->memberId === $member->id && $job->planId === $plan->id);
 });
+
+it('does not bill twice when the same pending plan is selected again', function (): void {
+    Queue::fake();
+
+    $member = verifiedMemberWithoutSubscription();
+    $plan = Plan::factory()->create(['status' => Status::Active]);
+
+    foreach (range(1, 2) as $attempt) {
+        $this->actingAs($member, 'member')
+            ->post(route('member.plans.select', $plan))
+            ->assertRedirect(route('member.dashboard'));
+    }
+
+    expect(Subscription::where('member_id', $member->id)->count())->toBe(1)
+        ->and(Invoice::count())->toBe(1);
+
+    Queue::assertPushed(SendNewMemberNotification::class, 1);
+});

@@ -23,6 +23,19 @@ class MemberPlanSelectionService
         abort_unless($plan->status === Status::Active, 404);
 
         $subscription = DB::transaction(function () use ($member, $plan): Subscription {
+            // Serialise concurrent requests (double clicks) for the same member.
+            Member::query()->whereKey($member->id)->lockForUpdate()->first();
+
+            $pending = Subscription::query()
+                ->where('member_id', $member->id)
+                ->where('plan_id', $plan->id)
+                ->where('status', Status::PendingPayment)
+                ->first();
+
+            if ($pending !== null) {
+                return $pending;
+            }
+
             $timezone = AppConfig::timezone();
             $today = Carbon::today($timezone)->toDateString();
             $endDate = Helpers::calculateSubscriptionEndDate($today, $plan->id);
@@ -47,7 +60,10 @@ class MemberPlanSelectionService
             return $subscription;
         });
 
-        SendNewMemberNotification::dispatch($member->id, $plan->id);
+        if ($subscription->wasRecentlyCreated) {
+            SendNewMemberNotification::dispatch($member->id, $plan->id);
+        }
+
         $this->planIntent->forget();
 
         return $subscription;
