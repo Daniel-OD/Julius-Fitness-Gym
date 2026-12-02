@@ -76,40 +76,6 @@ class AuthController extends Controller
         return redirect()->intended('/member/dashboard');
     }
 
-    public function showSetPassword(Request $request): View
-    {
-        return view('member.auth.set-password', [
-            'email' => $request->string('email')->toString() ?: old('email'),
-        ]);
-    }
-
-    public function setPassword(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'email' => ['required', 'string', 'email', 'exists:members,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
-
-        $member = Member::query()
-            ->where('email', $validated['email'])
-            ->whereNull('password')
-            ->first();
-
-        if (! $member) {
-            throw ValidationException::withMessages([
-                'email' => __('app.member_portal.password_already_set'),
-            ]);
-        }
-
-        $member->forceFill(['password' => $validated['password']])->save();
-
-        Auth::guard('member')->login($member);
-
-        $request->session()->regenerate();
-
-        return redirect()->intended('/member/dashboard');
-    }
-
     public function logout(Request $request): RedirectResponse
     {
         Auth::guard('member')->logout();

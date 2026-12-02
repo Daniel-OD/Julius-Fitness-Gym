@@ -1,9 +1,11 @@
 <?php
 
+use App\Contracts\SettingsRepository;
 use App\Models\Member;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 use function Pest\Laravel\deleteJson;
@@ -71,7 +73,7 @@ it('GET /api/v1/settings returns 403 without View:Settings', function (): void {
     getJson('/api/v1/settings')->assertForbidden();
 });
 
-it('PUT /api/v1/settings returns 403 without View:Settings', function (): void {
+it('PUT /api/v1/settings returns 403 without Update:Settings', function (): void {
     Sanctum::actingAs(unprivilegedUser());
 
     putJson('/api/v1/settings', [])->assertForbidden();
@@ -137,4 +139,66 @@ it('force-delete returns 403 without ForceDelete:Member permission', function ()
     $member->delete();
 
     deleteJson("/api/v1/members/{$member->id}/force")->assertForbidden();
+});
+
+/**
+ * @param  list<string>  $permissions
+ */
+function settingsUser(array $permissions): User
+{
+    $user = User::factory()->create();
+
+    foreach ($permissions as $permission) {
+        $user->givePermissionTo(Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'web']));
+    }
+
+    return $user;
+}
+
+function fakeMailSettings(): void
+{
+    app()->instance(SettingsRepository::class, new class implements SettingsRepository
+    {
+        private array $settings = ['mail' => ['smtp_password' => 'smtp-secret', 'resend_api_key' => 're_secret', 'smtp_host' => 'smtp.test']];
+
+        public function get(): array
+        {
+            return $this->settings;
+        }
+
+        public function put(array $settings): void
+        {
+            $this->settings = $settings;
+        }
+    });
+}
+
+it('GET /api/v1/settings never returns mail secrets', function (): void {
+    fakeMailSettings();
+    Sanctum::actingAs(settingsUser(['View:Settings']));
+
+    getJson('/api/v1/settings')
+        ->assertOk()
+        ->assertJsonPath('data.mail.smtp_host', 'smtp.test')
+        ->assertJsonPath('data.mail.smtp_password', '')
+        ->assertJsonPath('data.mail.resend_api_key', '');
+});
+
+it('PUT /api/v1/settings is forbidden with only View:Settings', function (): void {
+    fakeMailSettings();
+    Sanctum::actingAs(settingsUser(['View:Settings']));
+
+    putJson('/api/v1/settings', ['general' => ['gym_name' => 'x']])->assertForbidden();
+});
+
+it('PUT /api/v1/settings with Update:Settings keeps and hides mail secrets', function (): void {
+    fakeMailSettings();
+    Sanctum::actingAs(settingsUser(['Update:Settings']));
+
+    putJson('/api/v1/settings', ['general' => ['gym_name' => 'New']])
+        ->assertOk()
+        ->assertJsonPath('data.general.gym_name', 'New')
+        ->assertJsonPath('data.mail.smtp_password', '');
+
+    expect(app(SettingsRepository::class)->get()['mail']['smtp_password'])->toBe('smtp-secret');
 });

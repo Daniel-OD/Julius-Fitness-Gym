@@ -3,6 +3,7 @@
 use App\Models\Member;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\Models\Permission;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\get;
@@ -11,6 +12,7 @@ uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
     $this->user = User::factory()->create();
+    $this->user->givePermissionTo(Permission::firstOrCreate(['name' => 'View:Member', 'guard_name' => 'web']));
     actingAs($this->user);
 });
 
@@ -70,6 +72,14 @@ it('qr download returns svg attachment', function (): void {
         ->assertOk()
         ->assertHeader('content-type', 'image/svg+xml')
         ->assertSee('<svg', false);
+});
+
+it('qr routes are forbidden without permission to view members', function (): void {
+    actingAs(User::factory()->create());
+    $member = Member::factory()->create();
+
+    get(route('web.members.qr', $member))->assertForbidden();
+    get(route('web.members.qr.download', $member))->assertForbidden();
 });
 
 it('qr routes require authentication', function (): void {

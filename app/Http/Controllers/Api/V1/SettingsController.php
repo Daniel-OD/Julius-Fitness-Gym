@@ -19,10 +19,8 @@ class SettingsController extends ApiController
     {
         $this->requirePermission($request, 'View:Settings');
 
-        $settings = app(SettingsRepository::class)->get();
-
         return response()->json([
-            'data' => $settings,
+            'data' => $this->withoutSecrets(app(SettingsRepository::class)->get()),
         ]);
     }
 
@@ -31,7 +29,7 @@ class SettingsController extends ApiController
      */
     public function update(SettingsUpdateRequest $request): JsonResponse
     {
-        $this->requirePermission($request, 'View:Settings');
+        $this->requirePermission($request, 'Update:Settings');
         $repo = app(SettingsRepository::class);
         $existing = $repo->get();
         $validated = $request->validated();
@@ -41,7 +39,24 @@ class SettingsController extends ApiController
         $repo->put($updated);
 
         return response()->json([
-            'data' => $repo->get(),
+            'data' => $this->withoutSecrets($repo->get()),
         ]);
+    }
+
+    /**
+     * Blank the stored mail credentials, which must never leave the server.
+     *
+     * @param  array<string, mixed>  $settings
+     * @return array<string, mixed>
+     */
+    private function withoutSecrets(array $settings): array
+    {
+        foreach (['smtp_password', 'resend_api_key'] as $key) {
+            if (isset($settings['mail'][$key])) {
+                $settings['mail'][$key] = '';
+            }
+        }
+
+        return $settings;
     }
 }
