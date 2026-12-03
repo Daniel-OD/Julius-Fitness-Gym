@@ -87,7 +87,7 @@ class GymClassesController extends ApiController
         $memberModel = Member::where('user_id', $member->getAuthIdentifier())->firstOrFail();
 
         $bookings = ClassBooking::query()
-            ->with(['schedule.gymClass.instructor'])
+            ->with(['schedule.gymClass.instructor:id,name'])
             ->where('member_id', $memberModel->id)
             ->whereDate('booked_date', '>=', today())
             ->orderBy('booked_date')

@@ -6,10 +6,13 @@ use App\Filament\Resources\MemberWorkoutPlans\Pages\CreateMemberWorkoutPlan;
 use App\Filament\Resources\MemberWorkoutPlans\Pages\ListMemberWorkoutPlans;
 use App\Filament\Resources\MemberWorkoutPlans\Schemas\MemberWorkoutPlanForm;
 use App\Models\MemberWorkoutPlan;
+use App\Models\User;
+use App\Support\Fitness\InstructorAccess;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class MemberWorkoutPlanResource extends Resource
 {
@@ -45,6 +48,22 @@ class MemberWorkoutPlanResource extends Resource
             TextColumn::make('end_date')->date(),
             TextColumn::make('status')->badge(),
         ]);
+    }
+
+    /**
+     * Instructors only reach the plans of members assigned to them, on every
+     * page and not just the list.
+     *
+     * @return Builder<MemberWorkoutPlan>
+     */
+    #[\Override]
+    public static function getEloquentQuery(): Builder
+    {
+        $user = auth()->user();
+        $ids = $user instanceof User ? InstructorAccess::assignedMemberIds($user) : null;
+
+        return parent::getEloquentQuery()
+            ->when(is_array($ids), fn (Builder $query): Builder => $query->whereIn('member_id', $ids));
     }
 
     #[\Override]

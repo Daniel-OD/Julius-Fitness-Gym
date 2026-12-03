@@ -10,6 +10,7 @@ use App\Models\Member;
 use App\Models\NutritionPlan;
 use App\Models\WorkoutLog;
 use App\Models\WorkoutLogSet;
+use App\Rules\OwnWorkoutPlanDay;
 use App\Services\Fitness\NutritionMacroCalculator;
 use App\Services\Fitness\WorkoutPlanAssignmentService;
 use Illuminate\Http\RedirectResponse;
@@ -41,7 +42,7 @@ class MemberFitnessController extends Controller
         $member = auth('member')->user();
 
         $validated = $request->validate([
-            'plan_day_id' => ['nullable', 'integer', 'exists:workout_plan_days,id'],
+            'plan_day_id' => ['nullable', 'integer', new OwnWorkoutPlanDay($member->id)],
             'duration_minutes' => ['nullable', 'integer', 'min:1'],
             'notes' => ['nullable', 'string'],
             'sets' => ['nullable', 'array'],

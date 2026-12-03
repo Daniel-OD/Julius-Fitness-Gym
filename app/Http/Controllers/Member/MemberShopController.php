@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\Sale;
 use App\Services\Shop\SaleService;
+use App\Support\Billing\PaymentMethod;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class MemberShopController extends Controller
@@ -53,6 +55,10 @@ class MemberShopController extends Controller
 
     public function checkout(Request $request): RedirectResponse
     {
+        $validated = $request->validate([
+            'payment_method' => ['nullable', 'string', Rule::in(array_keys(PaymentMethod::options()))],
+        ]);
+
         $cart = session('member_shop_cart', []);
 
         if ($cart === []) {
@@ -67,7 +73,7 @@ class MemberShopController extends Controller
         try {
             $this->saleService->create([
                 'member_id' => auth('member')->id(),
-                'payment_method' => $request->input('payment_method', 'online'),
+                'payment_method' => $validated['payment_method'] ?? 'online',
                 'items' => $items,
             ]);
         } catch (\InvalidArgumentException $exception) {
