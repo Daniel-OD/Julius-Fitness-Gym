@@ -160,3 +160,24 @@ it('does not reset an approved or paid payroll period from the list page', funct
     expect($period->fresh()->status)->toBe($status)
         ->and($period->fresh()->approved_by)->toBe($approver->id);
 })->with([PayrollPeriodStatus::Approved, PayrollPeriodStatus::Paid]);
+
+it('rejects a second invoice for a subscription through the api', function (): void {
+    $invoice = Invoice::factory()->create();
+
+    $this->actingAs(adminPanelUser(), 'sanctum')
+        ->postJson('/api/v1/invoices', [
+            'subscription_id' => $invoice->subscription_id,
+            'date' => now()->toDateString(),
+            'subscription_fee' => 100,
+        ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('subscription_id');
+
+    $invoice->delete();
+
+    $this->postJson('/api/v1/invoices', [
+        'subscription_id' => $invoice->subscription_id,
+        'date' => now()->toDateString(),
+        'subscription_fee' => 100,
+    ])->assertUnprocessable()->assertJsonValidationErrors('subscription_id');
+});
