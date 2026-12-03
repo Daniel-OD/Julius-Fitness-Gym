@@ -51,6 +51,23 @@
                 </div>
             @endauth
         </div>
+        @if (auth('member')->user()?->hasVerifiedEmail())
+            <nav class="jf-safe-x mx-auto flex max-w-6xl gap-2 overflow-x-auto px-4 pb-3 sm:px-6">
+                @foreach ([
+                    'member.dashboard' => __('app.member_portal.nav_dashboard'),
+                    'member.classes.index' => __('app.classes.titles.weekly_schedule'),
+                    'member.fitness.workout-plan' => __('app.fitness.my_workout_plan'),
+                    'member.fitness.nutrition-plan' => __('app.fitness.my_nutrition_plan'),
+                    'member.fitness.food-log' => __('app.fitness.food_log'),
+                ] as $routeName => $label)
+                    <a href="{{ route($routeName) }}" @class([
+                        'whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
+                        'bg-zinc-900 text-white dark:bg-white dark:text-black' => request()->routeIs($routeName),
+                        'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-white/5' => ! request()->routeIs($routeName),
+                    ])>{{ $label }}</a>
+                @endforeach
+            </nav>
+        @endif
     </header>
 
     <main class="jf-safe-x jf-safe-b mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">

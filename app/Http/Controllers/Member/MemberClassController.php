@@ -31,12 +31,14 @@ class MemberClassController extends Controller
 
         $memberBookings = ClassBooking::query()
             ->where('member_id', $member->id)
-            ->whereBetween('booked_date', [
-                $weekStart->toDateString(),
-                $weekStart->copy()->addDays(6)->toDateString(),
+            ->whereNot('status', BookingStatus::Cancelled)
+            ->whereDate('booked_date', '>=', $weekStart->toDateString())
+            ->whereDate('booked_date', '<=', $weekStart->copy()->addDays(6)->toDateString())
+            ->get()
+            ->mapWithKeys(fn (ClassBooking $booking): array => [
+                $booking->booked_date->toDateString().'|'.$booking->class_schedule_id => true,
             ])
-            ->pluck('class_schedule_id', 'booked_date')
-            ->toArray();
+            ->all();
 
         $prevWeek = $weekStart->copy()->subWeek()->toDateString();
         $nextWeek = $weekStart->copy()->addWeek()->toDateString();

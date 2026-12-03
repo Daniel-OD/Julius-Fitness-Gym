@@ -100,7 +100,7 @@ class ClassBookingService
      */
     public function cancel(ClassBooking $booking, bool $allowPast = false): void
     {
-        if (! $allowPast && $booking->booked_date->isPast()) {
+        if (! $allowPast && $booking->booked_date->lt(today())) {
             throw ValidationException::withMessages([
                 'booking' => [__('app.classes.errors.cannot_cancel_past')],
             ]);

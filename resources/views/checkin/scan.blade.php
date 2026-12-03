@@ -1,6 +1,6 @@
 @php
     $tone = match ($status) {
-        'success' => [
+        'success', 'checkout_success' => [
             'icon' => '✅',
             'ring' => 'ring-emerald-500/30',
             'bg' => 'bg-emerald-500/10',

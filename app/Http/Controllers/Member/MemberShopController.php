@@ -22,7 +22,10 @@ class MemberShopController extends Controller
             ->orderBy('name')
             ->get();
 
-        $cart = session('member_shop_cart', []);
+        // Drop products that were deactivated or deleted after being added, as
+        // they are not listed and would otherwise block checkout for good.
+        $cart = array_intersect_key(session('member_shop_cart', []), array_flip($products->modelKeys()));
+        session(['member_shop_cart' => $cart]);
 
         return view('member.shop.index', compact('products', 'cart'));
     }

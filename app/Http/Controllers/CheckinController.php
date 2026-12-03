@@ -6,7 +6,6 @@ use App\Models\Member;
 use App\Services\CheckIns\CheckInResult;
 use App\Services\CheckIns\CheckInService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
@@ -29,16 +28,12 @@ class CheckInController extends Controller
     /**
      * Record checkout for a member's latest open check-in.
      */
-    public function checkout(Request $request, string $qrToken): JsonResponse|RedirectResponse
+    public function checkout(Request $request, string $qrToken): JsonResponse|Response
     {
         $member = Member::where('checkin_token', $qrToken)->first();
 
         if (! $member) {
-            if ($request->expectsJson()) {
-                return response()->json(['status' => 'error', 'message' => __('app.checkin.invalid_token')], 404);
-            }
-
-            return redirect()->back()->withErrors(['token' => __('app.checkin.invalid_token')]);
+            return $this->respond($request, new CheckInResult('error', __('app.checkin.invalid_token'), 404));
         }
 
         $checkIn = $this->checkIns->openSessionQuery($member->id)
@@ -46,11 +41,7 @@ class CheckInController extends Controller
             ->first();
 
         if (! $checkIn) {
-            if ($request->expectsJson()) {
-                return response()->json(['status' => 'error', 'message' => __('app.checkin.no_open_checkin')], 404);
-            }
-
-            return redirect()->back()->withErrors(['checkin' => __('app.checkin.no_open_checkin')]);
+            return $this->respond($request, new CheckInResult('error', __('app.checkin.no_open_checkin'), 404, $member));
         }
 
         $checkIn->update(['checked_out_at' => now()]);
@@ -63,7 +54,17 @@ class CheckInController extends Controller
             ]);
         }
 
-        return redirect()->back()->with('success', __('app.checkin.checkout_success', ['name' => $member->name]));
+        // Render the confirmation directly: redirecting back would reopen the
+        // scan URL, which records a new entry for the member.
+        return response()->view('checkin.scan', [
+            'status' => 'checkout_success',
+            'message' => __('app.checkin.checkout_success', ['name' => $member->name]),
+            'member' => $member,
+            'subscription' => null,
+            'checkIn' => null,
+            'qrToken' => $member->checkin_token,
+            'canCheckout' => false,
+        ]);
     }
 
     /**
