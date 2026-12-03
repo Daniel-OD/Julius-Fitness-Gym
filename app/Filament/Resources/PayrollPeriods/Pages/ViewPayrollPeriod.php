@@ -34,7 +34,7 @@ class ViewPayrollPeriod extends ViewRecord
                 ->icon('heroicon-o-arrow-path')
                 ->color('gray')
                 ->requiresConfirmation()
-                ->visible(fn (): bool => $this->record->status !== PayrollPeriodStatus::Approved)
+                ->visible(fn (): bool => $this->record->status === PayrollPeriodStatus::Draft)
                 ->action(function (PayrollService $payrollService): void {
                     $payrollService->generatePeriod(
                         $this->record->month,

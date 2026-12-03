@@ -59,7 +59,8 @@ class StaffProfile extends Model
 
     public static function nextEmployeeCode(): string
     {
-        $latest = static::query()
+        // Soft-deleted profiles still occupy their unique employee code.
+        $latest = static::withTrashed()
             ->where('employee_code', 'like', 'EMP-%')
             ->orderByDesc('id')
             ->value('employee_code');

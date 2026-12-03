@@ -66,6 +66,24 @@ class ClassBookingService
                 ]);
             }
 
+            // A cancelled or deleted booking still occupies the unique
+            // (member, schedule, date) slot, so it is revived instead.
+            $previous = ClassBooking::withTrashed()
+                ->where('member_id', $member->id)
+                ->where('class_schedule_id', $schedule->id)
+                ->whereDate('booked_date', $date)
+                ->first();
+
+            if ($previous !== null) {
+                if ($previous->trashed()) {
+                    $previous->restore();
+                }
+
+                $previous->update(['status' => BookingStatus::Booked]);
+
+                return $previous;
+            }
+
             return ClassBooking::query()->create([
                 'member_id' => $member->id,
                 'class_schedule_id' => $schedule->id,

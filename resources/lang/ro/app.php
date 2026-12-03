@@ -1253,6 +1253,11 @@ return [
             'download_payslip' => 'Descarcă fluturaș',
             'open_qr' => 'Deschide QR prezență',
         ],
+        'errors' => [
+            'profile_exists' => 'Există deja un profil de angajat pentru acest utilizator. Dacă a fost șters, restaurează-l din listă.',
+            'attendance_exists' => 'Există deja o pontare pentru acest utilizator la această dată (verifică și înregistrările șterse).',
+            'payroll_locked' => 'Această perioadă de salarizare este deja aprobată sau plătită și nu poate fi regenerată.',
+        ],
         'notifications' => [
             'payroll_generated' => 'Perioada de salarizare a fost generată.',
             'payroll_approved' => 'Perioada de salarizare a fost aprobată.',

@@ -26,10 +26,16 @@ class PayrollService
 
     public function generatePeriod(int $month, int $year, bool $force = false): PayrollPeriod
     {
-        $period = PayrollPeriod::query()->firstOrCreate(
+        // A soft-deleted period still occupies the unique (month, year) slot.
+        $period = PayrollPeriod::withTrashed()->firstOrCreate(
             ['month' => $month, 'year' => $year],
             ['status' => PayrollPeriodStatus::Draft],
         );
+
+        if ($period->trashed()) {
+            $period->restore();
+            $period->status = PayrollPeriodStatus::Draft;
+        }
 
         if (! $force && $period->status !== PayrollPeriodStatus::Draft) {
             return $period;
@@ -47,13 +53,20 @@ class PayrollService
         foreach ($profiles as $profile) {
             $calculation = $this->calculateForStaff($profile, $month, $year, $workingDays);
 
-            PayrollItem::query()->updateOrCreate(
+            $item = PayrollItem::withTrashed()->firstOrNew(
                 ['period_id' => $period->id, 'user_id' => $profile->user_id],
-                [
-                    ...$calculation,
-                    'status' => PayrollItemStatus::Draft,
-                ],
             );
+
+            $item->fill([
+                ...$calculation,
+                'status' => PayrollItemStatus::Draft,
+            ]);
+
+            if ($item->trashed()) {
+                $item->restore();
+            }
+
+            $item->save();
         }
 
         PayrollItem::query()
