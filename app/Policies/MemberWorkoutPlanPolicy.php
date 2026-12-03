@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Policies;
 
 use App\Models\MemberWorkoutPlan;
+use App\Policies\Concerns\ChecksFitnessMemberAccess;
 use Illuminate\Auth\Access\HandlesAuthorization;
 use Illuminate\Foundation\Auth\User as AuthUser;
 
 class MemberWorkoutPlanPolicy
 {
+    use ChecksFitnessMemberAccess;
     use HandlesAuthorization;
 
     public function viewAny(AuthUser $authUser): bool
@@ -19,7 +21,8 @@ class MemberWorkoutPlanPolicy
 
     public function view(AuthUser $authUser, MemberWorkoutPlan $memberWorkoutPlan): bool
     {
-        return $authUser->can('View:MemberWorkoutPlan');
+        return $authUser->can('View:MemberWorkoutPlan')
+            && $this->canAccessMember($authUser, $memberWorkoutPlan->member);
     }
 
     public function create(AuthUser $authUser): bool
@@ -29,12 +32,14 @@ class MemberWorkoutPlanPolicy
 
     public function update(AuthUser $authUser, MemberWorkoutPlan $memberWorkoutPlan): bool
     {
-        return $authUser->can('Update:MemberWorkoutPlan');
+        return $authUser->can('Update:MemberWorkoutPlan')
+            && $this->canAccessMember($authUser, $memberWorkoutPlan->member);
     }
 
     public function delete(AuthUser $authUser, MemberWorkoutPlan $memberWorkoutPlan): bool
     {
-        return $authUser->can('Delete:MemberWorkoutPlan');
+        return $authUser->can('Delete:MemberWorkoutPlan')
+            && $this->canAccessMember($authUser, $memberWorkoutPlan->member);
     }
 
     public function deleteAny(AuthUser $authUser): bool
@@ -44,12 +49,14 @@ class MemberWorkoutPlanPolicy
 
     public function restore(AuthUser $authUser, MemberWorkoutPlan $memberWorkoutPlan): bool
     {
-        return $authUser->can('Restore:MemberWorkoutPlan');
+        return $authUser->can('Restore:MemberWorkoutPlan')
+            && $this->canAccessMember($authUser, $memberWorkoutPlan->member);
     }
 
     public function forceDelete(AuthUser $authUser, MemberWorkoutPlan $memberWorkoutPlan): bool
     {
-        return $authUser->can('ForceDelete:MemberWorkoutPlan');
+        return $authUser->can('ForceDelete:MemberWorkoutPlan')
+            && $this->canAccessMember($authUser, $memberWorkoutPlan->member);
     }
 
     public function forceDeleteAny(AuthUser $authUser): bool
@@ -64,7 +71,8 @@ class MemberWorkoutPlanPolicy
 
     public function replicate(AuthUser $authUser, MemberWorkoutPlan $memberWorkoutPlan): bool
     {
-        return $authUser->can('Replicate:MemberWorkoutPlan');
+        return $authUser->can('Replicate:MemberWorkoutPlan')
+            && $this->canAccessMember($authUser, $memberWorkoutPlan->member);
     }
 
     public function reorder(AuthUser $authUser): bool

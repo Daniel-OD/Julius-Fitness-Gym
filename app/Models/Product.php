@@ -78,7 +78,7 @@ class Product extends Model
             return PHP_INT_MAX;
         }
 
-        return (int) ($this->stockLevel?->quantity ?? 0);
+        return (int) ($this->stockLevel->quantity ?? 0);
     }
 
     public function isLowStock(?int $threshold = null): bool

@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Policies;
 
 use App\Models\NutritionPlan;
+use App\Policies\Concerns\ChecksFitnessMemberAccess;
 use Illuminate\Auth\Access\HandlesAuthorization;
 use Illuminate\Foundation\Auth\User as AuthUser;
 
 class NutritionPlanPolicy
 {
+    use ChecksFitnessMemberAccess;
     use HandlesAuthorization;
 
     public function viewAny(AuthUser $authUser): bool
@@ -19,7 +21,8 @@ class NutritionPlanPolicy
 
     public function view(AuthUser $authUser, NutritionPlan $nutritionPlan): bool
     {
-        return $authUser->can('View:NutritionPlan');
+        return $authUser->can('View:NutritionPlan')
+            && $this->canAccessMember($authUser, $nutritionPlan->member);
     }
 
     public function create(AuthUser $authUser): bool
@@ -29,12 +32,14 @@ class NutritionPlanPolicy
 
     public function update(AuthUser $authUser, NutritionPlan $nutritionPlan): bool
     {
-        return $authUser->can('Update:NutritionPlan');
+        return $authUser->can('Update:NutritionPlan')
+            && $this->canAccessMember($authUser, $nutritionPlan->member);
     }
 
     public function delete(AuthUser $authUser, NutritionPlan $nutritionPlan): bool
     {
-        return $authUser->can('Delete:NutritionPlan');
+        return $authUser->can('Delete:NutritionPlan')
+            && $this->canAccessMember($authUser, $nutritionPlan->member);
     }
 
     public function deleteAny(AuthUser $authUser): bool
@@ -44,12 +49,14 @@ class NutritionPlanPolicy
 
     public function restore(AuthUser $authUser, NutritionPlan $nutritionPlan): bool
     {
-        return $authUser->can('Restore:NutritionPlan');
+        return $authUser->can('Restore:NutritionPlan')
+            && $this->canAccessMember($authUser, $nutritionPlan->member);
     }
 
     public function forceDelete(AuthUser $authUser, NutritionPlan $nutritionPlan): bool
     {
-        return $authUser->can('ForceDelete:NutritionPlan');
+        return $authUser->can('ForceDelete:NutritionPlan')
+            && $this->canAccessMember($authUser, $nutritionPlan->member);
     }
 
     public function forceDeleteAny(AuthUser $authUser): bool
@@ -64,7 +71,8 @@ class NutritionPlanPolicy
 
     public function replicate(AuthUser $authUser, NutritionPlan $nutritionPlan): bool
     {
-        return $authUser->can('Replicate:NutritionPlan');
+        return $authUser->can('Replicate:NutritionPlan')
+            && $this->canAccessMember($authUser, $nutritionPlan->member);
     }
 
     public function reorder(AuthUser $authUser): bool
