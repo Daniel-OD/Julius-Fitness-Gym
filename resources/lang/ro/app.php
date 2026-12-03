@@ -1486,6 +1486,8 @@ return [
             'cancelled' => 'Anulat',
         ],
         'errors' => [
+            'class_started' => 'Rezervările sunt închise: clasa a început deja.',
+            'no_membership' => 'Ai nevoie de un abonament activ care acoperă data clasei ca să rezervi.',
             'class_inactive' => 'Această clasă nu mai este activă.',
             'schedule_inactive' => 'Acest program nu mai este activ.',
             'date_mismatch' => 'Data selectată nu corespunde zilei clasei.',
@@ -1562,6 +1564,8 @@ return [
             'confirm' => 'Alegi :plan la :price? Se va emite o factură.',
         ],
         'classes' => [
+            'booking_closed' => 'Rezervări închise',
+            'membership_needed' => 'Abonament necesar pentru această dată',
             'previous_week' => 'Săptămâna anterioară',
             'next_week' => 'Săptămâna următoare',
             'jump_to_day' => 'Mergi la ziua',

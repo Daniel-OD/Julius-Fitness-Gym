@@ -1492,6 +1492,8 @@ return [
             'cancelled' => 'Cancelled',
         ],
         'errors' => [
+            'class_started' => 'Booking is closed: this class has already started.',
+            'no_membership' => 'You need an active subscription covering the class date to book.',
             'class_inactive' => 'This class is no longer active.',
             'schedule_inactive' => 'This schedule is no longer active.',
             'date_mismatch' => 'The selected date does not match the class day.',
@@ -1568,6 +1570,8 @@ return [
             'confirm' => 'Choose :plan for :price? An invoice will be created.',
         ],
         'classes' => [
+            'booking_closed' => 'Booking closed',
+            'membership_needed' => 'Subscription needed for this date',
             'previous_week' => 'Previous week',
             'next_week' => 'Next week',
             'jump_to_day' => 'Jump to day',

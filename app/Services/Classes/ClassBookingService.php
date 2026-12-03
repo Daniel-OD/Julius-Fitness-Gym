@@ -6,6 +6,8 @@ use App\Enums\BookingStatus;
 use App\Models\ClassBooking;
 use App\Models\ClassSchedule;
 use App\Models\Member;
+use App\Services\Members\MemberStatusSyncService;
+use App\Support\AppConfig;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -38,6 +40,18 @@ class ClassBookingService
             if ($schedule->day_of_week !== $date->dayOfWeek) {
                 throw ValidationException::withMessages([
                     'date' => [__('app.classes.errors.date_mismatch')],
+                ]);
+            }
+
+            if ($this->hasStarted($schedule, $date)) {
+                throw ValidationException::withMessages([
+                    'date' => [__('app.classes.errors.class_started')],
+                ]);
+            }
+
+            if (! $this->hasMembershipOn($member, $date)) {
+                throw ValidationException::withMessages([
+                    'date' => [__('app.classes.errors.no_membership')],
                 ]);
             }
 
@@ -94,6 +108,28 @@ class ClassBookingService
     }
 
     /**
+     * Whether the class held on that date has already begun, which closes booking.
+     */
+    public function hasStarted(ClassSchedule $schedule, Carbon $date): bool
+    {
+        $startsAt = Carbon::parse($date->toDateString().' '.$schedule->start_time, AppConfig::timezone());
+
+        return $startsAt->lte(Carbon::now(AppConfig::timezone()));
+    }
+
+    /**
+     * Whether the member holds a paid subscription covering the class date.
+     */
+    public function hasMembershipOn(Member $member, Carbon $date): bool
+    {
+        return $member->subscriptions()
+            ->whereDate('start_date', '<=', $date->toDateString())
+            ->whereDate('end_date', '>=', $date->toDateString())
+            ->whereNotIn('status', MemberStatusSyncService::NON_QUALIFYING_STATUSES)
+            ->exists();
+    }
+
+    /**
      * Cancel a booking. Members can only cancel upcoming bookings.
      *
      * @throws ValidationException
@@ -141,6 +177,7 @@ class ClassBookingService
                     'schedule' => $schedule,
                     'date' => $date->copy(),
                     'available_slots' => $this->getAvailableSlots($schedule, $date),
+                    'has_started' => $this->hasStarted($schedule, $date),
                 ];
             })->values();
 

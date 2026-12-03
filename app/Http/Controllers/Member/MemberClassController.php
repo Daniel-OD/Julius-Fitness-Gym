@@ -43,10 +43,16 @@ class MemberClassController extends Controller
                 $booking->booked_date->toDateString().'|'.$booking->class_schedule_id => $booking->id,
             ]);
 
+        $coveredDates = $schedule->flatten(1)
+            ->unique(fn (array $slot): string => $slot['date']->toDateString())
+            ->mapWithKeys(fn (array $slot): array => [
+                $slot['date']->toDateString() => $this->classBookingService->hasMembershipOn($member, $slot['date']),
+            ]);
+
         $prevWeek = $weekStart->copy()->subWeek()->toDateString();
         $nextWeek = $weekStart->copy()->addWeek()->toDateString();
 
-        return view('member.classes.index', compact('schedule', 'weekStart', 'prevWeek', 'nextWeek', 'memberBookings'));
+        return view('member.classes.index', compact('schedule', 'weekStart', 'prevWeek', 'nextWeek', 'memberBookings', 'coveredDates'));
     }
 
     public function book(Request $request): RedirectResponse

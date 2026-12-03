@@ -19,6 +19,7 @@ use App\Models\PayrollItem;
 use App\Models\PayrollPeriod;
 use App\Models\Shift;
 use App\Models\StaffProfile;
+use App\Models\Subscription;
 use App\Models\User;
 use App\Services\Classes\ClassBookingService;
 use App\Services\Hr\PayrollService;
@@ -81,6 +82,12 @@ it('revives a cancelled class booking when the member books the same slot again'
     $schedule = ClassSchedule::factory()->create();
     $member = Member::factory()->create();
     $date = now()->next($schedule->day_of_week)->startOfDay();
+    Subscription::factory()->create([
+        'member_id' => $member->id,
+        'start_date' => today()->toDateString(),
+        'end_date' => today()->addMonth()->toDateString(),
+        'status' => 'ongoing',
+    ]);
     $service = app(ClassBookingService::class);
 
     $booking = $service->book($member, $schedule, $date);

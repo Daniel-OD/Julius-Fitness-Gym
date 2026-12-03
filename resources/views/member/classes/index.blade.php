@@ -77,6 +77,8 @@
                                 $dateStr = $slot['date']->toDateString();
                                 $available = $slot['available_slots'];
                                 $bookingId = $memberBookings->get($dateStr.'|'.$classSchedule->id);
+                                $hasStarted = $slot['has_started'];
+                                $isCovered = $coveredDates->get($dateStr, false);
                                 $details = array_filter([
                                     $classSchedule->location,
                                     $gymClass->instructor?->name,
@@ -113,7 +115,12 @@
                                                 {{ __('app.member_ui.classes.cancel_booking') }}
                                             </x-member.button>
                                         </form>
-                                    @elseif (! $bookingId && ! $isPast && $available > 0)
+                                    @elseif (! $bookingId && $hasStarted && ! $isPast)
+                                        <p class="text-right text-sm text-zinc-600 dark:text-zinc-400">{{ __('app.member_ui.classes.booking_closed') }}</p>
+                                    @elseif (! $bookingId && ! $hasStarted && ! $isCovered)
+                                        <a href="{{ route('member.plans') }}"
+                                            class="inline-flex min-h-11 items-center text-right text-sm font-semibold text-brand-800 underline underline-offset-4 dark:text-brand-300">{{ __('app.member_ui.classes.membership_needed') }}</a>
+                                    @elseif (! $bookingId && ! $hasStarted && $available > 0)
                                         <form method="POST" action="{{ route('member.classes.book') }}" data-jf-form>
                                             @csrf
                                             <input type="hidden" name="schedule_id" value="{{ $classSchedule->id }}">
