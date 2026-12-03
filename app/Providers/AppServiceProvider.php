@@ -17,6 +17,7 @@ use Illuminate\Foundation\Console\AboutCommand;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -42,6 +43,7 @@ class AppServiceProvider extends ServiceProvider
             config(['session.secure' => true]);
         }
 
+        $this->constrainNumericRouteKeys();
         $this->configureRequestRootUrl();
         $this->ensureStorageDirectoriesExist();
         $this->configureLocalExecutionTimeLimit();
@@ -62,6 +64,20 @@ class AppServiceProvider extends ServiceProvider
             'Repository' => Studio::repository(),
             'Reference' => (string) config('studio.ref'),
         ]);
+    }
+
+    /**
+     * Non-numeric ids must 404: PostgreSQL raises a query error when they
+     * reach an integer key (SQLite silently matches nothing).
+     */
+    private function constrainNumericRouteKeys(): void
+    {
+        $parameters = [
+            'booking', 'enquiry', 'expense', 'followUp', 'invoice', 'member', 'plan',
+            'product', 'productId', 'sale', 'service', 'subscription', 'transaction', 'user',
+        ];
+
+        Route::patterns(array_fill_keys($parameters, '[0-9]{1,18}'));
     }
 
     /**

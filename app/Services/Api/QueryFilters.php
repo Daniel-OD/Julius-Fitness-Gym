@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
 
@@ -136,8 +137,20 @@ final class QueryFilters
                     }
 
                     $type = $rules[$key]['type'];
-                    if (in_array($type, ['date_range', 'datetime_range'], true) && str_contains($value, '..') && self::parseRange($value) === null) {
-                        $errors["filter.{$key}"][] = 'Range filters must use `from..to`.';
+                    if (in_array($type, ['date_range', 'datetime_range'], true)) {
+                        $range = self::parseRange($value);
+
+                        if (str_contains($value, '..') && $range === null) {
+                            $errors["filter.{$key}"][] = 'Range filters must use `from..to`.';
+                        } elseif (Validator::make(['dates' => $range ?? [$value]], ['dates.*' => 'date'])->fails()) {
+                            $errors["filter.{$key}"][] = 'Filter value must be a valid date.';
+                        }
+
+                        continue;
+                    }
+
+                    if (str_ends_with($rules[$key]['column'], '_id') && preg_match('/^\d{1,18}(,\d{1,18})*$/', $value) !== 1) {
+                        $errors["filter.{$key}"][] = 'Filter value must be a numeric id.';
                     }
                 }
             }
@@ -236,7 +249,7 @@ final class QueryFilters
 
         return $query->where(function (Builder $sub) use ($q, $columns): void {
             foreach ($columns as $column) {
-                $sub->orWhere($column, 'like', "%{$q}%");
+                $sub->orWhereLike($column, "%{$q}%");
             }
         });
     }

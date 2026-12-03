@@ -815,6 +815,12 @@ class Settings extends Page implements HasForms
      */
     public function restoreFromBackup(array $data): void
     {
+        if (DB::connection()->getDriverName() === 'pgsql') {
+            Notification::make()->title(__('app.notifications.restore_unsupported_driver'))->danger()->send();
+
+            return;
+        }
+
         $relPath = is_array($data['backup_zip']) ? ($data['backup_zip'][0] ?? '') : (string) ($data['backup_zip'] ?? '');
         $zipPath = storage_path('app/'.$relPath);
 

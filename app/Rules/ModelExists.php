@@ -35,6 +35,13 @@ final readonly class ModelExists implements ValidationRule
 
         $modelClass = $this->modelClass;
 
+        // PostgreSQL raises a query error when a non-numeric value meets an integer key.
+        if ((new $modelClass)->getKeyType() === 'int' && preg_match('/^\d{1,18}$/', (string) $value) !== 1) {
+            $fail(__('validation.exists', ['attribute' => $attribute]));
+
+            return;
+        }
+
         $exists = $modelClass::query()
             ->whereKey($value)
             ->exists();

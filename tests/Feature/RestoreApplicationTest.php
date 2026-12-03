@@ -22,6 +22,12 @@ function buildZip(string $path, array $entries): void
     $zip->close();
 }
 
+beforeEach(function (): void {
+    if (config('database.default') !== 'sqlite') {
+        $this->markTestSkipped('app:restore only supports SQLite.');
+    }
+});
+
 afterEach(function (): void {
     File::deleteDirectory(storage_path('app/testing-zips'));
 });
