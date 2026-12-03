@@ -4,6 +4,7 @@ namespace App\Observers;
 
 use App\Contracts\SettingsRepository;
 use App\Jobs\SendInvoicePaymentReceiptEmail;
+use App\Jobs\SendWhatsAppPaymentConfirmation;
 use App\Models\InvoiceTransaction;
 use App\Support\Data;
 use Illuminate\Support\Facades\Log;
@@ -32,17 +33,24 @@ class InvoiceTransactionObserver
 
         $settings = $this->settingsRepository->get();
 
-        if (
-            ! (bool) data_get($settings, 'notifications.email.enabled', false) ||
-            ! (bool) data_get($settings, 'notifications.email.auto_send_payment_receipt', false)
-        ) {
-            return;
-        }
-
         $invoiceTransaction->loadMissing('invoice.subscription.member');
 
         $invoiceId = $invoiceTransaction->invoice?->getKey();
         if (! $invoiceId) {
+            return;
+        }
+
+        // WhatsApp payment confirmation is independent of the email channel.
+        if ((bool) data_get($settings, 'notifications.whatsapp.enabled', false)) {
+            SendWhatsAppPaymentConfirmation::dispatch(
+                invoiceId: Data::int($invoiceId),
+            )->afterCommit();
+        }
+
+        if (
+            ! (bool) data_get($settings, 'notifications.email.enabled', false) ||
+            ! (bool) data_get($settings, 'notifications.email.auto_send_payment_receipt', false)
+        ) {
             return;
         }
 

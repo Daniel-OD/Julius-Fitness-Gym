@@ -26,9 +26,12 @@ composer.phar
 /storage/pail
 /storage/data/settingsData.json
 /vendor
+/database/*.sqlite
+/database/*.sqlite-journal
 /dist
 _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
 .env.bak*
+.aider*

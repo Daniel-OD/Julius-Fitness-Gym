@@ -15,7 +15,10 @@ it('renders homepage in romanian by default', function (): void {
     get(route('home'))
         ->assertOk()
         ->assertSee('Antrenează.')
-        ->assertSee('Servicii');
+        ->assertSee('Servicii')
+        ->assertSee('id="jf-critical"', false)
+        ->assertSee('width="36" height="36"', false)
+        ->assertSee('rel="stylesheet"', false);
 });
 
 it('switches homepage language via locale route', function (): void {

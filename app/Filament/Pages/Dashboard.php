@@ -11,6 +11,7 @@ use App\Filament\Widgets\Analytics\MembershipOverviewSubscriptionsTableWidget;
 use App\Filament\Widgets\Analytics\RecentTransactionsTableWidget;
 use App\Filament\Widgets\Billing\UninvoicedSubscriptionsTableWidget;
 use App\Filament\Widgets\GymOverviewStatsWidget;
+use App\Filament\Widgets\Shop\LowStockProductsWidget;
 use App\Filament\Widgets\TodayCheckinsStatsWidget;
 use App\Support\AppConfig;
 use Carbon\CarbonImmutable;
@@ -183,6 +184,11 @@ class Dashboard extends \Filament\Pages\Dashboard
             ]),
             Grid::make(1)->schema([
                 ...$this->getWidgetsSchemaComponents([
+                    LowStockProductsWidget::class,
+                ]),
+            ]),
+            Grid::make(1)->schema([
+                ...$this->getWidgetsSchemaComponents([
                     AtRiskMembersTableWidget::class,
                 ]),
             ]),
@@ -202,6 +208,10 @@ class Dashboard extends \Filament\Pages\Dashboard
      */
     public function ensureDefaultFilters(): void
     {
+        if (filled($this->defaultAction) || count($this->mountedActions ?? []) > 0) {
+            return;
+        }
+
         $period = is_string($this->filters['period'] ?? null) ? $this->filters['period'] : '';
 
         if ($period === 'ytd') {

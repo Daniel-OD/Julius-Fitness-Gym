@@ -5,6 +5,9 @@ namespace App\Providers\Filament;
 use App\Filament\Auth\ForcePasswordChange;
 use App\Filament\Auth\Login;
 use App\Filament\Office\Pages\Dashboard;
+use App\Filament\Office\Pages\MyAttendance;
+use App\Filament\Office\Pages\MyPayslips;
+use App\Filament\Office\Pages\RequestLeave;
 use App\Filament\Resources\CheckIns\CheckInResource;
 use App\Filament\Widgets\Office\OfficeExpiredSubscriptionsWidget;
 use App\Filament\Widgets\Office\OfficeExpiringSoonWidget;
@@ -40,6 +43,9 @@ class OfficePanelProvider extends AdminPanelProvider
             ->pages([
                 ForcePasswordChange::class,
                 Dashboard::class,
+                MyAttendance::class,
+                RequestLeave::class,
+                MyPayslips::class,
             ])
             ->widgets([
                 OfficeTodayStatsWidget::class,
@@ -61,6 +67,9 @@ class OfficePanelProvider extends AdminPanelProvider
         $items = $this->visibleNavigationItems([
             ...Dashboard::getNavigationItems(),
             ...CheckInResource::getNavigationItems(),
+            ...MyAttendance::getNavigationItems(),
+            ...RequestLeave::getNavigationItems(),
+            ...MyPayslips::getNavigationItems(),
             NavigationItem::make('reception-scan')
                 ->label(fn (): string => __('app.reception.open_scanner'))
                 ->icon('heroicon-o-qr-code')
