@@ -41,6 +41,9 @@
                 <span>{{ __('app.fields.total') }}</span>
                 <span class="tabular-nums">{{ Helpers::formatCurrency((float) $cartTotal) }}</span>
             </p>
+            <x-member.alert type="info" class="mb-3">
+                <p>{{ __('app.member_ui.shop.pay_at_reception') }}</p>
+            </x-member.alert>
             <form method="POST" action="{{ route('member.shop.checkout') }}" data-jf-form>
                 @csrf
                 <x-member.button size="lg" class="w-full"
@@ -57,7 +60,7 @@
         <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($products as $product)
                 @php
-                    $stock = $product->currentStock();
+                    $stock = $product->availableStock();
                     $inStock = ! $product->track_stock || $stock > 0;
                     $max = $product->track_stock ? max(1, $stock) : 99;
                     $image = collect($product->images)->first();
@@ -76,7 +79,7 @@
                             @if (! $inStock)
                                 <x-member.badge tone="red">{{ __('app.shop.out_of_stock') }}</x-member.badge>
                             @elseif ($product->track_stock)
-                                <x-member.badge :tone="$product->isLowStock() ? 'amber' : 'neutral'">{{ __('app.shop.stock_available', ['count' => $stock]) }}</x-member.badge>
+                                <x-member.badge :tone="$stock < (int) config('shop.low_stock_threshold', 5) ? 'amber' : 'neutral'">{{ __('app.shop.stock_available', ['count' => $stock]) }}</x-member.badge>
                             @endif
                         </div>
 

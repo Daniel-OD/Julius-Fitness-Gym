@@ -84,22 +84,82 @@ final class SaleService
         });
     }
 
+    /**
+     * Cancelling a pending order releases its reservation; cancelling a
+     * completed sale returns the goods to stock.
+     */
     public function cancel(Sale $sale): Sale
     {
-        if ($sale->status === SaleStatus::Cancelled) {
-            return $sale;
-        }
+        return DB::transaction(function () use ($sale): Sale {
+            $locked = Sale::query()->lockForUpdate()->findOrFail($sale->getKey());
 
-        if ($sale->status === SaleStatus::Completed) {
-            $this->restoreStockForCancelledSale($sale);
-        }
+            if ($locked->status === SaleStatus::Cancelled) {
+                return $locked;
+            }
 
-        $sale->update(['status' => SaleStatus::Cancelled]);
+            if ($locked->status === SaleStatus::Completed) {
+                $this->restoreStockForCancelledSale($locked);
+            }
 
-        return $sale->fresh();
+            $locked->update(['status' => SaleStatus::Cancelled]);
+            $sale->setRawAttributes($locked->getAttributes(), sync: true);
+
+            return $locked;
+        });
     }
 
     /**
+     * Complete a pending order once payment has been taken at the desk.
+     */
+    public function markPaid(Sale $sale, ?User $cashier = null, string $paymentMethod = 'cash'): Sale
+    {
+        return DB::transaction(function () use ($sale, $cashier, $paymentMethod): Sale {
+            $locked = Sale::query()->lockForUpdate()->findOrFail($sale->getKey());
+
+            if ($locked->status !== SaleStatus::Pending) {
+                throw new InvalidArgumentException(__('app.shop.errors.not_pending'));
+            }
+
+            $items = $locked->items()->get();
+
+            if ($items->isEmpty()) {
+                throw new InvalidArgumentException(__('app.shop.errors.no_items'));
+            }
+
+            $quantities = $items->groupBy('product_id')->map(fn (Collection $lines): int => (int) $lines->sum('quantity'));
+            $products = Product::query()->whereKey($quantities->keys()->all())->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $products->load('stockLevel');
+
+            foreach ($quantities as $productId => $quantity) {
+                $product = $products->get($productId);
+
+                if (! $product instanceof Product) {
+                    throw new InvalidArgumentException(__('app.shop.errors.invalid_products'));
+                }
+
+                // Physical stock: this order's own reservation must not count against it.
+                if ($product->track_stock && $product->currentStock() < $quantity) {
+                    throw new InvalidArgumentException(__('app.shop.errors.insufficient_stock', [
+                        'product' => $product->name,
+                        'available' => $product->currentStock(),
+                    ]));
+                }
+            }
+
+            $locked->update([
+                'status' => SaleStatus::Completed,
+                'payment_method' => PaymentMethod::normalize($paymentMethod),
+                'user_id' => $cashier->id ?? $locked->user_id,
+            ]);
+
+            return $locked->fresh(['items.product', 'member', 'cashier']);
+        });
+    }
+
+    /**
+     * Load the sold products, locking their rows until the surrounding
+     * transaction ends so concurrent checkouts cannot sell the same units.
+     *
      * @param  Collection<int, array{product_id: int, quantity: int}>  $items
      * @return Collection<int, Product>
      */
@@ -111,6 +171,8 @@ final class SaleService
             ->with('stockLevel')
             ->whereIn('id', $ids)
             ->where('is_active', true)
+            ->orderBy('id')
+            ->lockForUpdate()
             ->get()
             ->keyBy('id');
 
@@ -127,9 +189,11 @@ final class SaleService
      */
     public function validateStock(Collection $items, Collection $products): void
     {
-        foreach ($items as $item) {
-            $productId = (int) $item['product_id'];
-            $quantity = max(1, (int) $item['quantity']);
+        $quantities = $items
+            ->groupBy(fn (array $item): int => (int) $item['product_id'])
+            ->map(fn (Collection $lines): int => (int) $lines->sum(fn (array $item): int => max(1, (int) $item['quantity'])));
+
+        foreach ($quantities as $productId => $quantity) {
             /** @var Product|null $product */
             $product = $products->get($productId);
 
@@ -141,10 +205,12 @@ final class SaleService
                 continue;
             }
 
-            if ($product->currentStock() < $quantity) {
+            $available = $product->availableStock();
+
+            if ($available < $quantity) {
                 throw new InvalidArgumentException(__('app.shop.errors.insufficient_stock', [
                     'product' => $product->name,
-                    'available' => $product->currentStock(),
+                    'available' => $available,
                 ]));
             }
         }

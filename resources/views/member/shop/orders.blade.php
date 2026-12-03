@@ -26,9 +26,12 @@
                                 <p class="text-sm text-zinc-600 dark:text-zinc-400">{{ $sale->created_at?->translatedFormat('d M Y, H:i') }}</p>
                             </div>
                             @if ($sale->status)
-                                <x-member.badge :tone="match ($sale->status) { SaleStatus::Completed => 'green', SaleStatus::Pending => 'amber', default => 'neutral' }">{{ $sale->status->getLabel() }}</x-member.badge>
+                                <x-member.badge :tone="match ($sale->status) { SaleStatus::Completed => 'green', SaleStatus::Pending => 'amber', default => 'neutral' }">{{ $sale->status === SaleStatus::Pending ? __('app.member_ui.shop.awaiting_payment') : $sale->status->getLabel() }}</x-member.badge>
                             @endif
                         </div>
+                        @if ($sale->status === SaleStatus::Pending)
+                            <p class="mt-3 text-sm text-amber-900 dark:text-amber-200">{{ __('app.member_ui.shop.pending_help') }}</p>
+                        @endif
                         <ul class="mt-3 divide-y divide-zinc-200 text-sm dark:divide-white/10">
                             @foreach ($sale->items as $item)
                                 <li class="flex justify-between gap-4 py-2">

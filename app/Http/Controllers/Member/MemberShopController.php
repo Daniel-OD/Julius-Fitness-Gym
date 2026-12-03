@@ -2,14 +2,13 @@
 
 namespace App\Http\Controllers\Member;
 
+use App\Enums\SaleStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\Sale;
 use App\Services\Shop\SaleService;
-use App\Support\Billing\PaymentMethod;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class MemberShopController extends Controller
@@ -20,6 +19,7 @@ class MemberShopController extends Controller
     {
         $products = Product::query()
             ->with('stockLevel')
+            ->withReservedQuantity()
             ->where('is_active', true)
             ->orderBy('name')
             ->get();
@@ -56,12 +56,12 @@ class MemberShopController extends Controller
         return redirect()->route('member.shop.index');
     }
 
-    public function checkout(Request $request): RedirectResponse
+    /**
+     * Placing an order only reserves the goods: it stays pending until staff
+     * take payment at reception.
+     */
+    public function checkout(): RedirectResponse
     {
-        $validated = $request->validate([
-            'payment_method' => ['nullable', 'string', Rule::in(array_keys(PaymentMethod::options()))],
-        ]);
-
         $cart = session('member_shop_cart', []);
 
         if ($cart === []) {
@@ -76,7 +76,8 @@ class MemberShopController extends Controller
         try {
             $this->saleService->create([
                 'member_id' => auth('member')->id(),
-                'payment_method' => $validated['payment_method'] ?? 'online',
+                'payment_method' => 'cash',
+                'status' => SaleStatus::Pending->value,
                 'items' => $items,
             ]);
         } catch (\InvalidArgumentException $exception) {
