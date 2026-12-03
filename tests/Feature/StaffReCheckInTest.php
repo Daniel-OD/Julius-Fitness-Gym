@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\AttendanceStatus;
 use App\Models\Attendance;
 use App\Models\StaffProfile;
 use App\Services\Hr\AttendanceService;
@@ -42,4 +43,36 @@ it('clears the prior check_out when staff re-checks in the same day', function (
     expect($attendance->check_out)->toBeNull()
         ->and($attendance->check_in->format('H:i'))->toBe('15:00')
         ->and($attendance->workedHours())->toBe(0.0);
+});
+
+it('lets staff check in when only a record without a check-in time exists for today', function (): void {
+    $profile = StaffProfile::factory()->create();
+    $token = $profile->attendance_token;
+    Attendance::factory()->create([
+        'user_id' => $profile->user_id,
+        'date' => now()->toDateString(),
+        'check_in' => null,
+        'check_out' => null,
+        'status' => AttendanceStatus::Absent,
+    ]);
+
+    $result = app(AttendanceService::class)->recordScan($token);
+
+    expect($result->result)->toBe('success')
+        ->and(Attendance::query()->where('user_id', $profile->user_id)->sole()->check_in)->not->toBeNull();
+});
+
+it('does not overwrite the check-out time on a second check-out', function (): void {
+    $profile = StaffProfile::factory()->create();
+    $token = $profile->attendance_token;
+    $service = app(AttendanceService::class);
+
+    $service->recordScan($token);
+    $service->recordCheckout($token);
+    $first = Attendance::query()->where('user_id', $profile->user_id)->sole()->check_out;
+
+    Carbon::setTestNow(Carbon::parse('2026-06-02 15:00:00', 'Europe/Bucharest'));
+
+    expect($service->recordCheckout($token)->httpStatus)->toBe(404)
+        ->and(Attendance::query()->where('user_id', $profile->user_id)->sole()->check_out->equalTo($first))->toBeTrue();
 });

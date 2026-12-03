@@ -35,7 +35,7 @@ class AttendanceService
 
         $open = $this->openAttendanceQuery($user->id, $today)->first();
 
-        if ($open !== null && $open->check_out === null) {
+        if ($open?->check_in !== null && $open->check_out === null) {
             return new StaffAttendanceResult(
                 'already_checked_in',
                 __('app.hr.checkin.already_checked_in', ['name' => $user->name]),
@@ -97,7 +97,7 @@ class AttendanceService
         $now = Carbon::now(AppConfig::timezone());
         $attendance = $this->openAttendanceQuery($user->id, $now->toDateString())->first();
 
-        if ($attendance === null || $attendance->check_in === null) {
+        if ($attendance === null || $attendance->check_in === null || $attendance->check_out !== null) {
             return new StaffAttendanceResult(
                 'error',
                 __('app.hr.checkin.no_open_checkin'),
