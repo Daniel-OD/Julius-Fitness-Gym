@@ -44,7 +44,6 @@ class AppServiceProvider extends ServiceProvider
         }
 
         $this->constrainNumericRouteKeys();
-        $this->configureRequestRootUrl();
         $this->ensureStorageDirectoriesExist();
         $this->configureLocalExecutionTimeLimit();
         $this->configureMailFromSettings();
@@ -78,28 +77,6 @@ class AppServiceProvider extends ServiceProvider
         ];
 
         Route::patterns(array_fill_keys($parameters, '[0-9]{1,18}'));
-    }
-
-    /**
-     * Keep generated URLs on the host the user is actually visiting.
-     *
-     * When APP_URL does not match the browser host (Render custom domains, or
-     * local Herd at julius-fitness-gym.test while APP_URL still says test.test),
-     * sidebar links leave the session cookie behind and bounce back to login.
-     */
-    private function configureRequestRootUrl(): void
-    {
-        if ($this->app->runningInConsole() || $this->app->runningUnitTests()) {
-            return;
-        }
-
-        $request = request();
-
-        if ($request->getHost() === '') {
-            return;
-        }
-
-        URL::forceRootUrl($request->getSchemeAndHttpHost());
     }
 
     private function ensureStorageDirectoriesExist(): void
