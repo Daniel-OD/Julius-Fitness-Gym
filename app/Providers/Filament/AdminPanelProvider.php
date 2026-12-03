@@ -116,6 +116,12 @@ class AdminPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
             ->renderHook(
+                PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
+                fn (): HtmlString => new HtmlString(
+                    view('filament.auth.staff-login-links')->render()
+                ),
+            )
+            ->renderHook(
                 PanelsRenderHook::PAGE_HEADER_WIDGETS_BEFORE,
                 fn (): HtmlString => new HtmlString(
                     Blade::render('<x-filament.admin-guide-banner />')
