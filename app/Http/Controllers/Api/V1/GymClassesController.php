@@ -35,6 +35,8 @@ class GymClassesController extends ApiController
      */
     public function schedule(Request $request): JsonResponse
     {
+        $request->validate(['week' => ['nullable', 'date']]);
+
         $weekStart = $request->filled('week')
             ? Carbon::parse($request->input('week'))->startOfWeek(Carbon::SUNDAY)
             : Carbon::now()->startOfWeek(Carbon::SUNDAY);

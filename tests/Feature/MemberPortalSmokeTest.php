@@ -122,3 +122,17 @@ it('confirms a browser checkout without recording a new entry', function (): voi
         ->assertNotFound()
         ->assertSee(__('app.checkin.no_open_checkin'));
 });
+
+it('falls back to the current week when the week parameter is not a date', function (string $query): void {
+    $this->actingAs(portalMember(), 'member')
+        ->get(route('member.classes.index').'?'.$query)
+        ->assertOk()
+        ->assertViewHas('weekStart', fn ($weekStart): bool => $weekStart->isSameDay(now()->startOfWeek(0)));
+})->with(['week=abc', 'week=2026-13-45', 'week[]=2026-01-01']);
+
+it('rejects an invalid week on the class schedule api', function (string $query): void {
+    $this->actingAs(adminPanelUser(), 'sanctum')
+        ->getJson('/api/v1/classes/schedule?'.$query)
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('week');
+})->with(['week=abc', 'week[]=2026-01-01']);
