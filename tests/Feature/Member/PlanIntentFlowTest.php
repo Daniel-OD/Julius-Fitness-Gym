@@ -42,8 +42,8 @@ it('creates subscription and invoice after email verification when plan was inte
         'name' => 'Test Member',
         'email' => 'intent@example.com',
         'contact' => '0712345678',
-        'password' => 'password123',
-        'password_confirmation' => 'password123',
+        'password' => 'Password123',
+        'password_confirmation' => 'Password123',
     ])->assertRedirect(route('member.verify-email'));
 
     $member = Member::where('email', 'intent@example.com')->firstOrFail();

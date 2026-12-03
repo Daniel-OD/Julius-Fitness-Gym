@@ -180,6 +180,7 @@ return [
                 'invalid_email' => 'Adresă email invalidă.',
                 'invalid_dob' => 'Dată naștere invalidă.',
                 'file_unavailable' => 'Fișierul de import nu mai este disponibil. Te rugăm să îl încarci din nou.',
+                'chunk_failed' => 'A apărut o eroare neașteptată la importul rândurilor. Te rugăm să încerci din nou.',
                 'missing_plan_identifier' => 'Rândul cu abonament trebuie să aibă nume plan sau cost.',
                 'invalid_plan_amount' => 'Cost / preț invalid.',
                 'invalid_plan_days' => 'Durată abonament (zile) invalidă.',

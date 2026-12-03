@@ -8,10 +8,12 @@ use App\Jobs\SendGraceEntryNotification;
 use App\Models\CheckIn;
 use App\Models\Member;
 use App\Models\Subscription;
+use App\Services\Members\MemberStatusSyncService;
 use App\Support\AppConfig;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
 
 class CheckInService
@@ -21,6 +23,14 @@ class CheckInService
     private const int MAX_PRESENT_NOW_GRACE_MINUTES = 120;
 
     private const int RATE_LIMIT_MINUTES = 30;
+
+    /**
+     * Short TTL for todayCheckInCount(): the dashboard widget polls every 30s,
+     * so a plain cache would serve counts nearly as fresh while collapsing
+     * duplicate queries across concurrent admin sessions and full-dashboard
+     * re-renders (widget lazy-loading was disabled dashboard-wide).
+     */
+    private const int TODAY_COUNT_CACHE_SECONDS = 15;
 
     /**
      * Handle a QR scan end-to-end: resolve the member by token, decide the
@@ -169,16 +179,21 @@ class CheckInService
             ->where('member_id', $memberId)
             ->whereDate('start_date', '<=', $today)
             ->whereDate('end_date', '>=', $today)
-            ->whereNotIn('status', ['cancelled', 'renewed'])
+            ->whereNotIn('status', MemberStatusSyncService::NON_QUALIFYING_STATUSES)
             ->latest('end_date')
             ->first();
     }
 
+    /**
+     * The member's most recent subscription regardless of expiry — deliberately
+     * includes 'expired' (unlike {@see self::activeSubscriptionFor()}) since this
+     * is used to find a just-expired subscription for one-time grace-entry checks.
+     */
     private function latestSubscriptionFor(int $memberId): ?Subscription
     {
         return Subscription::query()
             ->where('member_id', $memberId)
-            ->whereNotIn('status', ['cancelled', 'renewed'])
+            ->whereNotIn('status', ['cancelled', 'renewed', 'pending_payment'])
             ->latest('end_date')
             ->first();
     }
@@ -281,11 +296,22 @@ class CheckInService
 
     public function todayCheckInCount(): int
     {
-        $now = CarbonImmutable::now(AppConfig::timezone());
-
-        return CheckIn::query()
+        $count = fn (): int => CheckIn::query()
             ->where('status', '!=', CheckInStatus::Blocked)
-            ->whereBetween('checked_in_at', [$now->startOfDay(), $now->endOfDay()])
+            ->whereBetween('checked_in_at', [
+                CarbonImmutable::now(AppConfig::timezone())->startOfDay(),
+                CarbonImmutable::now(AppConfig::timezone())->endOfDay(),
+            ])
             ->count();
+
+        if (app()->runningUnitTests()) {
+            return $count();
+        }
+
+        return Cache::remember(
+            'checkins:today_count:'.CarbonImmutable::now(AppConfig::timezone())->toDateString(),
+            self::TODAY_COUNT_CACHE_SECONDS,
+            $count,
+        );
     }
 }

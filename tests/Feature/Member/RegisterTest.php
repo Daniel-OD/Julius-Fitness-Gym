@@ -26,8 +26,8 @@ it('registers a new member with valid data', function (): void {
         'name' => 'Test Member',
         'email' => 'test@example.com',
         'contact' => '0712345678',
-        'password' => 'password123',
-        'password_confirmation' => 'password123',
+        'password' => 'Password123',
+        'password_confirmation' => 'Password123',
     ])->assertRedirect(route('member.verify-email'));
 
     assertDatabaseHas('members', ['email' => 'test@example.com']);
@@ -45,8 +45,8 @@ it('flashes a status message after registration that is displayed on the verify-
         'name' => 'Test Member',
         'email' => 'test@example.com',
         'contact' => '0712345678',
-        'password' => 'password123',
-        'password_confirmation' => 'password123',
+        'password' => 'Password123',
+        'password_confirmation' => 'Password123',
     ])->assertSessionHas('status', __('app.member.auth.verify_before_continue'));
 
     get(route('member.verify-email'))
@@ -61,8 +61,8 @@ it('rejects duplicate email on registration', function (): void {
         'name' => 'Another',
         'email' => 'existing@example.com',
         'contact' => '0712345678',
-        'password' => 'password123',
-        'password_confirmation' => 'password123',
+        'password' => 'Password123',
+        'password_confirmation' => 'Password123',
     ])->assertSessionHasErrors('email');
 });
 
@@ -73,8 +73,8 @@ it('sends verification email after registration', function (): void {
         'name' => 'Test Member',
         'email' => 'test@example.com',
         'contact' => '0712345678',
-        'password' => 'password123',
-        'password_confirmation' => 'password123',
+        'password' => 'Password123',
+        'password_confirmation' => 'Password123',
     ]);
 
     $member = Member::where('email', 'test@example.com')->first();

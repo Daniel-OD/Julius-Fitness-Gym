@@ -208,11 +208,26 @@ new class extends Component
             }
         }
 
-        $result = $this->importService()->importChunk(
-            $mappedRows,
-            $offset,
-            $this->duplicateAction,
-        );
+        try {
+            $result = $this->importService()->importChunk(
+                $mappedRows,
+                $offset,
+                $this->duplicateAction,
+            );
+        } catch (\Throwable $exception) {
+            $this->importing = false;
+            $this->clearImportCache();
+            $this->clearStoredFile();
+
+            Notification::make()
+                ->title(__('app.settings.import.errors.chunk_failed'))
+                ->body($exception->getMessage())
+                ->danger()
+                ->persistent()
+                ->send();
+
+            return ['done' => true, 'progress' => $this->importProgress, 'total' => $this->importTotal];
+        }
 
         $this->importedCount += $result->imported;
         $this->skippedCount += $result->skippedDuplicates;
@@ -702,7 +717,7 @@ new class extends Component
                         class="jf-import-btn-primary"
                         x-data
                         x-on:click="
-                            $wire.startImport().then((started) => {
+                            $wire.call('startImport').then((started) => {
                                 if (! started) {
                                     return;
                                 }
@@ -710,7 +725,7 @@ new class extends Component
                                 setTimeout(() => {
                                     let offset = 0;
                                     const run = () => {
-                                        $wire.importChunk(offset)
+                                        $wire.call('importChunk', offset)
                                             .then((result) => {
                                                 offset += {{ \App\Services\Members\MemberImportService::CHUNK_SIZE }};
                                                 if (result && ! result.done) {
@@ -722,14 +737,14 @@ new class extends Component
                                             })
                                             .catch((err) => {
                                                 console.error('Import chunk error:', err);
-                                                $wire.cancelImport();
+                                                $wire.call('cancelImport');
                                             });
                                     };
                                     run();
                                 }, 100);
                             }).catch((err) => {
                                 console.error('Start import error:', err);
-                                $wire.cancelImport();
+                                $wire.call('cancelImport');
                             });
                         "
                     >

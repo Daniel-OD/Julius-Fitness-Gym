@@ -22,7 +22,7 @@ class PasswordController extends Controller
     {
         $request->validate([
             'current_password' => ['required', 'string', 'current_password:member'],
-            'password' => ['required', 'string', 'confirmed', Password::min(8)],
+            'password' => ['required', 'string', 'confirmed', Password::min(8)->mixedCase()->numbers()],
         ]);
 
         /** @var Member $member */

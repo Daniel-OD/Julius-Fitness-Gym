@@ -23,7 +23,7 @@ function passwordlessMember(): Member
  */
 function newPasswordPayload(): array
 {
-    return ['password' => 'new-password-123', 'password_confirmation' => 'new-password-123'];
+    return ['password' => 'New-password-123', 'password_confirmation' => 'New-password-123'];
 }
 
 it('does not let anyone set a password knowing only the email', function (): void {

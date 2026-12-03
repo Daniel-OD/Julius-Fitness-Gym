@@ -180,6 +180,7 @@ return [
                 'invalid_email' => 'Invalid email address.',
                 'invalid_dob' => 'Invalid date of birth.',
                 'file_unavailable' => 'The import file is no longer available. Please re-upload and try again.',
+                'chunk_failed' => 'An unexpected error occurred while importing rows. Please try again.',
                 'missing_plan_identifier' => 'Subscription row must include a plan name or cost.',
                 'invalid_plan_amount' => 'Invalid plan cost / price.',
                 'invalid_plan_days' => 'Invalid subscription duration (days).',
