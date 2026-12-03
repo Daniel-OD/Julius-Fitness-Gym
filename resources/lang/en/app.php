@@ -850,6 +850,7 @@ return [
         'backup_path_missing' => 'Backup path is not configured',
         'restore_success' => 'Database restored successfully',
         'restore_failed' => 'Failed to restore database',
+        'restore_unsupported_driver' => 'In-app restore supports SQLite only. Load database.sql from the ZIP with psql.',
         'restore_zip_not_found' => 'ZIP file not found',
         'restore_zip_invalid' => 'ZIP file is corrupted or invalid',
         'restore_no_database' => 'ZIP does not contain a database.sqlite file',

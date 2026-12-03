@@ -849,6 +849,7 @@ return [
         'backup_path_missing' => 'Calea de backup nu este configurată',
         'restore_success' => 'Baza de date a fost restaurată cu succes',
         'restore_failed' => 'Eroare la restaurarea bazei de date',
+        'restore_unsupported_driver' => 'Restaurarea din aplicație funcționează doar cu SQLite. Încărcați database.sql din ZIP cu psql.',
         'restore_zip_not_found' => 'Fișierul ZIP nu a fost găsit',
         'restore_zip_invalid' => 'Fișierul ZIP este corupt sau invalid',
         'restore_no_database' => 'ZIP-ul nu conține un fișier database.sqlite',
