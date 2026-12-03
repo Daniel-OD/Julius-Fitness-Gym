@@ -177,6 +177,10 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
             return $this->canAccessAnyFilamentPanel();
         }
 
+        if ($this->isPortalClient()) {
+            return false;
+        }
+
         if ($this->hasRole('super_admin') || $this->hasRole('owner')) {
             return true;
         }
@@ -196,6 +200,16 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
     public function isDeactivated(): bool
     {
         return $this->status === Status::Inactive;
+    }
+
+    /**
+     * A gym customer with no staff role. They sign in through the staff form but
+     * belong in the client portal, never in a Filament panel.
+     */
+    public function isPortalClient(): bool
+    {
+        return $this->roles->isNotEmpty()
+            && $this->roles->every(fn ($role): bool => $role->getAttribute('name') === 'client');
     }
 
     public function isEmployeeOnly(): bool
@@ -327,6 +341,10 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
 
     public function postLoginUrl(?string $loginPanelId = null): string
     {
+        if ($this->isPortalClient()) {
+            return route('client.dashboard');
+        }
+
         return Filament::getPanel($this->postLoginPanelId($loginPanelId))->getUrl();
     }
 }
