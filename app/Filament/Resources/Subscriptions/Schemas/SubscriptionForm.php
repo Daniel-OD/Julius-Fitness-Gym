@@ -306,6 +306,27 @@ class SubscriptionForm
     }
 
     /**
+     * Initial state of the onboarding subscription step, for actions that call
+     * fillForm() and therefore skip the field defaults.
+     *
+     * @return array<string, mixed>
+     */
+    public static function onboardingSubscriptionDefaults(): array
+    {
+        $today = Carbon::today(AppConfig::timezone())->toDateString();
+
+        return [
+            'start_date' => $today,
+            'invoice_number' => Helpers::generateLastNumber('invoice', Invoice::class, $today),
+            'invoice_date' => $today,
+            'invoice_due_date' => $today,
+            'discount_amount' => 0,
+            'paid_amount' => 0,
+            'payment_method' => 'cash',
+        ];
+    }
+
+    /**
      * Schema components for the Enquiry → Member onboarding wizard subscription step.
      * Flat layout (no nested Repeater) suitable for Action modal context.
      *
