@@ -6,6 +6,7 @@ use App\Enums\AttendanceMethod;
 use App\Enums\AttendanceStatus;
 use App\Models\Attendance;
 use App\Models\StaffProfile;
+use App\Models\User;
 use App\Support\AppConfig;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,6 +17,53 @@ class AttendanceService
     public function __construct(
         private readonly ShiftService $shifts,
     ) {}
+
+    /**
+     * Why this signed-in user may not record attendance with this code, if so.
+     */
+    public function refusalFor(string $token, User $actor): ?StaffAttendanceResult
+    {
+        $profile = StaffProfile::query()->with('user')->where('attendance_token', $token)->first();
+
+        if ($profile === null || $profile->user === null) {
+            return new StaffAttendanceResult('error', __('app.hr.checkin.invalid_token'), 404);
+        }
+
+        if ($profile->user_id !== $actor->id) {
+            // Nothing about the owner is disclosed to another account.
+            return new StaffAttendanceResult('error', __('app.hr.checkin.not_your_code'), 403);
+        }
+
+        return null;
+    }
+
+    /**
+     * What the owner of the code can do next. Records nothing.
+     */
+    public function preview(string $token, User $actor): StaffAttendanceResult
+    {
+        $refusal = $this->refusalFor($token, $actor);
+
+        if ($refusal !== null) {
+            return $refusal;
+        }
+
+        if (! (bool) config('hr.attendance.enabled', true)) {
+            return new StaffAttendanceResult('error', __('app.hr.checkin.disabled'), 503);
+        }
+
+        $profile = StaffProfile::query()->with('user')->where('attendance_token', $token)->firstOrFail();
+        $open = $this->openAttendanceQuery($actor->id, Carbon::now(AppConfig::timezone())->toDateString())->first();
+        $isCheckedIn = $open?->check_in !== null && $open->check_out === null;
+
+        return new StaffAttendanceResult(
+            $isCheckedIn ? 'already_checked_in' : 'ready',
+            __($isCheckedIn ? 'app.hr.checkin.already_checked_in' : 'app.hr.checkin.confirm', ['name' => $actor->name]),
+            200,
+            $actor,
+            $profile,
+        );
+    }
 
     public function recordScan(string $token): StaffAttendanceResult
     {

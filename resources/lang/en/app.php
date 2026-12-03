@@ -1368,6 +1368,9 @@ return [
             ],
         ],
         'checkin' => [
+            'confirm' => 'Confirm your check-in, :name.',
+            'check_in' => 'Check in',
+            'not_your_code' => 'This attendance code belongs to another account. Sign in as that staff member.',
             'title' => 'Staff check-in',
             'disabled' => 'Staff attendance is currently disabled.',
             'invalid_token' => 'Invalid staff QR code.',

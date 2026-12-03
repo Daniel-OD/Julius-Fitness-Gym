@@ -1362,6 +1362,9 @@ return [
             ],
         ],
         'checkin' => [
+            'confirm' => 'Confirmă pontarea la intrare, :name.',
+            'check_in' => 'Pontează intrarea',
+            'not_your_code' => 'Acest cod de pontaj aparține altui cont. Autentifică-te cu contul acelui angajat.',
             'title' => 'Check-in personal',
             'disabled' => 'Prezența personalului este dezactivată.',
             'invalid_token' => 'Cod QR personal invalid.',
