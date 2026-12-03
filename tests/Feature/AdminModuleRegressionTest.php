@@ -139,7 +139,7 @@ it('regenerates a deleted payroll period', function (): void {
     $period = $service->generatePeriod(10, 2026);
     $period->delete();
 
-    $again = $service->generatePeriod(10, 2026, force: true);
+    $again = $service->generatePeriod(10, 2026);
 
     expect($again->id)->toBe($period->id)
         ->and($again->trashed())->toBeFalse()
@@ -152,7 +152,7 @@ it('revives a removed payroll item when payroll is generated again', function ()
     $period = $service->generatePeriod(10, 2026);
     PayrollItem::query()->where('user_id', $profile->user_id)->firstOrFail()->delete();
 
-    $service->generatePeriod(10, 2026, force: true);
+    $service->generatePeriod(10, 2026);
 
     expect($period->items()->count())->toBe(1);
 });

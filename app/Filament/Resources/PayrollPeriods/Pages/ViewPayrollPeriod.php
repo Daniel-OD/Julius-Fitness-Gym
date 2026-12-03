@@ -40,7 +40,6 @@ class ViewPayrollPeriod extends ViewRecord
                     $payrollService->generatePeriod(
                         $this->record->month,
                         $this->record->year,
-                        force: true,
                     );
 
                     Notification::make()

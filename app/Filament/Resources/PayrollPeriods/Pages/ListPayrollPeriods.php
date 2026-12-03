@@ -39,12 +39,15 @@ class ListPayrollPeriods extends ListRecords
                         ->required(),
                 ])
                 ->action(function (array $data, PayrollService $payrollService): void {
-                    $existing = PayrollPeriod::query()
+                    $existing = PayrollPeriod::withTrashed()
                         ->where('month', (int) $data['month'])
                         ->where('year', (int) $data['year'])
                         ->first();
 
                     if ($existing !== null && $existing->status !== PayrollPeriodStatus::Draft) {
+                        // Brings back a deleted period as it was, without recalculating.
+                        $payrollService->generatePeriod((int) $data['month'], (int) $data['year']);
+
                         Notification::make()
                             ->title(__('app.hr.errors.payroll_locked'))
                             ->warning()
@@ -58,7 +61,6 @@ class ListPayrollPeriods extends ListRecords
                     $period = $payrollService->generatePeriod(
                         (int) $data['month'],
                         (int) $data['year'],
-                        force: true,
                     );
 
                     Notification::make()

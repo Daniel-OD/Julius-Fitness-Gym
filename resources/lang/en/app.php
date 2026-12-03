@@ -1325,6 +1325,7 @@ return [
             'open_qr' => 'Open attendance QR',
         ],
         'errors' => [
+            'own_leave_approval' => 'You cannot approve or change your own approved leave. Ask another manager.',
             'profile_exists' => 'A staff profile already exists for this user. If it was deleted, restore it from the list.',
             'attendance_exists' => 'An attendance record already exists for this user on this date (check deleted records too).',
             'payroll_locked' => 'This payroll period is already approved or paid and cannot be regenerated.',
