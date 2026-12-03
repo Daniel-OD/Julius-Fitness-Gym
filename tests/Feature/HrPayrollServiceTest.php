@@ -108,7 +108,7 @@ it('calculates hourly payroll from worked hours', function (): void {
 it('generates payroll period with items for all staff profiles', function (): void {
     StaffProfile::factory()->count(2)->create();
 
-    $period = app(PayrollService::class)->generatePeriod(6, 2026, force: true);
+    $period = app(PayrollService::class)->generatePeriod(6, 2026);
 
     expect($period->month)->toBe(6)
         ->and($period->year)->toBe(2026)
@@ -118,7 +118,7 @@ it('generates payroll period with items for all staff profiles', function (): vo
 
 it('approves payroll period and items', function (): void {
     $admin = User::factory()->create();
-    $period = app(PayrollService::class)->generatePeriod(5, 2026, force: true);
+    $period = app(PayrollService::class)->generatePeriod(5, 2026);
 
     app(PayrollService::class)->approvePeriod($period, $admin);
 
@@ -203,17 +203,17 @@ it('clamps monthly payroll working days to minimum of 1 when zero passed', funct
         ->and($result['gross'])->toBeGreaterThan(0.0);
 });
 
-it('does not regenerate period when force is false and status is approved', function (): void {
+it('does not regenerate an approved period', function (): void {
     $admin = User::factory()->create();
     $service = app(PayrollService::class);
 
-    $period = $service->generatePeriod(6, 2026, force: true);
+    $period = $service->generatePeriod(6, 2026);
     $service->approvePeriod($period, $admin);
 
     $approvedAt = $period->fresh()->generated_at;
 
-    // Second call without force should return the same approved period unchanged
-    $returned = $service->generatePeriod(6, 2026, force: false);
+    // A second call should return the same approved period unchanged
+    $returned = $service->generatePeriod(6, 2026);
 
     expect($returned->status)->toBe(PayrollPeriodStatus::Approved)
         ->and($returned->generated_at->toDateTimeString())->toBe($approvedAt->toDateTimeString());

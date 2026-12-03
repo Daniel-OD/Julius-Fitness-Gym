@@ -32,7 +32,7 @@ final class MetaProvider implements WhatsAppProviderInterface
 
         $response = Http::withToken($apiKey)
             ->acceptJson()
-            ->retry(3, 100)
+            ->retry(3, 100, throw: false)
             ->post(
                 'https://graph.facebook.com/'.self::API_VERSION."/{$phoneNumberId}/messages",
                 [

@@ -3,9 +3,12 @@
 namespace App\Console\Commands;
 
 use App\Enums\Status;
+use App\Models\FoodItem;
 use App\Models\User;
 use Database\Seeders\ClientRoleSeeder;
 use Database\Seeders\EmployeeRoleSeeder;
+use Database\Seeders\FoodItemSeeder;
+use Database\Seeders\InstructorRoleSeeder;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -27,10 +30,7 @@ class InstallApplication extends Command
     public function handle(): int
     {
         $this->ensureStoragePaths();
-        $this->configureEnvironment(
-            url: (string) $this->option('url'),
-            name: (string) $this->option('name'),
-        );
+        $url = $this->configureEnvironment();
 
         $email = strtolower((string) $this->option('email'));
         $explicitPassword = (string) $this->option('password');
@@ -73,15 +73,17 @@ class InstallApplication extends Command
         $this->ensureShieldPermissions();
         (new EmployeeRoleSeeder)->run();
         (new ClientRoleSeeder)->run();
+        (new InstructorRoleSeeder)->run();
+        $this->ensureFoodLibrary();
         Artisan::call('permission:cache-reset');
 
-        $this->writeCredentialsFile($email, $passwordGenerated);
+        $this->writeCredentialsFile($url, $email, $passwordGenerated);
 
         File::put(storage_path('app/.install-complete'), now()->toIso8601String());
 
         $this->newLine();
-        $this->line(' Application URL: '.$this->option('url'));
-        $this->line(' Admin panel: '.rtrim((string) $this->option('url'), '/').'/admin');
+        $this->line(' Application URL: '.$url);
+        $this->line(' Admin panel: '.rtrim($url, '/').'/admin');
         $this->line(" Email: {$email}");
         $this->line(" Password: {$password}");
 
@@ -112,7 +114,13 @@ class InstallApplication extends Command
         }
     }
 
-    private function configureEnvironment(string $url, string $name): void
+    /**
+     * Prepare the .env file and return the application URL in effect.
+     *
+     * An existing environment is only changed when --url is passed explicitly,
+     * so re-running the installer on a configured server keeps its settings.
+     */
+    private function configureEnvironment(): string
     {
         $envPath = base_path('.env');
         $freshInstall = ! is_file($envPath);
@@ -121,8 +129,13 @@ class InstallApplication extends Command
             File::copy(base_path('.env.example'), $envPath);
         }
 
-        $this->setEnvValue('APP_NAME', $name);
-        $this->setEnvValue('APP_URL', $url);
+        $url = (string) $this->option('url');
+
+        if ($freshInstall || $this->input->hasParameterOption('--url')) {
+            $this->setEnvValue('APP_URL', $url);
+        } else {
+            $url = (string) config('app.url', $url);
+        }
 
         // Only seed install defaults on a brand-new .env — never overwrite an
         // already-configured environment (e.g. a MySQL dev setup). This keeps
@@ -136,6 +149,8 @@ class InstallApplication extends Command
                 $this->setEnvValue('DB_CONNECTION', 'sqlite');
             }
         }
+
+        return $url;
     }
 
     private function setEnvValue(string $key, string $value): void
@@ -155,22 +170,37 @@ class InstallApplication extends Command
         File::put($envPath, $content);
     }
 
+    /**
+     * Create any missing permissions. Safe to repeat: existing permissions and
+     * role assignments are kept, and upgrades pick up newly added modules.
+     */
     private function ensureShieldPermissions(): void
     {
-        if (Permission::query()->exists()) {
-            return;
-        }
-
         $this->info('Generating Filament Shield permissions...');
-        $this->call('shield:generate', [
+        $this->callSilently('shield:generate', [
             '--all' => true,
             '--panel' => 'admin',
             '--option' => 'permissions',
             '--no-interaction' => true,
         ]);
+
+        // Checked by the API but not tied to a Filament resource.
+        foreach (['Create:FoodLog', 'Create:WorkoutLog'] as $permission) {
+            Permission::findOrCreate($permission, 'web');
+        }
     }
 
-    private function writeCredentialsFile(string $email, bool $passwordGenerated): void
+    /**
+     * Food items have no management screen, so a new install needs the library.
+     */
+    private function ensureFoodLibrary(): void
+    {
+        if (FoodItem::query()->doesntExist()) {
+            (new FoodItemSeeder)->run();
+        }
+    }
+
+    private function writeCredentialsFile(string $url, string $email, bool $passwordGenerated): void
     {
         $passwordNote = $passwordGenerated
             ? 'Parola a fost generată aleator și afișată o singură dată în terminal.'
@@ -179,7 +209,7 @@ class InstallApplication extends Command
         $body = implode(PHP_EOL, [
             'Julius Fitness Gym — Administrator',
             '====================================',
-            'URL: '.$this->option('url').'/admin',
+            'URL: '.rtrim($url, '/').'/admin',
             'Email: '.$email,
             '',
             $passwordNote,

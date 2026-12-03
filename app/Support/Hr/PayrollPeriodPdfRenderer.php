@@ -14,12 +14,12 @@ final class PayrollPeriodPdfRenderer
     {
         File::ensureDirectoryExists(storage_path('fonts'));
 
-        $period->loadMissing(['items.user.staffProfile']);
+        $period->loadMissing(['items.user.staffProfile' => fn ($query) => $query->withTrashed()]);
 
         $items = $period->items->map(fn (PayrollItem $item): array => [
-            'employee_code' => $item->user->staffProfile?->employee_code ?? '—',
+            'employee_code' => $item->user->staffProfile->employee_code ?? '—',
             'name' => $item->user->name,
-            'position' => $item->user->staffProfile?->position ?? '—',
+            'position' => $item->user->staffProfile->position ?? '—',
             'base_salary' => (float) $item->base_salary,
             'present_days' => (float) $item->present_days,
             'working_days' => (int) $item->working_days,

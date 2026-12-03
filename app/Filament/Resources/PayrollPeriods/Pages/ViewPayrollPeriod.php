@@ -30,16 +30,16 @@ class ViewPayrollPeriod extends ViewRecord
     {
         return [
             Action::make('generate')
+                ->authorize('update')
                 ->label(__('app.hr.actions.regenerate'))
                 ->icon('heroicon-o-arrow-path')
                 ->color('gray')
                 ->requiresConfirmation()
-                ->visible(fn (): bool => $this->record->status !== PayrollPeriodStatus::Approved)
+                ->visible(fn (): bool => $this->record->status === PayrollPeriodStatus::Draft)
                 ->action(function (PayrollService $payrollService): void {
                     $payrollService->generatePeriod(
                         $this->record->month,
                         $this->record->year,
-                        force: true,
                     );
 
                     Notification::make()
@@ -50,6 +50,7 @@ class ViewPayrollPeriod extends ViewRecord
                     $this->refreshFormData(['status', 'generated_at']);
                 }),
             Action::make('approve')
+                ->authorize('update')
                 ->label(__('app.hr.actions.approve_period'))
                 ->icon('heroicon-o-check-badge')
                 ->color('success')

@@ -17,6 +17,7 @@ use App\Support\AppConfig;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class PayrollService
 {
@@ -24,44 +25,71 @@ class PayrollService
         private readonly ShiftService $shifts,
     ) {}
 
-    public function generatePeriod(int $month, int $year, bool $force = false): PayrollPeriod
+    /**
+     * Build or recalculate a month's draft. Approved and paid periods are
+     * historical records and are returned untouched.
+     */
+    public function generatePeriod(int $month, int $year): PayrollPeriod
     {
-        $period = PayrollPeriod::query()->firstOrCreate(
-            ['month' => $month, 'year' => $year],
-            ['status' => PayrollPeriodStatus::Draft],
-        );
+        return DB::transaction(function () use ($month, $year): PayrollPeriod {
+            // A soft-deleted period still occupies the unique (month, year) slot.
+            $id = PayrollPeriod::withTrashed()->firstOrCreate(
+                ['month' => $month, 'year' => $year],
+                ['status' => PayrollPeriodStatus::Draft],
+            )->getKey();
 
-        if (! $force && $period->status !== PayrollPeriodStatus::Draft) {
-            return $period;
-        }
+            $period = PayrollPeriod::withTrashed()->lockForUpdate()->findOrFail($id);
 
+            if ($period->trashed()) {
+                $period->restore();
+            }
+
+            if (($period->status ?? PayrollPeriodStatus::Draft) !== PayrollPeriodStatus::Draft) {
+                return $period->fresh(['items.user']);
+            }
+
+            $this->fillDraft($period);
+
+            return $period->fresh(['items.user']);
+        });
+    }
+
+    private function fillDraft(PayrollPeriod $period): void
+    {
         $period->update([
             'generated_at' => now(),
             'status' => PayrollPeriodStatus::Draft,
             'approved_by' => null,
         ]);
 
-        $workingDays = $this->shifts->workingDaysInMonth($month, $year);
-        $profiles = StaffProfile::query()->with('user')->get();
+        $workingDays = $this->shifts->workingDaysInMonth($period->month, $period->year);
+        // Staff whose profile or user account was deleted are left out.
+        $profiles = StaffProfile::query()->whereHas('user')->with('user')->get();
 
         foreach ($profiles as $profile) {
-            $calculation = $this->calculateForStaff($profile, $month, $year, $workingDays);
+            $calculation = $this->calculateForStaff($profile, $period->month, $period->year, $workingDays);
 
-            PayrollItem::query()->updateOrCreate(
+            $item = PayrollItem::withTrashed()->firstOrNew(
                 ['period_id' => $period->id, 'user_id' => $profile->user_id],
-                [
-                    ...$calculation,
-                    'status' => PayrollItemStatus::Draft,
-                ],
             );
+
+            $item->fill([
+                ...$calculation,
+                'status' => PayrollItemStatus::Draft,
+            ]);
+
+            if ($item->trashed()) {
+                $item->restore();
+            }
+
+            $item->save();
         }
 
-        PayrollItem::query()
+        // Removed for good, so restoring the period later cannot bring them back.
+        PayrollItem::withTrashed()
             ->where('period_id', $period->id)
             ->whereNotIn('user_id', $profiles->pluck('user_id'))
-            ->delete();
-
-        return $period->fresh(['items.user']);
+            ->forceDelete();
     }
 
     /**
@@ -153,16 +181,25 @@ class PayrollService
 
     public function approvePeriod(PayrollPeriod $period, User $approver): PayrollPeriod
     {
-        $period->update([
-            'status' => PayrollPeriodStatus::Approved,
-            'approved_by' => $approver->id,
-        ]);
+        return DB::transaction(function () use ($period, $approver): PayrollPeriod {
+            $locked = PayrollPeriod::query()->lockForUpdate()->findOrFail($period->getKey());
 
-        PayrollItem::query()
-            ->where('period_id', $period->id)
-            ->update(['status' => PayrollItemStatus::Approved]);
+            // Only a draft can be approved; a paid period must not fall back.
+            if ($locked->status === PayrollPeriodStatus::Draft) {
+                $locked->update([
+                    'status' => PayrollPeriodStatus::Approved,
+                    'approved_by' => $approver->id,
+                ]);
 
-        return $period->fresh();
+                PayrollItem::query()
+                    ->where('period_id', $locked->id)
+                    ->update(['status' => PayrollItemStatus::Approved]);
+            }
+
+            $period->refresh();
+
+            return $locked->fresh();
+        });
     }
 
     public function generatePreviousMonthDraft(): ?PayrollPeriod

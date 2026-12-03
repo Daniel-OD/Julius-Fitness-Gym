@@ -12,6 +12,12 @@
         system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
+    --font-display: Archivo, Inter, ui-sans-serif, system-ui, sans-serif;
+
+    /* Public website: the logo's navy and cream, used on the "today" board. */
+    --color-badge-navy: #16222e;
+    --color-badge-cream: #f2e6cb;
+
     --color-void: #000000;
     --color-canvas: #0a0a0a;
     --color-surface: #111111;
@@ -67,6 +73,10 @@
 @layer components {
     .jf-border-subtle {
         border: 1px solid rgb(255 255 255 / 0.08);
+    }
+
+    .jf-display {
+        font-family: var(--font-display);
     }
 
     .jf-surface {

@@ -140,8 +140,9 @@ it('member can checkout and view order history', function (): void {
     $this->post(route('member.shop.checkout'))
         ->assertRedirect(route('member.shop.orders'));
 
-    expect($member->sales()->count())->toBe(1)
-        ->and($product->fresh()->currentStock())->toBe(3);
+    expect($member->sales()->sole()->status)->toBe(SaleStatus::Pending)
+        ->and($product->fresh()->currentStock())->toBe(5)
+        ->and($product->fresh()->availableStock())->toBe(3);
 
     $this->get(route('member.shop.orders'))
         ->assertSuccessful()

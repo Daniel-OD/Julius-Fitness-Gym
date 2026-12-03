@@ -17,6 +17,7 @@ use Illuminate\Foundation\Console\AboutCommand;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -42,7 +43,7 @@ class AppServiceProvider extends ServiceProvider
             config(['session.secure' => true]);
         }
 
-        $this->configureRequestRootUrl();
+        $this->constrainNumericRouteKeys();
         $this->ensureStorageDirectoriesExist();
         $this->configureLocalExecutionTimeLimit();
         $this->configureMailFromSettings();
@@ -65,25 +66,17 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Keep generated URLs on the host the user is actually visiting.
-     *
-     * When APP_URL does not match the browser host (Render custom domains, or
-     * local Herd at julius-fitness-gym.test while APP_URL still says test.test),
-     * sidebar links leave the session cookie behind and bounce back to login.
+     * Non-numeric ids must 404: PostgreSQL raises a query error when they
+     * reach an integer key (SQLite silently matches nothing).
      */
-    private function configureRequestRootUrl(): void
+    private function constrainNumericRouteKeys(): void
     {
-        if ($this->app->runningInConsole() || $this->app->runningUnitTests()) {
-            return;
-        }
+        $parameters = [
+            'booking', 'enquiry', 'expense', 'followUp', 'invoice', 'member', 'plan',
+            'product', 'productId', 'sale', 'service', 'subscription', 'transaction', 'user',
+        ];
 
-        $request = request();
-
-        if ($request->getHost() === '') {
-            return;
-        }
-
-        URL::forceRootUrl($request->getSchemeAndHttpHost());
+        Route::patterns(array_fill_keys($parameters, '[0-9]{1,18}'));
     }
 
     private function ensureStorageDirectoriesExist(): void

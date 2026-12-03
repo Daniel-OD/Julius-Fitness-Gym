@@ -26,6 +26,14 @@ class Login extends BaseLogin
                 $lockedPanelId = $currentPanelId;
             }
 
+            $user = Filament::auth()->user();
+
+            if ($user instanceof User && $user->isPortalClient()) {
+                redirect()->to($user->postLoginUrl());
+
+                return;
+            }
+
             if ($lockedPanelId === $currentPanelId) {
                 redirect()->intended($this->intendedUrlFor(Filament::auth()->user()));
 

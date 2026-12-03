@@ -205,7 +205,9 @@ return [
         'checkout' => 'Checkout',
         'add_to_cart' => 'Add to cart',
         'added_to_cart' => 'Added to cart',
-        'order_placed' => 'Order placed successfully',
+        'order_placed' => 'Order placed. It is not complete yet: pay at reception. Your products are reserved.',
+        'mark_paid' => 'Mark as paid',
+        'order_paid' => 'Order marked as paid',
         'no_products' => 'No products available at the moment.',
         'no_orders' => 'You have not placed any orders yet.',
         'out_of_stock' => 'Out of stock',
@@ -224,6 +226,7 @@ return [
             'cancelled' => 'Cancelled',
         ],
         'errors' => [
+            'not_pending' => 'This order is no longer pending.',
             'negative_stock' => 'Stock cannot go below zero.',
             'no_items' => 'Add at least one item.',
             'invalid_products' => 'One or more products are invalid or inactive.',
@@ -339,7 +342,9 @@ return [
                 'error' => 'Error',
             ],
         ],
+        'opening_hours_help' => 'Shown on the public home page. A blank field falls back to the default.',
         'sections' => [
+            'opening_hours' => 'Opening hours',
             'general_information' => 'General Information',
             'contact_information' => 'Contact Information',
             'address' => 'Address',
@@ -358,6 +363,9 @@ return [
             'mail_test' => 'Test configuration',
         ],
         'fields' => [
+            'opening_hours_weekdays' => 'Monday – Friday',
+            'opening_hours_saturday' => 'Saturday',
+            'opening_hours_sunday' => 'Sunday',
             'admin_guide_enabled' => 'Show admin guide on pages',
             'gym_name' => 'Gym name',
             'gym_logo' => 'Gym logo',
@@ -385,6 +393,7 @@ return [
             'email_receipt_subject' => 'Receipt email subject',
             'auto_send_invoice_issued' => 'Auto-send invoice on issue',
             'auto_send_payment_receipt' => 'Auto-send receipt on payment',
+            'send_subscription_expiring' => 'Email members before their subscription expires',
             'backup_enabled' => 'Enable backup',
             'backup_path' => 'Backup folder path',
             'backup_trigger' => 'When to backup',
@@ -593,6 +602,12 @@ return [
         'sort_order' => 'Sort order',
         'is_active' => 'Active',
         'gallery_images' => 'Gallery images',
+        'date_range' => 'Date range',
+        'photo' => 'Photo',
+        'role' => 'Role',
+        'password_confirmation' => 'Confirm password',
+        'image' => 'Image',
+        'duration' => 'Duration',
     ],
 
     'services' => [
@@ -653,6 +668,7 @@ return [
         'send_expiration_notification_now' => 'Send notification now',
         'send_whatsapp' => 'Send WhatsApp',
         'send_expiry_whatsapp' => 'Send expiry WhatsApp',
+        'back' => 'Back',
     ],
 
     'enquiry_wizard' => [
@@ -668,6 +684,7 @@ return [
     ],
 
     'member_portal' => [
+        'nav_dashboard' => 'Dashboard',
         'login_title' => 'Member login · :gym',
         'login_subtitle' => 'Sign in to view your membership',
         'login_button' => 'Sign in',
@@ -694,11 +711,14 @@ return [
         'show_qr' => 'Show QR at entrance',
         'qr_scan_hint' => 'Show this screen to reception to check in.',
         'password_already_set' => 'A password is already set for this account. Use login instead.',
+        'reset_password_title' => 'Reset password',
+        'reset_password_intro' => 'Choose a new password for your account.',
+        'reset_password_button' => 'Save password & sign in',
         'forgot_password_title' => 'Forgot password',
-        'forgot_password_intro' => 'Enter your email address and we will send you a new password.',
-        'forgot_password_button' => 'Email new password',
+        'forgot_password_intro' => 'Enter your email address and we will send you a link to reset your password.',
+        'forgot_password_button' => 'Email reset link',
         'forgot_password_link' => 'Forgot your password?',
-        'password_reset_sent' => 'If an account exists for that email, a new password has been sent.',
+        'password_reset_sent' => 'If an account exists for that email, a password reset link has been sent.',
         'change_password_title' => 'Change password · :gym',
         'change_password_intro' => 'Choose a new password for your account.',
         'change_password_button' => 'Update password',
@@ -772,6 +792,7 @@ return [
         'select_follow_up_method' => 'Select method',
         'select_handler' => 'Select handler',
         'select_lead_owner' => 'Select potential client owner',
+        'upload_photo' => 'Upload a photo',
     ],
 
     'status' => [
@@ -795,6 +816,7 @@ return [
         'lead' => 'Potential client',
         'member' => 'Member',
         'lost' => 'Lost',
+        'pending_payment' => 'Awaiting payment',
     ],
 
     'locales' => [
@@ -850,6 +872,7 @@ return [
         'backup_path_missing' => 'Backup path is not configured',
         'restore_success' => 'Database restored successfully',
         'restore_failed' => 'Failed to restore database',
+        'restore_unsupported_driver' => 'In-app restore supports SQLite only. Load database.sql from the ZIP with psql.',
         'restore_zip_not_found' => 'ZIP file not found',
         'restore_zip_invalid' => 'ZIP file is corrupted or invalid',
         'restore_no_database' => 'ZIP does not contain a database.sqlite file',
@@ -865,6 +888,10 @@ return [
         'whatsapp_failed' => 'WhatsApp message could not be sent',
         'whatsapp_disabled' => 'WhatsApp notifications are disabled',
         'whatsapp_no_phone' => 'Member has no phone number',
+        'user_inactivated' => 'User deactivated',
+        'user_inactivated_body' => 'The user has been marked as inactive.',
+        'user_activated' => 'User activated',
+        'user_activated_body' => 'The user has been marked as active.',
     ],
 
     'titles' => [
@@ -1101,6 +1128,47 @@ return [
         ],
     ],
 
+    // Public screens (auth pages).
+    'auth_pages' => [
+        'email' => 'Email',
+        'password' => 'Password',
+        'password_new' => 'New password',
+        'password_confirm' => 'Repeat the new password',
+        'show_password' => 'Show password',
+        'password_hint' => 'Use at least 8 characters.',
+        'back_to_staff_login' => 'Back to staff sign in',
+        'back_to_site' => 'Back to website',
+        'forgot_title' => 'Reset your password',
+        'forgot_intro' => 'Enter your staff account email and we will send you a link to choose a new password.',
+        'forgot_submit' => 'Send reset link',
+        'reset_title' => 'Choose a new password',
+        'reset_submit' => 'Save new password',
+        'confirm_title' => 'Confirm your password',
+        'confirm_intro' => 'This is a protected area. Enter your password to continue.',
+        'confirm_submit' => 'Confirm',
+        'verify_title' => 'Verify your email',
+        'verify_intro' => 'Open the verification link we emailed you. If it has not arrived, check your spam folder or send it again.',
+        'verify_sent' => 'A new verification link has been sent to your email address.',
+        'verify_submit' => 'Send the link again',
+        'logout' => 'Sign out',
+        'forgot_link' => 'Forgot your password?',
+        'member_prompt' => 'Are you a gym member?',
+        'member_link' => 'Sign in to the member portal',
+    ],
+
+    // Public screens (scan screens).
+    'scan_screens' => [
+        'back_home' => 'Back to home',
+        'starting_camera' => 'Starting the camera…',
+        'retry_camera' => 'Retry camera',
+        'session_expired' => 'Your session has expired. Reload the page and sign in again.',
+        'throttled' => 'Too many scans. Wait a moment and try again.',
+        'request_failed' => 'The check-in could not be sent. Check the connection and try again.',
+        'dismiss' => 'Tap to continue',
+        'recent' => 'Recent scans',
+        'manual_hint' => 'A handheld scanner can type into this field.',
+    ],
+
     'reception' => [
         'title' => 'Reception scan',
         'subtitle' => 'Point the member QR code at the camera',
@@ -1156,6 +1224,7 @@ return [
             'intended_after_verify' => 'After verifying your email, your :plan membership and invoice will be created automatically.',
             'pending_payment_title' => 'Awaiting payment',
             'pending_payment_plan' => 'Selected plan: :plan',
+            'pending_payment_starts' => 'It starts on :date, after your current membership ends.',
             'pay_at_reception' => 'Visit reception to complete payment and activate your membership. You can download your invoice below.',
             'selected' => 'Plan selected! Your invoice has been generated.',
             'subscribed' => 'Subscription activated! Welcome to Julius Fitness.',
@@ -1260,6 +1329,12 @@ return [
             'download_payslip' => 'Download payslip',
             'open_qr' => 'Open attendance QR',
         ],
+        'errors' => [
+            'own_leave_approval' => 'You cannot approve or change your own approved leave. Ask another manager.',
+            'profile_exists' => 'A staff profile already exists for this user. If it was deleted, restore it from the list.',
+            'attendance_exists' => 'An attendance record already exists for this user on this date (check deleted records too).',
+            'payroll_locked' => 'This payroll period is already approved or paid and cannot be regenerated.',
+        ],
         'notifications' => [
             'payroll_generated' => 'Payroll period generated.',
             'payroll_approved' => 'Payroll period approved.',
@@ -1299,6 +1374,9 @@ return [
             ],
         ],
         'checkin' => [
+            'confirm' => 'Confirm your check-in, :name.',
+            'check_in' => 'Check in',
+            'not_your_code' => 'This attendance code belongs to another account. Sign in as that staff member.',
             'title' => 'Staff check-in',
             'disabled' => 'Staff attendance is currently disabled.',
             'invalid_token' => 'Invalid staff QR code.',
@@ -1325,6 +1403,34 @@ return [
         ],
     ],
 
+    'invoices' => [
+        'pdf' => [
+            'title' => 'Invoice :number',
+            'invoice_number' => 'Invoice no. :number',
+            'member_details' => 'Billed to',
+            'billing_cycle' => 'Billing period',
+            'membership' => 'Membership',
+            'membership_description' => 'Gym membership fee',
+            'subtotal' => 'Subtotal',
+            'total_paid' => 'Total paid',
+            'total_due' => 'Total due',
+            'footer_tagline' => 'Thank you for training with us. :domain',
+        ],
+        'missing' => [
+            'invoice_number' => 'Invoice number',
+            'invoice_date' => 'Invoice date',
+            'subscription' => 'Subscription',
+            'member' => 'Member',
+            'total_amount' => 'Total amount',
+        ],
+        'error' => [
+            'title' => 'Invoice unavailable',
+            'heading' => 'This invoice cannot be generated',
+            'description' => 'Some required information is missing.',
+            'missing' => 'Missing information',
+        ],
+    ],
+
     'studio' => [
         'built_by' => 'Built by',
         'signature' => 'Daniel-OD/Julius-Fitness-Gym',
@@ -1343,6 +1449,9 @@ return [
         'portal_invitation_subject' => 'Set up your member portal — :gym',
         'portal_invitation_line' => 'You have been invited to access the <strong>:gym</strong> member portal. Set your password using the button below.',
         'portal_invitation_button' => 'Set my password',
+        'password_reset_link_subject' => 'Reset your password — :gym',
+        'password_reset_link_line' => 'We received a request to reset your member portal password for <strong>:gym</strong>. The link below is valid for 60 minutes. If you did not ask for it, ignore this email; your password has not changed.',
+        'password_reset_link_button' => 'Choose a new password',
         'password_reset_subject' => 'Your new password — :gym',
         'password_reset_password_label' => 'Your new password',
         'password_reset_member_line' => 'Your member portal password for <strong>:gym</strong> has been reset. Use the password below to sign in.',
@@ -1350,6 +1459,7 @@ return [
         'password_reset_user_line' => 'Your staff account password for <strong>:gym</strong> has been reset. Use the password below to sign in.',
         'password_reset_user_button' => 'Sign in to admin',
         'password_reset_security_note' => 'For security, change this password after signing in if you can.',
+        'remaining_due' => 'Remaining due',
     ],
 
     'classes' => [
@@ -1391,6 +1501,8 @@ return [
             'cancelled' => 'Cancelled',
         ],
         'errors' => [
+            'class_started' => 'Booking is closed: this class has already started.',
+            'no_membership' => 'You need an active subscription covering the class date to book.',
             'class_inactive' => 'This class is no longer active.',
             'schedule_inactive' => 'This schedule is no longer active.',
             'date_mismatch' => 'The selected date does not match the class day.',
@@ -1428,6 +1540,83 @@ return [
             'today' => 'Today',
             'past' => 'Past',
             'cancelled' => 'Cancelled',
+        ],
+    ],
+
+    'member_ui' => [
+        'nav' => [
+            'home' => 'Home',
+            'classes' => 'Classes',
+            'qr' => 'My QR',
+            'fitness' => 'Fitness',
+            'plans' => 'Membership plans',
+            'account' => 'Account',
+            'language' => 'Language',
+            'main' => 'Main navigation',
+            'skip' => 'Skip to content',
+        ],
+        'pass' => [
+            'days_left' => '{1} day left|[0,*] days left',
+            'expires_today' => 'Expires today',
+            'until' => 'Until :date',
+            'time_left' => 'Membership time remaining',
+            'enlarge_qr' => 'Open full-screen QR',
+        ],
+        'dashboard' => [
+            'renew' => 'Renew',
+            'see_plans' => 'See plans',
+            'shortcuts' => 'Shortcuts',
+            'book_class' => 'Book a class',
+            'next_class' => 'Next class',
+            'outstanding' => 'Unpaid invoices listed below: :count. Amount due: :total',
+        ],
+        'qr' => [
+            'brightness_hint' => 'If the scanner cannot read it, turn up your screen brightness.',
+        ],
+        'plans' => [
+            'active_notice' => 'Your membership covers you until :date. A new plan chosen here starts on :start.',
+            'view_invoice' => 'View invoice',
+            'confirm' => 'Choose :plan for :price? An invoice will be created.',
+        ],
+        'classes' => [
+            'booking_closed' => 'Booking closed',
+            'membership_needed' => 'Subscription needed for this date',
+            'previous_week' => 'Previous week',
+            'next_week' => 'Next week',
+            'jump_to_day' => 'Jump to day',
+            'today' => 'Today',
+            'cancel_booking' => 'Cancel booking',
+        ],
+        'shop' => [
+            'tab_products' => 'Products',
+            'decrease' => 'Decrease quantity',
+            'increase' => 'Increase quantity',
+            'order' => 'Order #:number',
+            'confirm' => 'Place this order for :total? You pay at reception; it is not complete until then.',
+            'pay_at_reception' => 'Payment is made at reception. Placing the order reserves the products; it is completed only after you pay.',
+            'awaiting_payment' => 'Awaiting payment at reception',
+            'pending_help' => 'Reserved for you. Pay at reception to complete this order.',
+            'my_orders' => 'My orders',
+        ],
+        'fitness' => [
+            'tab_workout' => 'Workout',
+            'tab_nutrition' => 'Nutrition',
+            'ask_staff' => 'Ask the gym staff to set one up for you.',
+            'not_today' => 'Nothing scheduled today',
+            'no_days' => 'This plan has no workout days yet.',
+            'no_exercises' => 'No exercises added for this day.',
+            'previous_day' => 'Previous day',
+            'next_day' => 'Next day',
+            'meal' => 'Meal',
+            'no_foods' => 'No foods are available to log yet.',
+            'logged' => 'Logged this day',
+        ],
+        'auth' => [
+            'show_password' => 'Show',
+            'hide_password' => 'Hide',
+            'password_rules' => 'At least 8 characters, with upper and lower case letters and a number.',
+            'set_password_heading' => 'Set your password',
+            'verify_help' => 'Open the email and tap the link. If you cannot find it, check your spam folder.',
         ],
     ],
 

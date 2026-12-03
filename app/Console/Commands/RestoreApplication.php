@@ -18,6 +18,12 @@ class RestoreApplication extends Command
 {
     public function handle(): int
     {
+        if (DB::connection()->getDriverName() === 'pgsql') {
+            $this->error('app:restore only supports SQLite. On PostgreSQL, extract database.sql from the ZIP and load it with psql.');
+
+            return self::FAILURE;
+        }
+
         $zipPath = (string) $this->argument('zip');
 
         if (! file_exists($zipPath)) {

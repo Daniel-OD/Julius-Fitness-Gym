@@ -5,6 +5,7 @@ use App\Models\ClassBooking;
 use App\Models\ClassSchedule;
 use App\Models\GymClass;
 use App\Models\Member;
+use App\Models\Subscription;
 use App\Services\Classes\ClassBookingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -16,8 +17,22 @@ beforeEach(function (): void {
     $this->service = app(ClassBookingService::class);
 });
 
-it('books a member into an available class slot', function (): void {
+function bookingMember(): Member
+{
     $member = Member::factory()->create();
+
+    Subscription::factory()->create([
+        'member_id' => $member->id,
+        'start_date' => today()->subDay()->toDateString(),
+        'end_date' => today()->addMonth()->toDateString(),
+        'status' => 'ongoing',
+    ]);
+
+    return $member;
+}
+
+it('books a member into an available class slot', function (): void {
+    $member = bookingMember();
     $gymClass = GymClass::factory()->create(['capacity' => 10, 'is_active' => true]);
     $monday = Carbon::now()->next(Carbon::MONDAY);
     $schedule = ClassSchedule::factory()->create([
@@ -34,7 +49,7 @@ it('books a member into an available class slot', function (): void {
 });
 
 it('cannot book when class is full', function (): void {
-    $member = Member::factory()->create();
+    $member = bookingMember();
     $gymClass = GymClass::factory()->create(['capacity' => 2, 'is_active' => true]);
     $monday = Carbon::now()->next(Carbon::MONDAY);
     $schedule = ClassSchedule::factory()->create([
@@ -55,7 +70,7 @@ it('cannot book when class is full', function (): void {
 });
 
 it('cannot double-book the same member for the same slot', function (): void {
-    $member = Member::factory()->create();
+    $member = bookingMember();
     $gymClass = GymClass::factory()->create(['capacity' => 10, 'is_active' => true]);
     $monday = Carbon::now()->next(Carbon::MONDAY);
     $schedule = ClassSchedule::factory()->create([
@@ -79,8 +94,8 @@ it('cancel booking frees up a slot', function (): void {
         'is_active' => true,
     ]);
 
-    $member1 = Member::factory()->create();
-    $member2 = Member::factory()->create();
+    $member1 = bookingMember();
+    $member2 = bookingMember();
 
     $booking = $this->service->book($member1, $schedule, $monday);
 
@@ -132,7 +147,7 @@ it('cannot cancel an already cancelled booking', function (): void {
 });
 
 it('cannot book if class is inactive', function (): void {
-    $member = Member::factory()->create();
+    $member = bookingMember();
     $gymClass = GymClass::factory()->inactive()->create();
     $monday = Carbon::now()->next(Carbon::MONDAY);
     $schedule = ClassSchedule::factory()->create([
@@ -146,7 +161,7 @@ it('cannot book if class is inactive', function (): void {
 });
 
 it('cannot book if date does not match schedule day', function (): void {
-    $member = Member::factory()->create();
+    $member = bookingMember();
     $gymClass = GymClass::factory()->create(['is_active' => true]);
     $schedule = ClassSchedule::factory()->create([
         'gym_class_id' => $gymClass->id,
@@ -197,7 +212,7 @@ it('getAvailableSlots returns 0 when gymClass relation is not loaded', function 
 });
 
 it('cannot book when schedule is inactive', function (): void {
-    $member = Member::factory()->create();
+    $member = bookingMember();
     $gymClass = GymClass::factory()->create(['capacity' => 10, 'is_active' => true]);
     $monday = Carbon::now()->next(Carbon::MONDAY);
     $schedule = ClassSchedule::factory()->create([

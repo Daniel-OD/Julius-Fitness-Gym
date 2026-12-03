@@ -2,6 +2,7 @@
 
 namespace App\Services\Email;
 
+use App\Jobs\SendMemberPasswordResetLink;
 use App\Jobs\SendMemberPortalInvitation;
 
 /**
@@ -18,5 +19,13 @@ final class MemberPortalEmailService
             memberId: $memberId,
             actorId: $actorId,
         )->afterCommit();
+    }
+
+    /**
+     * Queue an email with a link through which a member can reset their password.
+     */
+    public function queuePasswordResetLink(int $memberId): void
+    {
+        SendMemberPasswordResetLink::dispatch($memberId)->afterCommit();
     }
 }

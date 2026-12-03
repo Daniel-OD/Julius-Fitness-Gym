@@ -70,11 +70,12 @@ class LeaveTable
             ])
             ->recordActions([
                 Action::make('approve')
+                    ->authorize('update')
                     ->label(__('app.hr.actions.approve'))
                     ->icon('heroicon-m-check-circle')
                     ->color('success')
                     ->requiresConfirmation()
-                    ->visible(fn (Leave $record): bool => $record->status === LeaveStatus::Pending)
+                    ->visible(fn (Leave $record): bool => $record->status === LeaveStatus::Pending && ! $record->isOwnedByCurrentUser())
                     ->action(function (Leave $record): void {
                         $record->update([
                             'status' => LeaveStatus::Approved,
@@ -88,6 +89,7 @@ class LeaveTable
                             ->send();
                     }),
                 Action::make('reject')
+                    ->authorize('update')
                     ->label(__('app.hr.actions.reject'))
                     ->icon('heroicon-m-x-circle')
                     ->color('danger')
@@ -105,7 +107,9 @@ class LeaveTable
                             ->success()
                             ->send();
                     }),
-                EditAction::make()->modalWidth('lg'),
+                EditAction::make()
+                    ->modalWidth('lg')
+                    ->hidden(fn (Leave $record): bool => $record->status === LeaveStatus::Approved && $record->isOwnedByCurrentUser()),
                 DeleteAction::make(),
             ])
             ->toolbarActions([

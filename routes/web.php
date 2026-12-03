@@ -44,12 +44,15 @@ Route::post('/checkin/{qrToken}/checkout', [CheckinController::class, 'checkout'
     ->name('checkin.checkout')
     ->middleware('throttle:60,1');
 
-Route::get('/staff/checkin/{token}', [StaffCheckinController::class, 'scan'])
-    ->name('staff.checkin.scan')
-    ->middleware('throttle:60,1');
-Route::post('/staff/checkin/{token}/checkout', [StaffCheckinController::class, 'checkout'])
-    ->name('staff.checkin.checkout')
-    ->middleware('throttle:60,1');
+// Staff attendance QR: the owner must be signed in, and only a POST records.
+Route::middleware(['auth', 'throttle:60,1'])->group(function (): void {
+    Route::get('/staff/checkin/{token}', [StaffCheckinController::class, 'show'])
+        ->name('staff.checkin.scan');
+    Route::post('/staff/checkin/{token}', [StaffCheckinController::class, 'store'])
+        ->name('staff.checkin.store');
+    Route::post('/staff/checkin/{token}/checkout', [StaffCheckinController::class, 'checkout'])
+        ->name('staff.checkin.checkout');
+});
 
 // Front-desk scanning panel (staff only — webcam + jsQR)
 Route::middleware(['auth', 'can:viewAny,App\Models\CheckIn'])
@@ -71,7 +74,7 @@ Route::prefix('member')->group(function (): void {
         Route::post('set-password', [SetPasswordController::class, 'send'])
             ->middleware('throttle:6,1')
             ->name('member.set-password.send');
-        Route::middleware(['signed', 'throttle:12,1'])->group(function (): void {
+        Route::middleware(['signed:relative', 'throttle:12,1'])->group(function (): void {
             Route::get('set-password/{member}', [SetPasswordController::class, 'edit'])->name('member.set-password.confirm');
             Route::post('set-password/{member}', [SetPasswordController::class, 'store'])->name('member.set-password.store');
         });
@@ -80,6 +83,10 @@ Route::prefix('member')->group(function (): void {
         Route::post('forgot-password', [ForgotPasswordController::class, 'store'])
             ->middleware('throttle:6,1')
             ->name('member.password.email');
+        Route::middleware(['signed:relative', 'throttle:12,1'])->group(function (): void {
+            Route::get('reset-password/{member}', [ForgotPasswordController::class, 'edit'])->name('member.password.reset');
+            Route::post('reset-password/{member}', [ForgotPasswordController::class, 'update'])->name('member.password.reset.store');
+        });
     });
 
     Route::post('logout', [MemberAuthController::class, 'logout'])

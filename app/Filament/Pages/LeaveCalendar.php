@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Enums\LeaveStatus;
 use App\Models\Leave;
+use App\Models\User;
 use App\Support\AppConfig;
 use Filament\Pages\Page;
 use Illuminate\Support\Carbon;
@@ -36,6 +37,13 @@ class LeaveCalendar extends Page
     public function getTitle(): string
     {
         return static::getNavigationLabel();
+    }
+
+    public static function canAccess(): bool
+    {
+        $user = auth()->user();
+
+        return $user instanceof User && ($user->isAdministrator() || $user->can('viewAny', Leave::class));
     }
 
     public function mount(): void

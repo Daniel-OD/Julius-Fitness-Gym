@@ -39,15 +39,8 @@ class ShiftTable
                     ->sortable(),
                 TextColumn::make('days_of_week')
                     ->label(__('app.hr.fields.days_of_week'))
-                    ->formatStateUsing(function (?array $state): string {
-                        if (! is_array($state) || $state === []) {
-                            return __('app.placeholders.dash');
-                        }
-
-                        return collect($state)
-                            ->map(fn ($day): string => ShiftForm::daysOfWeekOptions()[(string) $day] ?? (string) $day)
-                            ->implode(', ');
-                    })
+                    ->formatStateUsing(fn (int|string $state): string => ShiftForm::daysOfWeekOptions()[(string) $state] ?? (string) $state)
+                    ->placeholder(__('app.placeholders.dash'))
                     ->wrap(),
                 ColorColumn::make('color')
                     ->label(__('app.hr.fields.color')),

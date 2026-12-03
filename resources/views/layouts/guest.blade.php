@@ -1,30 +1,32 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
-        <title>{{ config('app.name', 'Laravel') }}</title>
+@props([
+    'heading' => null,
+    'intro' => null,
+])
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+<x-layouts.minimal :title="($heading ? $heading.' · ' : '').config('app.name')">
+    @push('head')
+        <meta name="robots" content="noindex">
+    @endpush
 
-        <!-- Scripts -->
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    </head>
-    <body class="jf-min-h-screen font-sans text-gray-900 antialiased">
-        <div class="jf-auth-shell jf-safe-x jf-safe-b flex min-h-screen flex-col items-center justify-center bg-gray-100 pt-6 sm:pt-0">
-            <div>
-                <a href="/">
-                    <x-application-logo class="w-20 h-20 fill-current text-gray-500" />
-                </a>
-            </div>
+    <main class="mx-auto flex w-full max-w-md flex-1 flex-col justify-center">
+        <div class="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-zinc-950">
+            <x-application-mark class="mx-auto h-14 w-14" />
 
-            <div class="w-full sm:max-w-md mt-6 px-6 py-4 bg-white shadow-md overflow-hidden sm:rounded-lg">
+            @if ($heading)
+                <h1 class="jf-display mt-4 text-center text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white">{{ $heading }}</h1>
+            @endif
+
+            @if ($intro)
+                <p class="mt-2 text-center text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{{ $intro }}</p>
+            @endif
+
+            <div class="mt-6">
                 {{ $slot }}
             </div>
-
         </div>
-    </body>
-</html>
+
+        <a href="{{ url('/') }}" class="mx-auto mt-4 inline-flex min-h-11 items-center text-sm font-medium text-zinc-600 underline underline-offset-4 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white">
+            {{ __('app.auth_pages.back_to_site') }}
+        </a>
+    </main>
+</x-layouts.minimal>

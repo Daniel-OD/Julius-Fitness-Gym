@@ -9,6 +9,7 @@ use App\Http\Middleware\ForceJsonResponse;
 use App\Http\Middleware\Member\EnsureEmailIsVerified;
 use App\Http\Middleware\SetAppLocale;
 use App\Http\Middleware\SignOutDeactivatedUser;
+use App\Http\Middleware\TrustHosts;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -35,6 +36,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Render (and similar) terminate TLS at the edge — required for signed Livewire upload URLs.
         $middleware->trustProxies(at: '*');
+
+        // Any proxy is trusted, so the host (also when forwarded) must be on the allowlist.
+        $middleware->prepend(TrustHosts::class);
 
         $middleware->web(append: [
             SetAppLocale::class,

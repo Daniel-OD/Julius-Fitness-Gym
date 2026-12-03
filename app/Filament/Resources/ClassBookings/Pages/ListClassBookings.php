@@ -16,15 +16,15 @@ class ListClassBookings extends ListRecords
     {
         return [
             'upcoming' => Tab::make(__('app.classes.tabs.upcoming'))
-                ->modifyQueryUsing(fn (Builder $q) => $q
+                ->modifyQueryUsing(fn (Builder $query) => $query
                     ->whereDate('booked_date', '>=', today())
                     ->where('status', BookingStatus::Booked)),
             'today' => Tab::make(__('app.classes.tabs.today'))
-                ->modifyQueryUsing(fn (Builder $q) => $q->whereDate('booked_date', today())),
+                ->modifyQueryUsing(fn (Builder $query) => $query->whereDate('booked_date', today())),
             'past' => Tab::make(__('app.classes.tabs.past'))
-                ->modifyQueryUsing(fn (Builder $q) => $q->whereDate('booked_date', '<', today())),
+                ->modifyQueryUsing(fn (Builder $query) => $query->whereDate('booked_date', '<', today())),
             'cancelled' => Tab::make(__('app.classes.tabs.cancelled'))
-                ->modifyQueryUsing(fn (Builder $q) => $q->where('status', BookingStatus::Cancelled)),
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('status', BookingStatus::Cancelled)),
             'all' => Tab::make(__('app.common.all')),
         ];
     }

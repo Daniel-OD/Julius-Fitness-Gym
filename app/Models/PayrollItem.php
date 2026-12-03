@@ -48,11 +48,13 @@ class PayrollItem extends Model
     }
 
     /**
+     * Payroll is a historical record, so it keeps resolving deleted staff.
+     *
      * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withTrashed();
     }
 
     /**

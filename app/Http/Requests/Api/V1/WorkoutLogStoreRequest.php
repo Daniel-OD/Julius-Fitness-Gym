@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Rules\OwnWorkoutPlanDay;
 use Illuminate\Foundation\Http\FormRequest;
 
 class WorkoutLogStoreRequest extends FormRequest
@@ -16,7 +17,7 @@ class WorkoutLogStoreRequest extends FormRequest
     {
         return [
             'member_id' => ['required', 'integer', 'exists:members,id'],
-            'plan_day_id' => ['nullable', 'integer', 'exists:workout_plan_days,id'],
+            'plan_day_id' => ['nullable', 'integer', new OwnWorkoutPlanDay($this->integer('member_id'))],
             'logged_at' => ['nullable', 'date'],
             'duration_minutes' => ['nullable', 'integer', 'min:1'],
             'notes' => ['nullable', 'string'],

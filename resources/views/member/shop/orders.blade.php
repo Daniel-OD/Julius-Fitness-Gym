@@ -1,50 +1,53 @@
+@php
+    use App\Enums\SaleStatus;
+    use App\Helpers\Helpers;
+@endphp
+
 @extends('member.layouts.app')
 
-@section('content')
-    @if (session('success'))
-        <div class="mb-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 dark:border-green-800/40 dark:bg-green-900/20 dark:text-green-400">
-            {{ session('success') }}
-        </div>
-    @endif
+@section('title', __('app.shop.purchase_history'))
 
-    <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-semibold tracking-tight">{{ __('app.shop.purchase_history') }}</h1>
-            <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{{ __('app.shop.purchase_history_subtitle') }}</p>
-        </div>
-        <a href="{{ route('member.shop.index') }}"
-            class="rounded-xl border border-zinc-200 px-4 py-2 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-white/15 dark:text-zinc-200 dark:hover:bg-white/5">
-            {{ __('app.shop.back_to_shop') }}
-        </a>
-    </div>
+@section('content')
+    <x-member.page-header :title="__('app.shop.purchase_history')" :subtitle="__('app.shop.purchase_history_subtitle')" />
+    <x-member.shop-tabs />
 
     @if ($sales->isEmpty())
-        <p class="text-sm text-zinc-600 dark:text-zinc-300">{{ __('app.shop.no_orders') }}</p>
+        <x-member.empty-state :title="__('app.shop.no_orders')" icon="receipt">
+            <x-member.button :href="route('member.shop.index')">{{ __('app.shop.back_to_shop') }}</x-member.button>
+        </x-member.empty-state>
     @else
-        <div class="space-y-4">
+        <ul class="space-y-3">
             @foreach ($sales as $sale)
-                <section class="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-zinc-950">
-                    <div class="flex flex-wrap items-start justify-between gap-4">
-                        <div>
-                            <p class="font-semibold">#{{ $sale->id }}</p>
-                            <p class="text-sm text-zinc-500">{{ $sale->created_at?->translatedFormat('d M Y H:i') }}</p>
+                <li>
+                    <x-member.card>
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <h2 class="font-semibold">{{ __('app.member_ui.shop.order', ['number' => $sale->id]) }}</h2>
+                                <p class="text-sm text-zinc-600 dark:text-zinc-400">{{ $sale->created_at?->translatedFormat('d M Y, H:i') }}</p>
+                            </div>
+                            @if ($sale->status)
+                                <x-member.badge :tone="match ($sale->status) { SaleStatus::Completed => 'green', SaleStatus::Pending => 'amber', default => 'neutral' }">{{ $sale->status === SaleStatus::Pending ? __('app.member_ui.shop.awaiting_payment') : $sale->status->getLabel() }}</x-member.badge>
+                            @endif
                         </div>
-                        <div class="text-right">
-                            <p class="text-lg font-bold">{{ \App\Helpers\Helpers::formatCurrency((float) $sale->total) }}</p>
-                            <p class="text-xs uppercase tracking-wider text-zinc-500">{{ $sale->status?->getLabel() }}</p>
-                        </div>
-                    </div>
-                    <ul class="mt-4 divide-y divide-zinc-100 text-sm dark:divide-white/5">
-                        @foreach ($sale->items as $item)
-                            <li class="flex justify-between gap-4 py-2">
-                                <span>{{ $item->product?->name }} × {{ $item->quantity }}</span>
-                                <span>{{ \App\Helpers\Helpers::formatCurrency((float) $item->subtotal) }}</span>
-                            </li>
-                        @endforeach
-                    </ul>
-                </section>
+                        @if ($sale->status === SaleStatus::Pending)
+                            <p class="mt-3 text-sm text-amber-900 dark:text-amber-200">{{ __('app.member_ui.shop.pending_help') }}</p>
+                        @endif
+                        <ul class="mt-3 divide-y divide-zinc-200 text-sm dark:divide-white/10">
+                            @foreach ($sale->items as $item)
+                                <li class="flex justify-between gap-4 py-2">
+                                    <span>{{ $item->product?->name ?? __('app.placeholders.dash') }} × {{ $item->quantity }}</span>
+                                    <span class="shrink-0 tabular-nums">{{ Helpers::formatCurrency((float) $item->subtotal) }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                        <p class="flex justify-between gap-4 border-t border-zinc-200 pt-3 font-bold dark:border-white/10">
+                            <span>{{ __('app.fields.total') }}</span>
+                            <span class="tabular-nums">{{ Helpers::formatCurrency((float) $sale->total) }}</span>
+                        </p>
+                    </x-member.card>
+                </li>
             @endforeach
-        </div>
+        </ul>
 
         <div class="mt-6">{{ $sales->links() }}</div>
     @endif

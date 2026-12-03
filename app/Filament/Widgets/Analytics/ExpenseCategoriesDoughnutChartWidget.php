@@ -150,6 +150,7 @@ class ExpenseCategoriesDoughnutChartWidget extends Widget
         $otherColor = $this->otherSegmentColor();
 
         return $rows
+            ->filter(fn (array $row): bool => (float) $row['total'] > 0)
             ->values()
             ->map(function (array $row, int $index) use ($palette, $otherColor): array {
                 $category = (string) $row['category'];
@@ -166,9 +167,7 @@ class ExpenseCategoriesDoughnutChartWidget extends Widget
                         ? $otherColor
                         : ($palette[$index] ?? $palette[max(array_key_last($palette) ?? 0, 0)]),
                 ];
-            })
-            ->filter(fn (array $segment): bool => $segment['flex'] > 0)
-            ->values();
+            });
     }
 
     /**

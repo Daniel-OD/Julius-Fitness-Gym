@@ -30,11 +30,13 @@ class StaffProfile extends Model
     use CascadesSoftDeletes, HasFactory, SoftDeletes;
 
     /**
+     * Payroll items are deliberately absent: past payroll outlives the profile.
+     *
      * @return list<string>
      */
     protected static function relationsToCascade(): array
     {
-        return ['shiftAssignments', 'attendances', 'leaves', 'payrollItems'];
+        return ['shiftAssignments', 'attendances', 'leaves'];
     }
 
     protected $casts = [
@@ -59,7 +61,8 @@ class StaffProfile extends Model
 
     public static function nextEmployeeCode(): string
     {
-        $latest = static::query()
+        // Soft-deleted profiles still occupy their unique employee code.
+        $latest = static::withTrashed()
             ->where('employee_code', 'like', 'EMP-%')
             ->orderByDesc('id')
             ->value('employee_code');

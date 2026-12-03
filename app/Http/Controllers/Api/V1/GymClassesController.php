@@ -35,6 +35,8 @@ class GymClassesController extends ApiController
      */
     public function schedule(Request $request): JsonResponse
     {
+        $request->validate(['week' => ['nullable', 'date']]);
+
         $weekStart = $request->filled('week')
             ? Carbon::parse($request->input('week'))->startOfWeek(Carbon::SUNDAY)
             : Carbon::now()->startOfWeek(Carbon::SUNDAY);
@@ -50,6 +52,7 @@ class GymClassesController extends ApiController
             'color' => $slot['schedule']->gymClass->color,
             'date' => $slot['date']->toDateString(),
             'available_slots' => $slot['available_slots'],
+            'booking_open' => ! $slot['has_started'],
         ]));
 
         return response()->json([
@@ -87,7 +90,7 @@ class GymClassesController extends ApiController
         $memberModel = Member::where('user_id', $member->getAuthIdentifier())->firstOrFail();
 
         $bookings = ClassBooking::query()
-            ->with(['schedule.gymClass.instructor'])
+            ->with(['schedule.gymClass.instructor:id,name'])
             ->where('member_id', $memberModel->id)
             ->whereDate('booked_date', '>=', today())
             ->orderBy('booked_date')

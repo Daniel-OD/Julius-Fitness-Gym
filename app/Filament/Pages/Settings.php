@@ -5,8 +5,10 @@ namespace App\Filament\Pages;
 use App\Contracts\SettingsRepository;
 use App\Helpers\Helpers;
 use App\Mail\TestMailConfigurationMail;
+use App\Models\User;
 use App\Services\WhatsAppService;
 use App\Support\MailConfigurator;
+use App\Support\OpeningHours;
 use Carbon\Carbon;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -56,6 +58,17 @@ class Settings extends Page implements HasForms
     public ?string $settings_file = null;
 
     /**
+     * Settings hold credentials and can restore the database, so a panel login
+     * alone is not enough.
+     */
+    public static function canAccess(): bool
+    {
+        $user = auth()->user();
+
+        return $user instanceof User && ($user->isAdministrator() || $user->can('View:Settings'));
+    }
+
+    /**
      * Mount the page and load settings from the storage.
      */
     public function mount(): void
@@ -79,6 +92,11 @@ class Settings extends Page implements HasForms
         } elseif (! filled($logo)) {
             $general['gym_logo'] = null;
         }
+
+        $general['opening_hours'] = array_merge(
+            OpeningHours::DEFAULTS,
+            array_filter(is_array($general['opening_hours'] ?? null) ? $general['opening_hours'] : [], 'filled'),
+        );
 
         $settings['general'] = $general;
 
@@ -265,6 +283,21 @@ class Settings extends Page implements HasForms
                             ]),
                     ])
                     ->columnSpan(3),
+                Section::make(__('app.settings.sections.opening_hours'))
+                    ->description(__('app.settings.opening_hours_help'))
+                    ->aside()
+                    ->schema([
+                        Grid::make(3)
+                            ->schema(array_map(
+                                fn (string $key): TextInput => TextInput::make("general.opening_hours.{$key}")
+                                    ->label(__("app.settings.fields.opening_hours_{$key}"))
+                                    ->placeholder(OpeningHours::DEFAULTS[$key])
+                                    ->prefixIcon('heroicon-o-clock')
+                                    ->maxLength(40),
+                                array_keys(OpeningHours::DEFAULTS),
+                            )),
+                    ])
+                    ->columnSpan(3),
             ]);
     }
 
@@ -321,6 +354,10 @@ class Settings extends Page implements HasForms
                                         ->inlineLabel(),
                                     Toggle::make('notifications.email.auto_send_payment_receipt')
                                         ->label(__('app.settings.fields.auto_send_payment_receipt'))
+                                        ->default(false)
+                                        ->inlineLabel(),
+                                    Toggle::make('notifications.email.subscription_expiring')
+                                        ->label(__('app.settings.fields.send_subscription_expiring'))
                                         ->default(false)
                                         ->inlineLabel(),
                                 ])
@@ -815,6 +852,12 @@ class Settings extends Page implements HasForms
      */
     public function restoreFromBackup(array $data): void
     {
+        if (DB::connection()->getDriverName() === 'pgsql') {
+            Notification::make()->title(__('app.notifications.restore_unsupported_driver'))->danger()->send();
+
+            return;
+        }
+
         $relPath = is_array($data['backup_zip']) ? ($data['backup_zip'][0] ?? '') : (string) ($data['backup_zip'] ?? '');
         $zipPath = storage_path('app/'.$relPath);
 
@@ -959,9 +1002,15 @@ class Settings extends Page implements HasForms
             }
         }
 
+        $existing = app(SettingsRepository::class)->get();
+
+        // Settings without a form field must survive a save.
+        if (isset($existing['general']['admin_email'])) {
+            $general['admin_email'] = $existing['general']['admin_email'];
+        }
+
         $settings['general'] = $general;
 
-        $existing = app(SettingsRepository::class)->get();
         $existingMail = is_array($existing['mail'] ?? null) ? $existing['mail'] : [];
         $mail = is_array($settings['mail'] ?? null) ? $settings['mail'] : [];
 
@@ -988,6 +1037,11 @@ class Settings extends Page implements HasForms
 
         if (! filled($whatsApp['api_secret'] ?? null)) {
             $whatsApp['api_secret'] = (string) ($existingWhatsApp['api_secret'] ?? '');
+        }
+
+        // Hidden for other providers, so it is not part of the form state then.
+        if (! array_key_exists('account_sid', $whatsApp) && isset($existingWhatsApp['account_sid'])) {
+            $whatsApp['account_sid'] = $existingWhatsApp['account_sid'];
         }
 
         if (! isset($settings['notifications'])) {

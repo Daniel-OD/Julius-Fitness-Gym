@@ -3,17 +3,33 @@ name: Deploy Beta
 on:
   push:
     branches: [develop]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-beta
+  cancel-in-progress: false
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    # The beta server is only reachable on the LAN, as in deploy-test.yml.
+    runs-on: self-hosted
+    timeout-minutes: 30
     steps:
       - name: Deploy to LXC beta via SSH
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.BETA_HOST }}
-          username: ${{ secrets.BETA_USER }}
-          key: ${{ secrets.BETA_SSH_KEY }}
-          port: ${{ secrets.BETA_PORT }}
-          script: |
-            bash /opt/deploy-beta.sh
+        env:
+          BETA_HOST: ${{ secrets.BETA_HOST }}
+          BETA_USER: ${{ secrets.BETA_USER }}
+          BETA_SSH_KEY: ${{ secrets.BETA_SSH_KEY }}
+          BETA_PORT: ${{ secrets.BETA_PORT }}
+        run: |
+          port="${BETA_PORT:-22}"
+          key_file="$(mktemp)"
+          trap 'rm -f "$key_file"' EXIT
+          printf '%s\n' "$BETA_SSH_KEY" > "$key_file"
+
+          mkdir -p ~/.ssh
+          ssh-keyscan -H -p "$port" "$BETA_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+          # /opt/deploy-beta.sh is installed from scripts/deploy-beta.sh.
+          ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=30 \
+            -p "$port" -i "$key_file" "$BETA_USER@$BETA_HOST" 'bash /opt/deploy-beta.sh'

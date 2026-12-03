@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Sales\Tables;
 use App\Enums\SaleStatus;
 use App\Helpers\Helpers;
 use App\Models\Sale;
+use App\Models\User;
 use App\Services\Shop\SaleService;
 use App\Support\Billing\PaymentMethod;
 use Filament\Actions\Action;
@@ -12,6 +13,7 @@ use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
@@ -19,6 +21,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use InvalidArgumentException;
 
 class SaleTable
 {
@@ -76,13 +79,53 @@ class SaleTable
             ->recordActions([
                 ViewAction::make()
                     ->modalWidth('2xl'),
+                Action::make('markPaid')
+                    ->authorize('update')
+                    ->label(__('app.shop.mark_paid'))
+                    ->icon('heroicon-o-banknotes')
+                    ->color('success')
+                    ->requiresConfirmation()
+                    ->schema([
+                        Select::make('payment_method')
+                            ->label(__('app.fields.payment_method'))
+                            ->options(PaymentMethod::options())
+                            ->default('cash')
+                            ->required()
+                            ->native(false),
+                    ])
+                    ->visible(fn (Sale $record): bool => $record->status === SaleStatus::Pending)
+                    ->action(function (Sale $record, array $data): void {
+                        $cashier = auth()->user();
+
+                        try {
+                            app(SaleService::class)->markPaid(
+                                $record,
+                                $cashier instanceof User ? $cashier : null,
+                                (string) $data['payment_method'],
+                            );
+                        } catch (InvalidArgumentException $exception) {
+                            Notification::make()
+                                ->title(__('app.notifications.failed'))
+                                ->body($exception->getMessage())
+                                ->danger()
+                                ->send();
+
+                            return;
+                        }
+
+                        Notification::make()
+                            ->title(__('app.shop.order_paid'))
+                            ->success()
+                            ->send();
+                    }),
                 ActionGroup::make([
                     Action::make('cancel')
+                        ->authorize('update')
                         ->label(__('app.actions.cancel'))
                         ->icon('heroicon-o-x-circle')
                         ->color('danger')
                         ->requiresConfirmation()
-                        ->visible(fn (Sale $record): bool => $record->status === SaleStatus::Completed)
+                        ->visible(fn (Sale $record): bool => $record->status !== SaleStatus::Cancelled)
                         ->action(function (Sale $record): void {
                             app(SaleService::class)->cancel($record);
 
@@ -95,6 +138,7 @@ class SaleTable
             ])
             ->toolbarActions([
                 BulkAction::make('cancel_selected')
+                    ->authorizeIndividualRecords('update')
                     ->label(__('app.shop.cancel_sales'))
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')
@@ -103,7 +147,7 @@ class SaleTable
                         $service = app(SaleService::class);
 
                         foreach ($records as $record) {
-                            if ($record instanceof Sale && $record->status === SaleStatus::Completed) {
+                            if ($record instanceof Sale && $record->status !== SaleStatus::Cancelled) {
                                 $service->cancel($record);
                             }
                         }

@@ -187,6 +187,7 @@ class MemberTable
                             ->disabled()
                             ->color('gray'),
                         Action::make('mark_as_active')
+                            ->authorize('update')
                             ->color('success')
                             ->label(__('app.actions.mark_as_active'))
                             ->requiresConfirmation()
@@ -199,6 +200,7 @@ class MemberTable
                             }))
                             ->visible(fn (Member $record): bool => $record->status?->value === 'inactive'),
                         Action::make('mark_as_inactive')
+                            ->authorize('update')
                             ->color('danger')
                             ->label(__('app.actions.mark_as_inactive'))
                             ->requiresConfirmation()
@@ -217,6 +219,7 @@ class MemberTable
                             ->disabled()
                             ->color('gray'),
                         Action::make('send_portal_invitation')
+                            ->authorize('update')
                             ->label(__('app.actions.send_portal_invitation'))
                             ->icon('heroicon-o-envelope')
                             ->requiresConfirmation()
@@ -234,6 +237,7 @@ class MemberTable
                             }),
                         ResetMemberPasswordAction::make(),
                         Action::make('send_whatsapp')
+                            ->authorize('update')
                             ->label(__('app.actions.send_whatsapp'))
                             ->icon('heroicon-o-chat-bubble-left-right')
                             ->color('success')

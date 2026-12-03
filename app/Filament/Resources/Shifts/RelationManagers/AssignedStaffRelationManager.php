@@ -67,7 +67,7 @@ class AssignedStaffRelationManager extends RelationManager
             ->columns([
                 TextColumn::make('employee_code')
                     ->label(__('app.hr.shift_assignments.fields.employee_code'))
-                    ->state(fn (ShiftAssignment $record): string => $record->user->staffProfile?->employee_code ?? '—'),
+                    ->state(fn (ShiftAssignment $record): string => $record->user->staffProfile->employee_code ?? '—'),
                 TextColumn::make('user.name')
                     ->label(__('app.hr.fields.user')),
                 TextColumn::make('valid_from')
@@ -90,12 +90,14 @@ class AssignedStaffRelationManager extends RelationManager
             ])
             ->headerActions([
                 CreateAction::make()
+                    ->authorize(fn (): bool => auth()->user()?->can('update', $this->getOwnerRecord()) ?? false)
                     ->icon('heroicon-s-plus')
                     ->modalHeading(__('app.actions.new'))
                     ->createAnother(false),
             ])
             ->recordActions([
-                DeleteAction::make(),
+                DeleteAction::make()
+                    ->authorize(fn (): bool => auth()->user()?->can('update', $this->getOwnerRecord()) ?? false),
             ]);
     }
 

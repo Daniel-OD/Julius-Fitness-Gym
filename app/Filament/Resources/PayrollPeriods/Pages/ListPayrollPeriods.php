@@ -23,6 +23,7 @@ class ListPayrollPeriods extends ListRecords
     {
         return [
             Action::make('generate')
+                ->authorize(fn (): bool => auth()->user()?->can('create', PayrollPeriod::class) ?? false)
                 ->label(__('app.hr.actions.generate_payroll'))
                 ->icon('heroicon-o-calculator')
                 ->schema([
@@ -38,10 +39,28 @@ class ListPayrollPeriods extends ListRecords
                         ->required(),
                 ])
                 ->action(function (array $data, PayrollService $payrollService): void {
+                    $existing = PayrollPeriod::withTrashed()
+                        ->where('month', (int) $data['month'])
+                        ->where('year', (int) $data['year'])
+                        ->first();
+
+                    if ($existing !== null && $existing->status !== PayrollPeriodStatus::Draft) {
+                        // Brings back a deleted period as it was, without recalculating.
+                        $payrollService->generatePeriod((int) $data['month'], (int) $data['year']);
+
+                        Notification::make()
+                            ->title(__('app.hr.errors.payroll_locked'))
+                            ->warning()
+                            ->send();
+
+                        $this->redirect(PayrollPeriodResource::getUrl('view', ['record' => $existing]));
+
+                        return;
+                    }
+
                     $period = $payrollService->generatePeriod(
                         (int) $data['month'],
                         (int) $data['year'],
-                        force: true,
                     );
 
                     Notification::make()

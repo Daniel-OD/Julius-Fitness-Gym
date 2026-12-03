@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Member;
 
+use App\Enums\SaleStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\Sale;
@@ -18,11 +19,15 @@ class MemberShopController extends Controller
     {
         $products = Product::query()
             ->with('stockLevel')
+            ->withReservedQuantity()
             ->where('is_active', true)
             ->orderBy('name')
             ->get();
 
-        $cart = session('member_shop_cart', []);
+        // Drop products that were deactivated or deleted after being added, as
+        // they are not listed and would otherwise block checkout for good.
+        $cart = array_intersect_key(session('member_shop_cart', []), array_flip($products->modelKeys()));
+        session(['member_shop_cart' => $cart]);
 
         return view('member.shop.index', compact('products', 'cart'));
     }
@@ -51,7 +56,11 @@ class MemberShopController extends Controller
         return redirect()->route('member.shop.index');
     }
 
-    public function checkout(Request $request): RedirectResponse
+    /**
+     * Placing an order only reserves the goods: it stays pending until staff
+     * take payment at reception.
+     */
+    public function checkout(): RedirectResponse
     {
         $cart = session('member_shop_cart', []);
 
@@ -67,7 +76,8 @@ class MemberShopController extends Controller
         try {
             $this->saleService->create([
                 'member_id' => auth('member')->id(),
-                'payment_method' => $request->input('payment_method', 'online'),
+                'payment_method' => 'cash',
+                'status' => SaleStatus::Pending->value,
                 'items' => $items,
             ]);
         } catch (\InvalidArgumentException $exception) {

@@ -6,6 +6,9 @@ use App\Helpers\Helpers;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Process;
 use ZipArchive;
 
 #[Description('Create a zip backup of the database and settings to the configured folder')]
@@ -52,8 +55,22 @@ class BackupApplication extends Command
             return self::FAILURE;
         }
 
+        $dumpPath = null;
         $dbPath = database_path('database.sqlite');
-        if (file_exists($dbPath)) {
+
+        if (DB::connection()->getDriverName() === 'pgsql') {
+            $dumpPath = $zipPath.'.sql';
+            $error = $this->dumpPostgres($dumpPath);
+
+            if ($error !== null) {
+                @unlink($dumpPath);
+                $this->error("PostgreSQL dump failed, no backup created: {$error}");
+
+                return self::FAILURE;
+            }
+
+            $zip->addFile($dumpPath, 'database.sql');
+        } elseif (file_exists($dbPath)) {
             $zip->addFile($dbPath, 'database.sqlite');
         }
 
@@ -64,12 +81,43 @@ class BackupApplication extends Command
 
         $zip->close();
 
+        if ($dumpPath !== null) {
+            @unlink($dumpPath);
+        }
+
         $keep = max(1, (int) ($backup['keep_backups'] ?? 7));
         $this->rotateBackups($path, $keep);
 
         $this->info("Backup created: {$zipPath}");
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Write a plain SQL dump of the PostgreSQL database; restore it with psql.
+     *
+     * @return string|null The error output, or null on success.
+     */
+    private function dumpPostgres(string $target): ?string
+    {
+        $config = DB::connection()->getConfig();
+
+        $result = Process::timeout(600)
+            ->env(['PGPASSWORD' => (string) ($config['password'] ?? '')])
+            ->run([
+                'pg_dump',
+                '--clean',
+                '--if-exists',
+                '--no-owner',
+                '--no-privileges',
+                '--host='.Arr::first(Arr::wrap($config['host'] ?? '127.0.0.1')),
+                '--port='.($config['port'] ?? 5432),
+                '--username='.($config['username'] ?? ''),
+                '--file='.$target,
+                (string) $config['database'],
+            ]);
+
+        return $result->successful() ? null : trim($result->errorOutput());
     }
 
     private function rotateBackups(string $path, int $keep): void

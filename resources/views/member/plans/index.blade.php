@@ -1,68 +1,60 @@
-<x-layouts.minimal :title="__('app.member.plans.title')">
-    <div class="mb-8 flex items-start justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">
-                {{ __('app.member.plans.title') }}
-            </h1>
-            <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-                {{ __('app.member.plans.subtitle') }}
-            </p>
-        </div>
-        <form method="POST" action="{{ route('member.logout') }}">
-            @csrf
-            <x-ui.button type="submit" variant="ghost" size="sm">
-                {{ __('app.member.auth.logout') }}
-            </x-ui.button>
-        </form>
-    </div>
+@php
+    use App\Helpers\Helpers;
+@endphp
 
-    @if (session('success'))
-        <div class="mb-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 dark:border-green-800/40 dark:bg-green-900/20 dark:text-green-400">
-            {{ session('success') }}
-        </div>
+@extends('member.layouts.app')
+
+@section('title', __('app.member.plans.title'))
+
+@section('content')
+    <x-member.page-header :title="__('app.member.plans.title')" :subtitle="__('app.member.plans.subtitle')" />
+
+    @if ($coveredUntil)
+        <x-member.alert type="info" class="mb-4">
+            <p>{{ __('app.member_ui.plans.active_notice', ['date' => $coveredUntil->translatedFormat('d M Y'), 'start' => $nextStartDate->translatedFormat('d M Y')]) }}</p>
+        </x-member.alert>
     @endif
 
     @if ($plans->isEmpty())
-        <div class="rounded-2xl border border-zinc-200 bg-zinc-50 p-10 text-center dark:border-white/8 dark:bg-white/2">
-            <p class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('app.member.plans.no_plans') }}</p>
-        </div>
+        <x-member.empty-state :title="__('app.member.plans.no_plans')" />
     @else
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($plans as $plan)
-                <article class="flex flex-col rounded-2xl border border-zinc-200 bg-white p-5 dark:border-white/8 dark:bg-white/3">
-                    <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">
-                        {{ $plan->name }}
-                    </h2>
+                @php
+                    $price = Helpers::formatCurrency((float) $plan->amount);
+                    $isPending = $pendingPlanIds->contains($plan->id);
+                @endphp
+                <li class="flex flex-col rounded-2xl border border-zinc-200 bg-white p-5 dark:border-white/10 dark:bg-zinc-900">
+                    <div class="flex items-start justify-between gap-3">
+                        <h2 class="text-lg font-semibold">{{ $plan->name }}</h2>
+                        @if ($isPending)
+                            <x-member.badge tone="brand">{{ __('app.member.plans.pending_payment_title') }}</x-member.badge>
+                        @endif
+                    </div>
+                    <p class="mt-3 font-[Archivo] text-3xl font-black tabular-nums">{{ $price }}</p>
+                    <p class="text-sm text-zinc-600 dark:text-zinc-400">{{ $plan->days }} {{ __('app.member.plans.days') }}</p>
 
                     @if (filled($plan->description))
-                        <p class="mt-2 flex-1 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-                            {{ $plan->description }}
-                        </p>
+                        <p class="mt-3 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">{{ $plan->description }}</p>
                     @endif
 
-                    <dl class="mt-4 space-y-1 text-sm">
-                        <div class="flex justify-between gap-4">
-                            <dt class="text-zinc-500 dark:text-zinc-400">{{ __('app.fields.amount') }}</dt>
-                            <dd class="font-semibold text-zinc-900 dark:text-white">
-                                {{ number_format((float) $plan->amount, 2) }} lei
-                            </dd>
-                        </div>
-                        <div class="flex justify-between gap-4">
-                            <dt class="text-zinc-500 dark:text-zinc-400">{{ __('app.fields.duration') }}</dt>
-                            <dd class="font-medium text-zinc-900 dark:text-white">
-                                {{ $plan->days }} {{ __('app.member.plans.days') }}
-                            </dd>
-                        </div>
-                    </dl>
-
-                    <form method="POST" action="{{ route('member.plans.select', $plan) }}" class="mt-5">
-                        @csrf
-                        <x-ui.button type="submit" variant="primary" size="md" class="w-full">
-                            {{ __('app.member.plans.choose_plan') }}
-                        </x-ui.button>
-                    </form>
-                </article>
+                    <div class="mt-auto pt-5">
+                        @if ($isPending)
+                            <x-member.button :href="route('member.dashboard').'#invoices'" variant="secondary" class="w-full">
+                                {{ __('app.member_ui.plans.view_invoice') }}
+                            </x-member.button>
+                        @else
+                            <form method="POST" action="{{ route('member.plans.select', $plan) }}" data-jf-form>
+                                @csrf
+                                <x-member.button class="w-full"
+                                    onclick="return confirm({{ Js::from(__('app.member_ui.plans.confirm', ['plan' => $plan->name, 'price' => $price])) }})">
+                                    {{ __('app.member.plans.choose_plan') }}
+                                </x-member.button>
+                            </form>
+                        @endif
+                    </div>
+                </li>
             @endforeach
-        </div>
+        </ul>
     @endif
-</x-layouts.minimal>
+@endsection

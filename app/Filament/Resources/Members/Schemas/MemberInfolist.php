@@ -100,6 +100,7 @@ class MemberInfolist
                             ->state(fn (): string => __('app.member_notifications.auto_hint')),
                         Actions::make([
                             Action::make('send_expiring_notification')
+                                ->authorize('update')
                                 ->label(__('app.actions.send_expiration_notification_now'))
                                 ->icon('heroicon-o-envelope')
                                 ->color('info')

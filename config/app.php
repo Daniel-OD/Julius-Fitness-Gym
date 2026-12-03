@@ -56,6 +56,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Additional Trusted Hosts
+    |--------------------------------------------------------------------------
+    |
+    | Comma-separated host names the site also answers to, besides the host of
+    | APP_URL. Requests for any other host are rejected outside "local".
+    |
+    */
+
+    'trusted_hosts' => env('TRUSTED_HOSTS', ''),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |

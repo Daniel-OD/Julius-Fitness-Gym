@@ -25,6 +25,7 @@ use App\Filament\Resources\PayrollPeriods\PayrollPeriodResource;
 use App\Filament\Resources\Plans\PlanResource;
 use App\Filament\Resources\ProductCategories\ProductCategoryResource;
 use App\Filament\Resources\Products\ProductResource;
+use App\Filament\Resources\Roles\RoleResource;
 use App\Filament\Resources\Sales\SaleResource;
 use App\Filament\Resources\Services\ServiceResource;
 use App\Filament\Resources\Shifts\ShiftResource;
@@ -41,7 +42,6 @@ use App\Http\Middleware\SetAppLocale;
 use App\Providers\Filament\Concerns\RegistersAdminStaffLoginRoute;
 use App\Support\AppLocale;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
-use BezhanSalleh\FilamentShield\Resources\Roles\RoleResource;
 use Filament\Enums\ThemeMode;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -115,6 +115,12 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
+            ->renderHook(
+                PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
+                fn (): HtmlString => new HtmlString(
+                    view('filament.auth.staff-login-links')->render()
+                ),
+            )
             ->renderHook(
                 PanelsRenderHook::PAGE_HEADER_WIDGETS_BEFORE,
                 fn (): HtmlString => new HtmlString(

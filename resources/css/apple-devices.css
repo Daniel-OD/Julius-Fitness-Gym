@@ -55,20 +55,33 @@
 .jf-mobile-nav-panel {
     max-height: 0;
     overflow: hidden;
+    visibility: hidden;
     opacity: 0;
     transition:
         max-height 280ms cubic-bezier(0.25, 0.1, 0.25, 1),
-        opacity 200ms ease;
+        opacity 200ms ease,
+        visibility 0s linear 280ms;
 }
 
 .jf-mobile-nav-panel.is-open {
-    max-height: 20rem;
+    max-height: calc(100vh - 3.5rem);
+    max-height: calc(100dvh - 3.5rem - env(safe-area-inset-top, 0px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    visibility: visible;
     opacity: 1;
+    transition-delay: 0s;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
     .jf-mobile-nav-panel {
         display: none !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .jf-mobile-nav-panel {
+        transition: none;
     }
 }
 

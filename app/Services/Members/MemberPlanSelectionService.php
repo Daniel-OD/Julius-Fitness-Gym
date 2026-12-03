@@ -9,6 +9,7 @@ use App\Models\Invoice;
 use App\Models\Member;
 use App\Models\Plan;
 use App\Models\Subscription;
+use App\Services\Subscriptions\SubscriptionStartDateResolver;
 use App\Support\AppConfig;
 use App\Support\MemberPlanIntent;
 use Carbon\Carbon;
@@ -16,7 +17,10 @@ use Illuminate\Support\Facades\DB;
 
 class MemberPlanSelectionService
 {
-    public function __construct(private readonly MemberPlanIntent $planIntent) {}
+    public function __construct(
+        private readonly MemberPlanIntent $planIntent,
+        private readonly SubscriptionStartDateResolver $startDates,
+    ) {}
 
     public function select(Member $member, Plan $plan): Subscription
     {
@@ -38,12 +42,14 @@ class MemberPlanSelectionService
 
             $timezone = AppConfig::timezone();
             $today = Carbon::today($timezone)->toDateString();
-            $endDate = Helpers::calculateSubscriptionEndDate($today, $plan->id);
+            // Bought while still covered: it follows on from the current coverage.
+            $startDate = $this->startDates->resolve($member->id, $today);
+            $endDate = Helpers::calculateSubscriptionEndDate($startDate, $plan->id);
 
             $subscription = Subscription::create([
                 'member_id' => $member->id,
                 'plan_id' => $plan->id,
-                'start_date' => $today,
+                'start_date' => $startDate,
                 'end_date' => $endDate,
                 'status' => Status::PendingPayment->value,
             ]);
