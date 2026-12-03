@@ -40,7 +40,7 @@
             <button type="button" data-dropdown-trigger
                 class="flex items-center gap-2 rounded-full p-1 pr-2 transition-colors hover:bg-zinc-100 dark:hover:bg-white/5">
                 <span
-                    class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-500 text-sm font-semibold text-white">
+                    class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-700 text-sm font-semibold text-white">
                     {{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}
                 </span>
                 <span class="hidden text-left sm:block">
