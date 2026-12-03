@@ -9,6 +9,10 @@ use App\Filament\Office\Pages\MyAttendance;
 use App\Filament\Office\Pages\MyPayslips;
 use App\Filament\Office\Pages\RequestLeave;
 use App\Filament\Resources\CheckIns\CheckInResource;
+use App\Filament\Widgets\Office\OfficeExpiredSubscriptionsWidget;
+use App\Filament\Widgets\Office\OfficeExpiringSoonWidget;
+use App\Filament\Widgets\Office\OfficePresentNowWidget;
+use App\Filament\Widgets\Office\OfficeTodayStatsWidget;
 use App\Models\CheckIn;
 use Filament\Navigation\NavigationBuilder;
 use Filament\Navigation\NavigationItem;
@@ -43,8 +47,12 @@ class OfficePanelProvider extends AdminPanelProvider
                 RequestLeave::class,
                 MyPayslips::class,
             ])
-            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
-            ->widgets([])
+            ->widgets([
+                OfficeTodayStatsWidget::class,
+                OfficePresentNowWidget::class,
+                OfficeExpiringSoonWidget::class,
+                OfficeExpiredSubscriptionsWidget::class,
+            ])
             // Shield plugin is intentionally omitted: it would expose the Roles
             // management resource. Permission enforcement still works through
             // policies (Gate), which are panel-independent.

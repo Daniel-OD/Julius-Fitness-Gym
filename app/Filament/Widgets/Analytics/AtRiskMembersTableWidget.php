@@ -13,6 +13,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Surfaces active members who haven't checked in for ABSENT_DAYS days.
@@ -23,12 +24,23 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class AtRiskMembersTableWidget extends TableWidget
 {
+    protected static bool $isLazy = false;
+
     protected static ?int $sort = -38;
 
     protected static ?string $heading = null;
 
     /** Members absent for this many days are considered at-risk. */
     private const int ABSENT_DAYS = 14;
+
+    /**
+     * The candidate member IDs (from the two correlated whereHas/whereDoesntHave
+     * subqueries) change slowly — a member's absence streak only crosses the
+     * threshold once a day. Caching that ID list lets sorting/search/pagination
+     * keep working normally against a plain whereIn(), while avoiding
+     * re-running the expensive subqueries on every widget render/poll.
+     */
+    private const int CANDIDATE_IDS_CACHE_SECONDS = 60;
 
     /**
      * @var int | string | array<string, int | null>
@@ -42,16 +54,9 @@ class AtRiskMembersTableWidget extends TableWidget
     {
         $timezone = AppConfig::timezone();
         $today = CarbonImmutable::today($timezone)->toDateString();
-        $threshold = CarbonImmutable::now($timezone)->subDays(self::ABSENT_DAYS);
 
         return Member::query()
-            ->whereHas('subscriptions', fn (Builder $q): Builder => $q
-                ->where('status', Status::Ongoing->value)
-                ->whereDate('end_date', '>=', $today)
-            )
-            ->whereDoesntHave('checkIns', fn (Builder $q): Builder => $q
-                ->where('checked_in_at', '>=', $threshold)
-            )
+            ->whereIn('id', $this->atRiskMemberIds())
             ->addSelect([
                 'last_checkin_at' => CheckIn::select('checked_in_at')
                     ->whereColumn('member_id', 'members.id')
@@ -68,6 +73,40 @@ class AtRiskMembersTableWidget extends TableWidget
                 },
             ])
             ->orderBy('last_checkin_at', 'asc');
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private function atRiskMemberIds(): array
+    {
+        $timezone = AppConfig::timezone();
+
+        $compute = function () use ($timezone): array {
+            $today = CarbonImmutable::today($timezone)->toDateString();
+            $threshold = CarbonImmutable::now($timezone)->subDays(self::ABSENT_DAYS);
+
+            return Member::query()
+                ->whereHas('subscriptions', fn (Builder $q): Builder => $q
+                    ->where('status', Status::Ongoing->value)
+                    ->whereDate('end_date', '>=', $today)
+                )
+                ->whereDoesntHave('checkIns', fn (Builder $q): Builder => $q
+                    ->where('checked_in_at', '>=', $threshold)
+                )
+                ->pluck('id')
+                ->all();
+        };
+
+        if (app()->runningUnitTests()) {
+            return $compute();
+        }
+
+        return Cache::remember(
+            'widgets:at_risk_member_ids:'.CarbonImmutable::today($timezone)->toDateString(),
+            self::CANDIDATE_IDS_CACHE_SECONDS,
+            $compute,
+        );
     }
 
     #[\Override]

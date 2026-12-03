@@ -41,6 +41,13 @@ class RestoreApplication extends Command
             return self::FAILURE;
         }
 
+        if (! $this->hasSafeEntryNames($zip)) {
+            $zip->close();
+            $this->error('ZIP contains an entry with an unsafe path (e.g. "..") and was rejected.');
+
+            return self::FAILURE;
+        }
+
         $tempDir = storage_path('app/restore-tmp-'.time());
         mkdir($tempDir, 0755, true);
         $zip->extractTo($tempDir);
@@ -87,6 +94,30 @@ class RestoreApplication extends Command
         $this->info('Database restored successfully.');
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Reject a zip-slip archive: an entry name containing ".." or resolving
+     * to an absolute path would let extractTo() write outside the intended
+     * temp directory.
+     */
+    private function hasSafeEntryNames(ZipArchive $zip): bool
+    {
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $name = $zip->getNameIndex($i);
+
+            if ($name === false) {
+                return false;
+            }
+
+            $normalized = str_replace('\\', '/', $name);
+
+            if (str_starts_with($normalized, '/') || str_contains($normalized, '../') || str_contains($normalized, '..\\')) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private function isValidSQLite(string $path): bool

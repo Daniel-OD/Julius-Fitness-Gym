@@ -7,11 +7,8 @@ use App\Models\Member;
 use App\Models\Plan;
 use App\Models\Subscription;
 use App\Support\MemberPlanIntent;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\URL;
-
-uses(RefreshDatabase::class);
 
 it('stores intended plan when visiting register with plan query', function (): void {
     $plan = Plan::factory()->create(['status' => Status::Active]);
@@ -45,8 +42,8 @@ it('creates subscription and invoice after email verification when plan was inte
         'name' => 'Test Member',
         'email' => 'intent@example.com',
         'contact' => '0712345678',
-        'password' => 'password123',
-        'password_confirmation' => 'password123',
+        'password' => 'Password123',
+        'password_confirmation' => 'Password123',
     ])->assertRedirect(route('member.verify-email'));
 
     $member = Member::where('email', 'intent@example.com')->firstOrFail();

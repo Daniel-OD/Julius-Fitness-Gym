@@ -62,69 +62,87 @@ final class QueryFilters
     {
         $errors = [];
 
+        self::validateTrashedParameter($request, $errors);
+        self::validateCommaSeparatedStringParameter($request, 'include', 'Include must be a comma-separated string.', $errors);
+        self::validateCommaSeparatedStringParameter($request, 'sort', 'Sort must be a comma-separated string.', $errors);
+        self::validateFilterParameters($request, $resourceKey, $errors);
+
+        if (! empty($errors)) {
+            throw new HttpResponseException(response()->json([
+                'message' => 'Invalid query parameters.',
+                'errors' => $errors,
+            ], 400));
+        }
+    }
+
+    private static function validateTrashedParameter(Request $request, array &$errors): void
+    {
         $trashed = $request->query('trashed');
-        if ($trashed !== null) {
-            $trashed = trim((string) $trashed);
-            if ($trashed !== '' && ! in_array($trashed, ['with', 'only'], true)) {
-                $errors['trashed'][] = 'Allowed values are `with` or `only`.';
-            }
+        if ($trashed === null) {
+            return;
         }
 
-        $include = $request->query('include');
-        if ($include !== null) {
-            if (! is_string($include)) {
-                $errors['include'][] = 'Include must be a comma-separated string.';
-            }
+        $trashed = trim((string) $trashed);
+        if ($trashed === '' || in_array($trashed, ['with', 'only'], true)) {
+            return;
         }
 
-        $sort = $request->query('sort');
-        if ($sort !== null) {
-            if (! is_string($sort)) {
-                $errors['sort'][] = 'Sort must be a comma-separated string.';
-            }
+        $errors['trashed'][] = 'Allowed values are `with` or `only`.';
+    }
+
+    private static function validateCommaSeparatedStringParameter(Request $request, string $param, string $message, array &$errors): void
+    {
+        $value = $request->query($param);
+        if ($value === null) {
+            return;
+        }
+
+        if (! is_string($value)) {
+            $errors[$param][] = $message;
+        }
+    }
+
+    private static function validateFilterParameters(Request $request, string $resourceKey, array &$errors): void
+    {
+        $filter = $request->query('filter');
+        if ($filter === null) {
+            return;
+        }
+
+        if (! is_array($filter)) {
+            $errors['filter'][] = 'Filter must be an object (e.g. `filter[field]=value`).';
+
+            return;
         }
 
         $rules = ResourceQueryRules::filters($resourceKey);
-        $filter = $request->query('filter');
-        if ($filter !== null) {
-            if (! is_array($filter)) {
-                $errors['filter'][] = 'Filter must be an object (e.g. `filter[field]=value`).';
-            } else {
-                foreach ($filter as $key => $value) {
-                    if (! is_string($key) || $key === '') {
-                        $errors['filter'][] = 'Filter keys must be strings.';
 
-                        continue;
-                    }
+        foreach ($filter as $key => $value) {
+            if (! is_string($key) || $key === '') {
+                $errors['filter'][] = 'Filter keys must be strings.';
 
-                    if (! array_key_exists($key, $rules)) {
-                        continue;
-                    }
-
-                    if (! is_scalar($value)) {
-                        $errors["filter.{$key}"][] = 'Filter value must be a scalar.';
-
-                        continue;
-                    }
-
-                    $value = trim((string) $value);
-                    if ($value === '') {
-                        continue;
-                    }
-
-                    $type = $rules[$key]['type'];
-                    if (in_array($type, ['date_range', 'datetime_range'], true) && str_contains($value, '..') && self::parseRange($value) === null) {
-                        $errors["filter.{$key}"][] = 'Range filters must use `from..to`.';
-                    }
-                }
+                continue;
             }
-        }
 
-        if ($errors !== []) {
-            throw new HttpResponseException(response()->json([
-                'message' => __('app.api.invalid_query'),
-                'errors' => $errors,
-            ], 400));
+            if (! array_key_exists($key, $rules)) {
+                continue;
+            }
+
+            if (! is_scalar($value)) {
+                $errors["filter.{$key}"][] = 'Filter value must be a scalar.';
+
+                continue;
+            }
+
+            $value = trim((string) $value);
+            if ($value === '') {
+                continue;
+            }
+
+            $type = $rules[$key]['type'];
+            if (in_array($type, ['date_range', 'datetime_range'], true) && str_contains($value, '..') && self::parseRange($value) === null) {
+                $errors["filter.{$key}"][] = 'Range filters must use `from..to`.';
+            }
         }
     }
 

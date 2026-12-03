@@ -28,12 +28,22 @@ npm run dev                  # watch mode
 # Code style (run after any PHP changes)
 vendor/bin/pint --dirty --format agent
 
+# Static analysis (Larastan, level 5 — see phpstan.neon)
+vendor/bin/phpstan analyse
+
 # Filament Shield — generate permissions for a new resource
 php artisan shield:generate --resource=SomeResource --panel=admin
 
-# Scheduled commands (run manually for testing)
-php artisan app:mark-invoice-overdue
-php artisan app:mark-subscriptions-status
+# Scheduled commands (defined in routes/console.php; run manually for testing)
+php artisan gym:invoices --mark-overdue
+php artisan gym:subscriptions --mark-expired --mark-expiring
+php artisan gym:subscription-expiry-notifications --dry-run   # 7/3/1/0-day expiry emails + in-app admin notifications
+php artisan app:cache --clear     # warm/clear Laravel, Filament & route caches
+
+# Backup / restore / install (app/Console/Commands)
+php artisan app:backup            # zip database + settings to configured folder; --trigger=manual|after_member|end_of_day|pre-restore
+php artisan app:restore {zip}     # restore from a backup zip
+php artisan app:install           # finalize install: admin user, credentials file
 ```
 
 ## Architecture
@@ -43,24 +53,32 @@ php artisan app:mark-subscriptions-status
 **Dev database:** `database/database.sqlite` (MySQL in production)
 **Test database:** SQLite in-memory (`phpunit.xml` sets `DB_CONNECTION=sqlite DB_DATABASE=:memory:`)
 
-### Two parallel interfaces share one model layer
+### Multiple interfaces share one model layer
 
-**Filament admin panel** (`/admin`) — primary UI, registered in `app/Providers/Filament/AdminPanelProvider.php`.
-- Custom iOS-style theme: `resources/css/filament/admin/theme.css` (loaded via `->viteTheme()`)
-- Locale switcher (EN/RO) rendered via `PanelsRenderHook::GLOBAL_SEARCH_AFTER` using `app/Filament/Livewire/LocaleSwitcher.php`
+| Interface | URL | Auth | Notes |
+|---|---|---|---|
+| Admin panel | `/admin` | `web` guard, Filament Shield roles | Primary UI — `app/Providers/Filament/AdminPanelProvider.php` |
+| Office panel | `/office` | `web` guard | Front-desk only. `OfficePanelProvider` **extends** `AdminPanelProvider` but registers just the check-in resource + a scoped dashboard — resources are listed explicitly (not auto-discovered) so staff can't reach admin pages even by direct URL |
+| Member portal | `/member/*` | separate `member` guard (`config/auth.php`, provider `members`) | Self-service: `Member extends Authenticatable`, own login/register/verify-email/password-reset flow (`routes/member.php`, `routes/web.php`, controllers under `app/Http/Controllers/Member/`) |
+| Client portal | `/dashboard` (client) | `web` guard + `dashboard.access:client` middleware | Linked user accounts viewing their member data (`ClientPortalController`) |
+| Public check-in | `/checkin/{qrToken}`, `/reception/scan` | none / `auth` + `can:viewAny,CheckIn` | QR-token check-in/out kiosk flow and staffed reception scanner |
+| REST API v1 | `/api/v1` | Sanctum bearer token | Each resource has a controller (`app/Http/Controllers/Api/V1/`), FormRequest, JsonResource, and a Schema class (`app/Services/Api/Schemas/`) defining allowlists for `spatie/laravel-query-builder` |
 
-**REST API v1** (`/api/v1`) — Sanctum bearer token auth. Each resource has a controller (`app/Http/Controllers/Api/V1/`), FormRequest, JsonResource, and a Schema class (`app/Services/Api/Schemas/`) that defines allowlists for `spatie/laravel-query-builder`.
+Admin panel notes: custom iOS-style theme (`resources/css/filament/admin/theme.css`, loaded via `->viteTheme()`); locale switcher (EN/RO) rendered via `PanelsRenderHook::GLOBAL_SEARCH_AFTER` using `app/Filament/Livewire/LocaleSwitcher.php`.
 
 ### Domain model
 
 ```
 Member ──< Subscription >── Plan
-                              └── Service (optional add-on)
-Subscription ──< Invoice ──< InvoiceTransaction
-Member ──< Enquiry ──< FollowUp
+       │                     └── Service (optional add-on)
+       │      Subscription ──< Invoice ──< InvoiceTransaction
+       ├──< CheckIn >── Subscription   (QR check-in/out log)
+       └──< Enquiry ──< FollowUp
 Expense  (standalone)
-User     (admin accounts, Filament Shield roles)
+User     (admin/staff accounts, Filament Shield roles; distinct from Member)
 ```
+
+`Member` is its own `Authenticatable` on the `member` guard — a `Member` may optionally link to a `User` (`Member::user()`) for client-portal access, but member-portal auth never touches the `users` table.
 
 All domain models use soft deletes. `Invoice` and `InvoiceTransaction` have `#[ObservedBy]` attributes — totals sync automatically via observers, and emails are dispatched via queued jobs (`SendInvoiceIssuedEmail`, `SendInvoicePaymentReceiptEmail`).
 
@@ -71,6 +89,8 @@ All domain models use soft deletes. `Invoice` and `InvoiceTransaction` have `#[O
 | `app/Services/Analytics/AnalyticsService.php` | Financial & membership metric queries used by dashboard widgets |
 | `app/Services/Email/InvoiceEmailService.php` | Builds and sends invoice/receipt emails with PDF attachment |
 | `app/Services/Subscriptions/SubscriptionRenewalService.php` | Renewal business logic (shared by Filament and API) |
+| `app/Services/Members/MemberStatusSyncService.php` | Derives a `Member`'s active/inactive status from its subscriptions — called by `gym:subscriptions` and elsewhere after subscription changes |
+| `app/Services/CheckIns/CheckInService.php` | QR check-in/out logic — rate limiting, grace-entry handling, subscription validation |
 | `app/Services/JsonSettingsRepository.php` | Reads/writes `storage/data/settingsData.json`; implements `SettingsRepository` |
 | `app/Services/JsonSequenceRepository.php` | Generates sequential codes (member codes, invoice numbers) via `SequenceRepository` |
 | `app/Support/AppLocale.php` | Resolves active locale (settings → query param → Accept-Language header) |
@@ -111,7 +131,7 @@ The Laravel Boost guidelines are specifically curated by Laravel maintainers for
 
 This application is a Laravel application and its main Laravel ecosystems package & versions are below. You are an expert with them all. Ensure you abide by these specific packages & versions.
 
-- php - 8.5
+- php - 8.4
 - filament/filament (FILAMENT) - v5
 - laravel/framework (LARAVEL) - v13
 - laravel/prompts (PROMPTS) - v0
@@ -205,7 +225,7 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Always use curly braces for control structures, even for single-line bodies.
 - Use PHP 8 constructor property promotion: `public function __construct(public GitHub $github) { }`. Do not leave empty zero-parameter `__construct()` methods unless the constructor is private.
 - Use explicit return type declarations and type hints for all method parameters: `function isAccessible(User $user, ?string $path = null): bool`
-- Use TitleCase for Enum keys: `FavoritePerson`, `BestLake`, `Monthly`.
+- Follow existing application Enum naming conventions.
 - Prefer PHPDoc blocks over inline comments. Only add inline comments for exceptionally complex logic.
 - Use array shape type definitions in PHPDoc blocks.
 

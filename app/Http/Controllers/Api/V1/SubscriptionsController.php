@@ -72,45 +72,49 @@ class SubscriptionsController extends ApiController
         $invoiceData = $data['invoice'] ?? null;
         unset($data['invoice'], $data['status'], $data['end_date'], $data['start_date']);
 
-        $subscription = Subscription::create([
-            ...$data,
-            'start_date' => $startDate,
-            'end_date' => $endDate,
-            'status' => $status,
-        ]);
-
-        if (is_array($invoiceData)) {
-            $fee = round((float) $plan->amount, 2);
-
-            $discountPct = max(Data::int($invoiceData['discount'] ?? 0), 0);
-            $discountAmount = Data::float($invoiceData['discount_amount'] ?? 0);
-            $discountAmount = min(max($discountAmount, 0), $fee);
-            if ($discountPct > 0 && $discountAmount <= 0) {
-                $discountAmount = Helpers::getDiscountAmount($discountPct, $fee);
-            }
-
-            $paymentMethod = Data::nullableString($invoiceData['payment_method'] ?? null);
-            $paidAmount = max(Data::float($invoiceData['paid_amount'] ?? 0), 0);
-            if (PaymentMethod::isOnline($paymentMethod)) {
-                $paidAmount = 0;
-            }
-
-            $invoiceDate = Carbon::parse(Data::string($invoiceData['date'] ?? $startDate))->toDateString();
-            $invoiceDueDate = Carbon::parse(Data::string($invoiceData['due_date'] ?? $invoiceDate))->toDateString();
-
-            $subscription->invoices()->create([
-                'number' => $invoiceData['number'] ?? null,
-                'date' => $invoiceDate,
-                'due_date' => $invoiceDueDate,
-                'payment_method' => $paymentMethod,
-                'discount' => $discountPct ?: null,
-                'discount_amount' => $discountAmount ?: null,
-                'discount_note' => $invoiceData['discount_note'] ?? null,
-                'paid_amount' => $paidAmount,
-                'subscription_fee' => $fee,
-                'status' => 'issued',
+        $subscription = Subscription::query()->getConnection()->transaction(function () use ($data, $startDate, $endDate, $status, $invoiceData, $plan): Subscription {
+            $subscription = Subscription::create([
+                ...$data,
+                'start_date' => $startDate,
+                'end_date' => $endDate,
+                'status' => $status,
             ]);
-        }
+
+            if (is_array($invoiceData)) {
+                $fee = round((float) $plan->amount, 2);
+
+                $discountPct = max(Data::int($invoiceData['discount'] ?? 0), 0);
+                $discountAmount = Data::float($invoiceData['discount_amount'] ?? 0);
+                $discountAmount = min(max($discountAmount, 0), $fee);
+                if ($discountPct > 0 && $discountAmount <= 0) {
+                    $discountAmount = Helpers::getDiscountAmount($discountPct, $fee);
+                }
+
+                $paymentMethod = Data::nullableString($invoiceData['payment_method'] ?? null);
+                $paidAmount = max(Data::float($invoiceData['paid_amount'] ?? 0), 0);
+                if (PaymentMethod::isOnline($paymentMethod)) {
+                    $paidAmount = 0;
+                }
+
+                $invoiceDate = Carbon::parse(Data::string($invoiceData['date'] ?? $startDate))->toDateString();
+                $invoiceDueDate = Carbon::parse(Data::string($invoiceData['due_date'] ?? $invoiceDate))->toDateString();
+
+                $subscription->invoices()->create([
+                    'number' => $invoiceData['number'] ?? null,
+                    'date' => $invoiceDate,
+                    'due_date' => $invoiceDueDate,
+                    'payment_method' => $paymentMethod,
+                    'discount' => $discountPct ?: null,
+                    'discount_amount' => $discountAmount ?: null,
+                    'discount_note' => $invoiceData['discount_note'] ?? null,
+                    'paid_amount' => $paidAmount,
+                    'subscription_fee' => $fee,
+                    'status' => 'issued',
+                ]);
+            }
+
+            return $subscription;
+        });
 
         $subscription->load(['member', 'plan', 'invoices']);
 

@@ -19,7 +19,7 @@ $sqliteDatabasePath = (static function (): string {
     $database = trim($database);
 
     if ($database === ':memory:') {
-        return ':memory:';
+        return $database;
     }
 
     if (str_ends_with(strtolower($database), '.sqlite')) {

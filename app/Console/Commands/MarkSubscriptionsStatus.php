@@ -84,13 +84,17 @@ class MarkSubscriptionsStatus extends Command
             if ($ongoingCount > 0) {
                 $summary[] = "{$ongoingCount} ongoing";
             }
-            $memberSync = $memberStatusSync->syncAll();
-            if ($memberSync['activated'] > 0) {
-                $summary[] = "{$memberSync['activated']} members activated";
-            }
-            if ($memberSync['deactivated'] > 0) {
-                $summary[] = "{$memberSync['deactivated']} members deactivated";
-            }
+        }
+
+        // Runs regardless of which flags were passed: a partial run (e.g. --mark-expired
+        // alone) still changes subscription status via a bulk update that bypasses model
+        // events, so member status must be re-synced here rather than only on a full run.
+        $memberSync = $memberStatusSync->syncAll();
+        if ($memberSync['activated'] > 0) {
+            $summary[] = "{$memberSync['activated']} members activated";
+        }
+        if ($memberSync['deactivated'] > 0) {
+            $summary[] = "{$memberSync['deactivated']} members deactivated";
         }
 
         if (empty($summary)) {

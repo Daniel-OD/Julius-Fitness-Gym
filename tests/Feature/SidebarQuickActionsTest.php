@@ -33,7 +33,7 @@ it('does not show quick actions on the office panel', function (): void {
     $user = User::factory()->create(['must_change_password' => false]);
     $user->assignRole('employee');
 
-    $this->actingAs($user)
+    actingAs($user)
         ->get(route('filament.office.pages.dashboard'))
         ->assertSuccessful()
         ->assertDontSee(__('app.navigation.quick_actions'), false);

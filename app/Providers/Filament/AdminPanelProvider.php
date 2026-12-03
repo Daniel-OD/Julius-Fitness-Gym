@@ -243,6 +243,11 @@ class AdminPanelProvider extends PanelProvider
                 )
                 : null,
             $this->makeNavigationGroup(
+                __('app.navigation.quick_actions'),
+                'heroicon-o-bolt',
+                $this->quickActionsNavigationItems(),
+            ),
+            $this->makeNavigationGroup(
                 __('app.navigation.groups.sales'),
                 'heroicon-o-shopping-cart',
                 $sales,
