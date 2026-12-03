@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\Status;
 use App\Helpers\Helpers;
 use App\Observers\InvoiceObserver;
+use App\Services\Subscriptions\SubscriptionActivationService;
 use App\Support\AppConfig;
 use App\Support\Billing\InvoiceCalculator;
 use Carbon\Carbon;
@@ -138,6 +139,10 @@ class Invoice extends Model
             ]);
 
         $this->refresh();
+
+        if ($status === 'paid') {
+            app(SubscriptionActivationService::class)->activatePending((int) $this->subscription_id);
+        }
     }
 
     #[\Override]
