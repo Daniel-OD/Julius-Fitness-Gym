@@ -385,6 +385,7 @@ return [
             'email_receipt_subject' => 'Receipt email subject',
             'auto_send_invoice_issued' => 'Auto-send invoice on issue',
             'auto_send_payment_receipt' => 'Auto-send receipt on payment',
+            'send_subscription_expiring' => 'Email members before their subscription expires',
             'backup_enabled' => 'Enable backup',
             'backup_path' => 'Backup folder path',
             'backup_trigger' => 'When to backup',
@@ -593,6 +594,12 @@ return [
         'sort_order' => 'Sort order',
         'is_active' => 'Active',
         'gallery_images' => 'Gallery images',
+        'date_range' => 'Date range',
+        'photo' => 'Photo',
+        'role' => 'Role',
+        'password_confirmation' => 'Confirm password',
+        'image' => 'Image',
+        'duration' => 'Duration',
     ],
 
     'services' => [
@@ -653,6 +660,7 @@ return [
         'send_expiration_notification_now' => 'Send notification now',
         'send_whatsapp' => 'Send WhatsApp',
         'send_expiry_whatsapp' => 'Send expiry WhatsApp',
+        'back' => 'Back',
     ],
 
     'enquiry_wizard' => [
@@ -668,6 +676,7 @@ return [
     ],
 
     'member_portal' => [
+        'nav_dashboard' => 'Dashboard',
         'login_title' => 'Member login · :gym',
         'login_subtitle' => 'Sign in to view your membership',
         'login_button' => 'Sign in',
@@ -775,6 +784,7 @@ return [
         'select_follow_up_method' => 'Select method',
         'select_handler' => 'Select handler',
         'select_lead_owner' => 'Select potential client owner',
+        'upload_photo' => 'Upload a photo',
     ],
 
     'status' => [
@@ -869,6 +879,10 @@ return [
         'whatsapp_failed' => 'WhatsApp message could not be sent',
         'whatsapp_disabled' => 'WhatsApp notifications are disabled',
         'whatsapp_no_phone' => 'Member has no phone number',
+        'user_inactivated' => 'User deactivated',
+        'user_inactivated_body' => 'The user has been marked as inactive.',
+        'user_activated' => 'User activated',
+        'user_activated_body' => 'The user has been marked as active.',
     ],
 
     'titles' => [
@@ -1264,6 +1278,11 @@ return [
             'download_payslip' => 'Download payslip',
             'open_qr' => 'Open attendance QR',
         ],
+        'errors' => [
+            'profile_exists' => 'A staff profile already exists for this user. If it was deleted, restore it from the list.',
+            'attendance_exists' => 'An attendance record already exists for this user on this date (check deleted records too).',
+            'payroll_locked' => 'This payroll period is already approved or paid and cannot be regenerated.',
+        ],
         'notifications' => [
             'payroll_generated' => 'Payroll period generated.',
             'payroll_approved' => 'Payroll period approved.',
@@ -1329,6 +1348,34 @@ return [
         ],
     ],
 
+    'invoices' => [
+        'pdf' => [
+            'title' => 'Invoice :number',
+            'invoice_number' => 'Invoice no. :number',
+            'member_details' => 'Billed to',
+            'billing_cycle' => 'Billing period',
+            'membership' => 'Membership',
+            'membership_description' => 'Gym membership fee',
+            'subtotal' => 'Subtotal',
+            'total_paid' => 'Total paid',
+            'total_due' => 'Total due',
+            'footer_tagline' => 'Thank you for training with us. :domain',
+        ],
+        'missing' => [
+            'invoice_number' => 'Invoice number',
+            'invoice_date' => 'Invoice date',
+            'subscription' => 'Subscription',
+            'member' => 'Member',
+            'total_amount' => 'Total amount',
+        ],
+        'error' => [
+            'title' => 'Invoice unavailable',
+            'heading' => 'This invoice cannot be generated',
+            'description' => 'Some required information is missing.',
+            'missing' => 'Missing information',
+        ],
+    ],
+
     'studio' => [
         'built_by' => 'Built by',
         'signature' => 'Daniel-OD/Julius-Fitness-Gym',
@@ -1357,6 +1404,7 @@ return [
         'password_reset_user_line' => 'Your staff account password for <strong>:gym</strong> has been reset. Use the password below to sign in.',
         'password_reset_user_button' => 'Sign in to admin',
         'password_reset_security_note' => 'For security, change this password after signing in if you can.',
+        'remaining_due' => 'Remaining due',
     ],
 
     'classes' => [

@@ -57,6 +57,15 @@ class Invoice extends Model
     /** @use HasFactory<InvoiceFactory> */
     use HasFactory, SoftDeletes;
 
+    /**
+     * Mirrors the column default so a new invoice has a status before it is reloaded.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => 'issued',
+    ];
+
     protected $casts = [
         'date' => 'date',
         'due_date' => 'date',

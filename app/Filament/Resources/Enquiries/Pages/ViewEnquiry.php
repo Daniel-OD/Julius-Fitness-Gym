@@ -71,6 +71,7 @@ class ViewEnquiry extends ViewRecord
                     'pincode' => $record->pincode,
                     'source' => $record->source,
                     'goal' => $record->goal,
+                    ...SubscriptionForm::onboardingSubscriptionDefaults(),
                 ])
                 ->action(function (Enquiry $record, array $data, Component $livewire): void {
                     $member = app(MemberOnboardingService::class)->createFromEnquiry($record, $data);

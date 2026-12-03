@@ -71,7 +71,7 @@
                                 $scheduleId = $slot['schedule']->id;
                                 $dateStr = $slot['date']->toDateString();
                                 $available = $slot['available_slots'];
-                                $alreadyBooked = isset($memberBookings[$dateStr]) && $memberBookings[$dateStr] == $scheduleId;
+                                $alreadyBooked = isset($memberBookings[$dateStr.'|'.$scheduleId]);
                             @endphp
                             <div class="rounded-xl border p-2 text-xs" style="border-left: 3px solid {{ $slot['schedule']->gymClass->color ?? '#6366f1' }}">
                                 <p class="font-semibold text-zinc-800 dark:text-zinc-100">{{ $slot['schedule']->gymClass->name }}</p>

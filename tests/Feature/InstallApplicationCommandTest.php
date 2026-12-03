@@ -1,8 +1,11 @@
 <?php
 
+use App\Models\FoodItem;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 use function Pest\Laravel\artisan;
 
@@ -85,4 +88,41 @@ it('does not overwrite the database connection on an existing env', function ():
     expect(File::get($env))
         ->toContain('DB_CONNECTION=mysql')
         ->not->toContain('DB_CONNECTION=sqlite');
+});
+
+it('adds missing permissions, roles and the food library when re-run', function (): void {
+    Permission::findOrCreate('ViewAny:CheckIn', 'web');
+
+    artisan('app:install', [
+        '--email' => 'upgrade@test.local',
+        '--password' => 'secret-pass-99',
+        '--no-interaction' => true,
+    ])->assertSuccessful();
+
+    $permissions = Permission::query()->pluck('name');
+
+    expect($permissions)->toContain('ViewAny:GymClass', 'ViewAny:PayrollPeriod', 'ViewAny:Sale', 'Create:FoodLog', 'Create:WorkoutLog')
+        ->and(Role::query()->pluck('name'))->toContain('super_admin', 'employee', 'client', 'instructor')
+        ->and(FoodItem::query()->exists())->toBeTrue();
+});
+
+it('keeps the application name and url of an existing env', function (): void {
+    $env = base_path('.env');
+
+    if (! File::exists($env)) {
+        File::copy(base_path('.env.example'), $env);
+    }
+
+    $content = (string) preg_replace(['/^APP_NAME=.*$/m', '/^APP_URL=.*$/m'], ['APP_NAME="My Gym"', 'APP_URL=https://beta.example.test'], File::get($env));
+    File::put($env, $content);
+
+    artisan('app:install', [
+        '--email' => 'keep@test.local',
+        '--password' => 'secret-pass-99',
+        '--no-interaction' => true,
+    ])->assertSuccessful();
+
+    expect(File::get($env))
+        ->toContain('APP_NAME="My Gym"')
+        ->toContain('APP_URL=https://beta.example.test');
 });

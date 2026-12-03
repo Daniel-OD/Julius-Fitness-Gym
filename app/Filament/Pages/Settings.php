@@ -335,6 +335,10 @@ class Settings extends Page implements HasForms
                                         ->label(__('app.settings.fields.auto_send_payment_receipt'))
                                         ->default(false)
                                         ->inlineLabel(),
+                                    Toggle::make('notifications.email.subscription_expiring')
+                                        ->label(__('app.settings.fields.send_subscription_expiring'))
+                                        ->default(false)
+                                        ->inlineLabel(),
                                 ])
                                 ->columns(1)
                                 ->columnSpan(['default' => 1, 'md' => 2]),
@@ -977,9 +981,15 @@ class Settings extends Page implements HasForms
             }
         }
 
+        $existing = app(SettingsRepository::class)->get();
+
+        // Settings without a form field must survive a save.
+        if (isset($existing['general']['admin_email'])) {
+            $general['admin_email'] = $existing['general']['admin_email'];
+        }
+
         $settings['general'] = $general;
 
-        $existing = app(SettingsRepository::class)->get();
         $existingMail = is_array($existing['mail'] ?? null) ? $existing['mail'] : [];
         $mail = is_array($settings['mail'] ?? null) ? $settings['mail'] : [];
 
@@ -1006,6 +1016,11 @@ class Settings extends Page implements HasForms
 
         if (! filled($whatsApp['api_secret'] ?? null)) {
             $whatsApp['api_secret'] = (string) ($existingWhatsApp['api_secret'] ?? '');
+        }
+
+        // Hidden for other providers, so it is not part of the form state then.
+        if (! array_key_exists('account_sid', $whatsApp) && isset($existingWhatsApp['account_sid'])) {
+            $whatsApp['account_sid'] = $existingWhatsApp['account_sid'];
         }
 
         if (! isset($settings['notifications'])) {

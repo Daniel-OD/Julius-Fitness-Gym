@@ -385,6 +385,7 @@ return [
             'email_receipt_subject' => 'Subiect email chitanță',
             'auto_send_invoice_issued' => 'Trimite automat factura la emitere',
             'auto_send_payment_receipt' => 'Trimite automat chitanța la plată',
+            'send_subscription_expiring' => 'Trimite membrilor email înainte de expirarea abonamentului',
             'backup_enabled' => 'Backup activat',
             'backup_path' => 'Calea spre folderul de backup',
             'backup_trigger' => 'Când se face backup',
@@ -593,6 +594,12 @@ return [
         'sort_order' => 'Ordine afișare',
         'is_active' => 'Activ',
         'gallery_images' => 'Galerie poze',
+        'date_range' => 'Interval de date',
+        'photo' => 'Fotografie',
+        'role' => 'Rol',
+        'password_confirmation' => 'Confirmă parola',
+        'image' => 'Imagine',
+        'duration' => 'Durată',
     ],
 
     'services' => [
@@ -652,6 +659,8 @@ return [
         'send_expiration_notification_now' => 'Trimite notificare acum',
         'send_whatsapp' => 'Trimite WhatsApp',
         'send_expiry_whatsapp' => 'Trimite WhatsApp expirare',
+        'back' => 'Înapoi',
+        'remove' => 'Elimină',
     ],
 
     'enquiry_wizard' => [
@@ -667,6 +676,7 @@ return [
     ],
 
     'member_portal' => [
+        'nav_dashboard' => 'Panou',
         'login_title' => 'Autentificare membru · :gym',
         'login_subtitle' => 'Conectează-te pentru a vedea abonamentul tău',
         'login_button' => 'Autentificare',
@@ -774,6 +784,7 @@ return [
         'select_follow_up_method' => 'Selectează metoda',
         'select_handler' => 'Selectează responsabilul',
         'select_lead_owner' => 'Selectează responsabilul clientului potențial',
+        'upload_photo' => 'Încarcă o fotografie',
     ],
 
     'status' => [
@@ -868,6 +879,10 @@ return [
         'whatsapp_failed' => 'Mesajul WhatsApp nu a putut fi trimis',
         'whatsapp_disabled' => 'Notificările WhatsApp sunt dezactivate',
         'whatsapp_no_phone' => 'Membrul nu are număr de telefon',
+        'user_inactivated' => 'Utilizator dezactivat',
+        'user_inactivated_body' => 'Utilizatorul a fost marcat ca inactiv.',
+        'user_activated' => 'Utilizator activat',
+        'user_activated_body' => 'Utilizatorul a fost marcat ca activ.',
     ],
 
     'titles' => [
@@ -1257,6 +1272,11 @@ return [
             'download_payslip' => 'Descarcă fluturaș',
             'open_qr' => 'Deschide QR prezență',
         ],
+        'errors' => [
+            'profile_exists' => 'Există deja un profil de angajat pentru acest utilizator. Dacă a fost șters, restaurează-l din listă.',
+            'attendance_exists' => 'Există deja o pontare pentru acest utilizator la această dată (verifică și înregistrările șterse).',
+            'payroll_locked' => 'Această perioadă de salarizare este deja aprobată sau plătită și nu poate fi regenerată.',
+        ],
         'notifications' => [
             'payroll_generated' => 'Perioada de salarizare a fost generată.',
             'payroll_approved' => 'Perioada de salarizare a fost aprobată.',
@@ -1322,6 +1342,34 @@ return [
         ],
     ],
 
+    'invoices' => [
+        'pdf' => [
+            'title' => 'Factura :number',
+            'invoice_number' => 'Factura nr. :number',
+            'member_details' => 'Client',
+            'billing_cycle' => 'Perioada facturată',
+            'membership' => 'Abonament',
+            'membership_description' => 'Taxă abonament sală',
+            'subtotal' => 'Subtotal',
+            'total_paid' => 'Total achitat',
+            'total_due' => 'Total de plată',
+            'footer_tagline' => 'Îți mulțumim că te antrenezi cu noi. :domain',
+        ],
+        'missing' => [
+            'invoice_number' => 'Numărul facturii',
+            'invoice_date' => 'Data facturii',
+            'subscription' => 'Abonament',
+            'member' => 'Membru',
+            'total_amount' => 'Valoarea totală',
+        ],
+        'error' => [
+            'title' => 'Factură indisponibilă',
+            'heading' => 'Această factură nu poate fi generată',
+            'description' => 'Lipsesc câteva informații obligatorii.',
+            'missing' => 'Informații lipsă',
+        ],
+    ],
+
     'studio' => [
         'built_by' => 'Construit de',
         'signature' => 'Daniel-OD/Julius-Fitness-Gym',
@@ -1350,6 +1398,7 @@ return [
         'password_reset_user_line' => 'Parola contului de staff pentru <strong>:gym</strong> a fost resetată. Folosește parola de mai jos pentru autentificare.',
         'password_reset_user_button' => 'Autentificare admin',
         'password_reset_security_note' => 'Din motive de securitate, schimbă această parolă după autentificare, dacă poți.',
+        'remaining_due' => 'Rest de plată',
     ],
 
     'classes' => [

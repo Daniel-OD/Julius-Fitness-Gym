@@ -39,6 +39,22 @@ class ListPayrollPeriods extends ListRecords
                         ->required(),
                 ])
                 ->action(function (array $data, PayrollService $payrollService): void {
+                    $existing = PayrollPeriod::query()
+                        ->where('month', (int) $data['month'])
+                        ->where('year', (int) $data['year'])
+                        ->first();
+
+                    if ($existing !== null && $existing->status !== PayrollPeriodStatus::Draft) {
+                        Notification::make()
+                            ->title(__('app.hr.errors.payroll_locked'))
+                            ->warning()
+                            ->send();
+
+                        $this->redirect(PayrollPeriodResource::getUrl('view', ['record' => $existing]));
+
+                        return;
+                    }
+
                     $period = $payrollService->generatePeriod(
                         (int) $data['month'],
                         (int) $data['year'],

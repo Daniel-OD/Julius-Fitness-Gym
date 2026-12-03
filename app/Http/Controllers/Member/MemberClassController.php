@@ -11,6 +11,7 @@ use App\Services\Classes\ClassBookingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -20,9 +21,11 @@ class MemberClassController extends Controller
 
     public function index(Request $request): View
     {
-        $weekStart = $request->filled('week')
-            ? Carbon::parse($request->input('week'))->startOfWeek(Carbon::SUNDAY)
-            : Carbon::now()->startOfWeek(Carbon::SUNDAY);
+        $validWeek = $request->filled('week')
+            && Validator::make($request->only('week'), ['week' => ['date']])->passes();
+
+        $weekStart = ($validWeek ? Carbon::parse($request->input('week')) : Carbon::now())
+            ->startOfWeek(Carbon::SUNDAY);
 
         /** @var Member $member */
         $member = auth('member')->user();
@@ -31,12 +34,14 @@ class MemberClassController extends Controller
 
         $memberBookings = ClassBooking::query()
             ->where('member_id', $member->id)
-            ->whereBetween('booked_date', [
-                $weekStart->toDateString(),
-                $weekStart->copy()->addDays(6)->toDateString(),
+            ->whereNot('status', BookingStatus::Cancelled)
+            ->whereDate('booked_date', '>=', $weekStart->toDateString())
+            ->whereDate('booked_date', '<=', $weekStart->copy()->addDays(6)->toDateString())
+            ->get()
+            ->mapWithKeys(fn (ClassBooking $booking): array => [
+                $booking->booked_date->toDateString().'|'.$booking->class_schedule_id => true,
             ])
-            ->pluck('class_schedule_id', 'booked_date')
-            ->toArray();
+            ->all();
 
         $prevWeek = $weekStart->copy()->subWeek()->toDateString();
         $nextWeek = $weekStart->copy()->addWeek()->toDateString();

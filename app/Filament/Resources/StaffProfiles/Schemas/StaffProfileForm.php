@@ -34,6 +34,8 @@ class StaffProfileForm
                             ->searchable()
                             ->preload()
                             ->required()
+                            ->unique(ignoreRecord: true)
+                            ->validationMessages(['unique' => __('app.hr.errors.profile_exists')])
                             ->columnSpanFull(),
                         TextInput::make('department')
                             ->label(__('app.hr.fields.department'))

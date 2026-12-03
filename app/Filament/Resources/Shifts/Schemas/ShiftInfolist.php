@@ -27,15 +27,8 @@ class ShiftInfolist
                             ->formatStateUsing(fn (?string $state): string => $state ? substr($state, 0, 5) : '—'),
                         TextEntry::make('days_of_week')
                             ->label(__('app.hr.fields.days_of_week'))
-                            ->formatStateUsing(function (?array $state): string {
-                                if (! is_array($state) || $state === []) {
-                                    return '—';
-                                }
-
-                                return collect($state)
-                                    ->map(fn ($day): string => ShiftForm::daysOfWeekOptions()[(string) $day] ?? (string) $day)
-                                    ->implode(', ');
-                            }),
+                            ->formatStateUsing(fn (int|string $state): string => ShiftForm::daysOfWeekOptions()[(string) $state] ?? (string) $state)
+                            ->placeholder('—'),
                         IconEntry::make('is_active')
                             ->label(__('app.fields.is_active'))
                             ->boolean(),

@@ -8,6 +8,7 @@ use App\Models\Subscription;
 use App\Rules\ModelExists;
 use App\Rules\ModelUnique;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Validation\Rule;
 
 /**
  * Single source of truth for Invoice API validation and serialization.
@@ -54,7 +55,8 @@ final class InvoiceSchema
     public static function storeRules(): array
     {
         return [
-            'subscription_id' => ['required', 'integer', new ModelExists(Subscription::class)],
+            // A subscription has at most one invoice, including deleted ones (database constraint).
+            'subscription_id' => ['required', 'integer', new ModelExists(Subscription::class), Rule::unique('invoices', 'subscription_id')],
             'number' => ['nullable', 'string', 'max:255', new ModelUnique(Invoice::class, 'number')],
             'date' => ['required', 'date'],
             'due_date' => ['nullable', 'date'],

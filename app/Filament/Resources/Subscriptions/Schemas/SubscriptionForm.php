@@ -29,7 +29,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
-use Illuminate\Validation\Rule;
+use Illuminate\Database\Eloquent\Model;
 
 class SubscriptionForm
 {
@@ -303,6 +303,27 @@ class SubscriptionForm
                         ]
                     ),
             ]);
+    }
+
+    /**
+     * Initial state of the onboarding subscription step, for actions that call
+     * fillForm() and therefore skip the field defaults.
+     *
+     * @return array<string, mixed>
+     */
+    public static function onboardingSubscriptionDefaults(): array
+    {
+        $today = Carbon::today(AppConfig::timezone())->toDateString();
+
+        return [
+            'start_date' => $today,
+            'invoice_number' => Helpers::generateLastNumber('invoice', Invoice::class, $today),
+            'invoice_date' => $today,
+            'invoice_due_date' => $today,
+            'discount_amount' => 0,
+            'paid_amount' => 0,
+            'payment_method' => 'cash',
+        ];
     }
 
     /**
@@ -806,7 +827,9 @@ class SubscriptionForm
     }
 
     /**
-     * @return array<int, array<string, mixed>>
+     * Repeater rows keyed by their item key, which must be preserved when writing state back.
+     *
+     * @return array<array-key, array<string, mixed>>
      */
     private static function invoiceItems(Get $get): array
     {
@@ -818,12 +841,12 @@ class SubscriptionForm
 
         $normalized = [];
 
-        foreach ($items as $item) {
+        foreach ($items as $key => $item) {
             if (! is_array($item)) {
                 continue;
             }
 
-            $normalized[] = Data::map($item);
+            $normalized[$key] = Data::map($item);
         }
 
         return $normalized;
@@ -834,7 +857,12 @@ class SubscriptionForm
         return TextInput::make($fieldName)
             ->label(__('app.fields.invoice_number'))
             ->required()
-            ->rule(Rule::unique('invoices', 'number'))
+            ->unique(
+                table: Invoice::class,
+                column: 'number',
+                ignorable: fn (?Model $record): ?Invoice => $record instanceof Invoice ? $record : null,
+                ignoreRecord: false,
+            )
             ->default(fn (Get $get): string => self::generatedInvoiceNumber($get, $dateField))
             ->afterStateHydrated(function (TextInput $component, ?string $state, Get $get, Set $set) use ($dateField): void {
                 if (filled($state)) {
