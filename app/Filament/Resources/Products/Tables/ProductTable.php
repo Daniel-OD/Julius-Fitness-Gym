@@ -60,6 +60,7 @@ class ProductTable
                 ViewAction::make()->modalWidth('2xl'),
                 EditAction::make()->modalWidth('2xl'),
                 Action::make('adjust_stock')
+                    ->authorize('update')
                     ->label(__('app.shop.adjust_stock'))
                     ->icon('heroicon-o-arrows-up-down')
                     ->visible(fn (Product $record): bool => $record->track_stock)

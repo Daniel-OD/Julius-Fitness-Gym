@@ -71,7 +71,7 @@ Route::prefix('member')->group(function (): void {
         Route::post('set-password', [SetPasswordController::class, 'send'])
             ->middleware('throttle:6,1')
             ->name('member.set-password.send');
-        Route::middleware(['signed', 'throttle:12,1'])->group(function (): void {
+        Route::middleware(['signed:relative', 'throttle:12,1'])->group(function (): void {
             Route::get('set-password/{member}', [SetPasswordController::class, 'edit'])->name('member.set-password.confirm');
             Route::post('set-password/{member}', [SetPasswordController::class, 'store'])->name('member.set-password.store');
         });
@@ -80,6 +80,10 @@ Route::prefix('member')->group(function (): void {
         Route::post('forgot-password', [ForgotPasswordController::class, 'store'])
             ->middleware('throttle:6,1')
             ->name('member.password.email');
+        Route::middleware(['signed:relative', 'throttle:12,1'])->group(function (): void {
+            Route::get('reset-password/{member}', [ForgotPasswordController::class, 'edit'])->name('member.password.reset');
+            Route::post('reset-password/{member}', [ForgotPasswordController::class, 'update'])->name('member.password.reset.store');
+        });
     });
 
     Route::post('logout', [MemberAuthController::class, 'logout'])

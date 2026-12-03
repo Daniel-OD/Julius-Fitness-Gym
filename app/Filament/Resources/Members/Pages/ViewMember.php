@@ -30,6 +30,7 @@ class ViewMember extends ViewRecord
                 ->url(fn (Member $record): string => route('web.members.qr', $record))
                 ->openUrlInNewTab(),
             Action::make('createPortalAccount')
+                ->authorize('update')
                 ->label(__('app.client_portal.create_portal_account'))
                 ->icon('heroicon-o-user-plus')
                 ->visible(fn (Member $record): bool => $record->user_id === null && filled($record->email))

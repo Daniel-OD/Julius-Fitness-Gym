@@ -53,6 +53,9 @@ class AuthController extends Controller
             ->first();
 
         if ($member && blank($member->password) && filled($member->email)) {
+            // This answer reveals that the account exists, so it counts as an attempt.
+            RateLimiter::hit($this->throttleKey($request), 60);
+
             return redirect()
                 ->route('member.set-password', ['email' => $member->email])
                 ->with('status', __('app.member_portal.first_login_set_password'));

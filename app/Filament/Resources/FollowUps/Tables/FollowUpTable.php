@@ -214,6 +214,7 @@ class FollowUpTable
                         ->disabled()
                         ->color('gray'),
                     Action::make('mark_as_done')
+                        ->authorize('update')
                         ->color('success')
                         ->label(__('app.actions.mark_as_done'))
                         ->modalWidth('sm')

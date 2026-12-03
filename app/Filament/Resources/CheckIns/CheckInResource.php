@@ -200,6 +200,7 @@ class CheckInResource extends Resource
                         }, 'check-ins-'.now()->format('Y-m-d-His').'.csv', ['Content-Type' => 'text/csv']);
                     }),
                 Action::make('manualCheckIn')
+                    ->authorize(fn (): bool => auth()->user()?->can('create', CheckIn::class) ?? false)
                     ->label(__('app.checkins.manual_checkin'))
                     ->icon('heroicon-o-check-circle')
                     ->button()
@@ -275,6 +276,7 @@ class CheckInResource extends Resource
             ])
             ->actions([
                 Action::make('checkOut')
+                    ->authorize('update')
                     ->label(__('app.checkins.check_out'))
                     ->icon('heroicon-o-arrow-right-start-on-rectangle')
                     ->color('warning')

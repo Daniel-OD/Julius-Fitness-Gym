@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use App\Models\User;
+use App\Services\Users\RoleAssignmentGuard;
 use Illuminate\Auth\Access\HandlesAuthorization;
 use Illuminate\Foundation\Auth\User as AuthUser;
 use Spatie\Permission\Models\Role;
@@ -29,12 +31,12 @@ class RolePolicy
 
     public function update(AuthUser $authUser, Role $role): bool
     {
-        return $authUser->can('Update:Role');
+        return $authUser->can('Update:Role') && $this->manages($authUser, $role);
     }
 
     public function delete(AuthUser $authUser, Role $role): bool
     {
-        return $authUser->can('Delete:Role');
+        return $authUser->can('Delete:Role') && $this->manages($authUser, $role);
     }
 
     public function deleteAny(AuthUser $authUser): bool
@@ -44,12 +46,12 @@ class RolePolicy
 
     public function restore(AuthUser $authUser, Role $role): bool
     {
-        return $authUser->can('Restore:Role');
+        return $authUser->can('Restore:Role') && $this->manages($authUser, $role);
     }
 
     public function forceDelete(AuthUser $authUser, Role $role): bool
     {
-        return $authUser->can('ForceDelete:Role');
+        return $authUser->can('ForceDelete:Role') && $this->manages($authUser, $role);
     }
 
     public function forceDeleteAny(AuthUser $authUser): bool
@@ -64,11 +66,19 @@ class RolePolicy
 
     public function replicate(AuthUser $authUser, Role $role): bool
     {
-        return $authUser->can('Replicate:Role');
+        return $authUser->can('Replicate:Role') && $this->manages($authUser, $role);
     }
 
     public function reorder(AuthUser $authUser): bool
     {
         return $authUser->can('Reorder:Role');
+    }
+
+    /**
+     * A role that outranks the actor is out of reach.
+     */
+    private function manages(AuthUser $authUser, Role $role): bool
+    {
+        return $authUser instanceof User && app(RoleAssignmentGuard::class)->canAssign($authUser, [$role]);
     }
 }

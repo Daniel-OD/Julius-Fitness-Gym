@@ -23,6 +23,7 @@ class ListPayrollPeriods extends ListRecords
     {
         return [
             Action::make('generate')
+                ->authorize(fn (): bool => auth()->user()?->can('create', PayrollPeriod::class) ?? false)
                 ->label(__('app.hr.actions.generate_payroll'))
                 ->icon('heroicon-o-calculator')
                 ->schema([

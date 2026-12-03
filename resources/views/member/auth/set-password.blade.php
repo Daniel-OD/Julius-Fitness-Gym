@@ -19,7 +19,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full scroll-smooth">
 
 <head>
-    <x-layouts.partials.head-meta :title="__('app.member_portal.set_password_title', ['gym' => $gymName])" />
+    <x-layouts.partials.head-meta :title="$title ?? __('app.member_portal.set_password_title', ['gym' => $gymName])" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
@@ -32,7 +32,7 @@
             @endif
             <h1 class="text-2xl font-semibold tracking-tight">{{ $gymName }}</h1>
             <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
-                {{ $formAction ? __('app.member_portal.set_password_intro') : __('app.member_portal.set_password_request_intro') }}
+                {{ $intro ?? ($formAction ? __('app.member_portal.set_password_intro') : __('app.member_portal.set_password_request_intro')) }}
             </p>
         </div>
 
@@ -84,7 +84,7 @@
 
                 <button type="submit"
                     class="inline-flex w-full items-center justify-center rounded-xl bg-zinc-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200">
-                    {{ $formAction ? __('app.member_portal.set_password_button') : __('app.member_portal.set_password_request_button') }}
+                    {{ $buttonLabel ?? ($formAction ? __('app.member_portal.set_password_button') : __('app.member_portal.set_password_request_button')) }}
                 </button>
             </form>
         </div>

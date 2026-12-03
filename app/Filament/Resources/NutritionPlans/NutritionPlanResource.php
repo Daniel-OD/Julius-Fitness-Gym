@@ -7,10 +7,13 @@ use App\Filament\Resources\NutritionPlans\Pages\EditNutritionPlan;
 use App\Filament\Resources\NutritionPlans\Pages\ListNutritionPlans;
 use App\Filament\Resources\NutritionPlans\Schemas\NutritionPlanForm;
 use App\Models\NutritionPlan;
+use App\Models\User;
+use App\Support\Fitness\InstructorAccess;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class NutritionPlanResource extends Resource
 {
@@ -46,6 +49,20 @@ class NutritionPlanResource extends Resource
             TextColumn::make('start_date')->date(),
             TextColumn::make('end_date')->date(),
         ]);
+    }
+
+    /**
+     * Instructors only reach the plans of members assigned to them, on every
+     * page and not just the list.
+     */
+    #[\Override]
+    public static function getEloquentQuery(): Builder
+    {
+        $user = auth()->user();
+        $ids = $user instanceof User ? InstructorAccess::assignedMemberIds($user) : null;
+
+        return parent::getEloquentQuery()
+            ->when(is_array($ids), fn (Builder $query): Builder => $query->whereIn('member_id', $ids));
     }
 
     #[\Override]

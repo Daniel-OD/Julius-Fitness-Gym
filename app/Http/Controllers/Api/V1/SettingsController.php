@@ -44,7 +44,7 @@ class SettingsController extends ApiController
     }
 
     /**
-     * Blank the stored mail credentials, which must never leave the server.
+     * Blank the stored mail and WhatsApp credentials, which must never leave the server.
      *
      * @param  array<string, mixed>  $settings
      * @return array<string, mixed>
@@ -54,6 +54,12 @@ class SettingsController extends ApiController
         foreach (['smtp_password', 'resend_api_key'] as $key) {
             if (isset($settings['mail'][$key])) {
                 $settings['mail'][$key] = '';
+            }
+        }
+
+        foreach (['api_key', 'api_secret'] as $key) {
+            if (isset($settings['notifications']['whatsapp'][$key])) {
+                $settings['notifications']['whatsapp'][$key] = '';
             }
         }
 

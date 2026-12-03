@@ -15,6 +15,11 @@ class LoginResponse implements Responsable
     {
         $user = Filament::auth()->user();
 
+        if ($user instanceof User && $user->isPortalClient()) {
+            // An intended panel URL would only answer 403 for a client.
+            return redirect()->to($user->postLoginUrl());
+        }
+
         if ($user instanceof User) {
             $panelId = $user->postLoginPanelId(Filament::getCurrentPanel()?->getId());
             FilamentSession::lockToPanel($panelId);

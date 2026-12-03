@@ -38,6 +38,25 @@ final class RoleAssignmentGuard
     }
 
     /**
+     * Refuse a role definition that would carry a reserved name or a permission
+     * the actor does not hold.
+     *
+     * @param  iterable<string>  $permissions
+     */
+    public function authorizeDefinition(User $actor, string $name, iterable $permissions): void
+    {
+        if ($actor->hasRole('super_admin')) {
+            return;
+        }
+
+        abort_if(in_array($name, self::NAMED_ROLES, true) && ! $actor->hasRole($name), 403);
+
+        $ownPermissions = $actor->getAllPermissions()->pluck('name');
+
+        abort_unless(collect($permissions)->diff($ownPermissions)->isEmpty(), 403);
+    }
+
+    /**
      * @return list<int>
      */
     public function assignableRoleIds(User $actor): array

@@ -9,7 +9,7 @@ Route::prefix('member')->name('member.')->group(function (): void {
 
     Route::middleware('guest:member')->group(function (): void {
         Route::get('/register', [RegisterController::class, 'showRegister'])->name('register');
-        Route::post('/register', [RegisterController::class, 'register']);
+        Route::post('/register', [RegisterController::class, 'register'])->middleware('throttle:6,1');
     });
 
     Route::middleware('member.auth')->group(function (): void {

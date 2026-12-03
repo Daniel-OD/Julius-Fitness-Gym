@@ -78,6 +78,7 @@ class SaleTable
                     ->modalWidth('2xl'),
                 ActionGroup::make([
                     Action::make('cancel')
+                        ->authorize('update')
                         ->label(__('app.actions.cancel'))
                         ->icon('heroicon-o-x-circle')
                         ->color('danger')
@@ -95,6 +96,7 @@ class SaleTable
             ])
             ->toolbarActions([
                 BulkAction::make('cancel_selected')
+                    ->authorizeIndividualRecords('update')
                     ->label(__('app.shop.cancel_sales'))
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')

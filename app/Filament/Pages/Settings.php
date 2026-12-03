@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Contracts\SettingsRepository;
 use App\Helpers\Helpers;
 use App\Mail\TestMailConfigurationMail;
+use App\Models\User;
 use App\Services\WhatsAppService;
 use App\Support\MailConfigurator;
 use Carbon\Carbon;
@@ -54,6 +55,17 @@ class Settings extends Page implements HasForms
 
     /** @var string|null Stores the uploaded settings file */
     public ?string $settings_file = null;
+
+    /**
+     * Settings hold credentials and can restore the database, so a panel login
+     * alone is not enough.
+     */
+    public static function canAccess(): bool
+    {
+        $user = auth()->user();
+
+        return $user instanceof User && ($user->isAdministrator() || $user->can('View:Settings'));
+    }
 
     /**
      * Mount the page and load settings from the storage.
