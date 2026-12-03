@@ -14,6 +14,7 @@ use App\Models\StockLevel;
 use App\Models\Subscription;
 use App\Services\Fitness\WorkoutPlanAssignmentService;
 use App\Support\Invoices\InvoiceDocument;
+use Illuminate\Support\Collection;
 
 function portalMember(): Member
 {
@@ -76,7 +77,7 @@ it('shows each booked class as booked and allows rebooking after cancelling', fu
     }
 
     $this->get(route('member.classes.index'))
-        ->assertViewHas('memberBookings', fn (array $booked): bool => count($booked) === 2)
+        ->assertViewHas('memberBookings', fn (Collection $booked): bool => $booked->count() === 2)
         ->assertDontSee('name="schedule_id"', false);
 
     $booking = ClassBooking::query()->where('member_id', $member->id)->where('class_schedule_id', $first->id)->firstOrFail();

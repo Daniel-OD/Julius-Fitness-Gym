@@ -43,7 +43,7 @@ function permittedUser(string $roleName, array $permissions): User
     return $user;
 }
 
-function fitnessInstructor(): User
+function exposureFitnessInstructor(): User
 {
     return permittedUser('instructor', [
         'ViewAny:NutritionPlan', 'View:NutritionPlan', 'Create:NutritionPlan', 'Update:NutritionPlan',
@@ -51,7 +51,7 @@ function fitnessInstructor(): User
 }
 
 it('does not let an instructor open the nutrition plan of an unassigned member', function (): void {
-    $instructor = fitnessInstructor();
+    $instructor = exposureFitnessInstructor();
     $foreign = NutritionPlan::factory()->create();
     $own = NutritionPlan::factory()->create();
     MemberInstructorAssignment::query()->create(['member_id' => $own->member_id, 'instructor_id' => $instructor->id]);
@@ -67,7 +67,7 @@ it('does not let an instructor create a plan for an unassigned member', function
     $member = Member::factory()->create();
     Filament::setCurrentPanel(Filament::getPanel('admin'));
 
-    Livewire::actingAs(fitnessInstructor())
+    Livewire::actingAs(exposureFitnessInstructor())
         ->test(CreateNutritionPlan::class)
         ->fillForm(['member_id' => $member->id, 'name' => 'Plan', 'start_date' => now()->toDateString()])
         ->call('create')

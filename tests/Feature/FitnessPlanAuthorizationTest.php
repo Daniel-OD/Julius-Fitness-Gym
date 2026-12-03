@@ -7,6 +7,7 @@ use App\Models\MemberWorkoutPlan;
 use App\Models\NutritionPlan;
 use App\Models\User;
 use Filament\Facades\Filament;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -65,5 +66,7 @@ it('blocks an instructor from opening the edit page of an unassigned member plan
     actingAs(fitnessInstructor($assigned));
 
     Livewire::test(EditNutritionPlan::class, ['record' => $own->getRouteKey()])->assertSuccessful();
-    Livewire::test(EditNutritionPlan::class, ['record' => $foreign->getRouteKey()])->assertForbidden();
+    // The resource query already hides the record, before the policy is asked.
+    expect(fn () => Livewire::test(EditNutritionPlan::class, ['record' => $foreign->getRouteKey()]))
+        ->toThrow(ModelNotFoundException::class);
 });
