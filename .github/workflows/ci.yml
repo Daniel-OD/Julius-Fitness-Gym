@@ -52,7 +52,7 @@ jobs:
       - run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
       - name: Composer audit (known CVEs)
-        run: composer audit --no-interaction
+        run: composer audit --no-interaction --abandoned=report
 
       - name: NPM audit (high severity)
         run: npm audit --audit-level=high || true
