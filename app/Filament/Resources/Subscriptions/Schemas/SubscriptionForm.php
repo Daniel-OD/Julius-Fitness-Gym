@@ -806,7 +806,9 @@ class SubscriptionForm
     }
 
     /**
-     * @return array<int, array<string, mixed>>
+     * Repeater rows keyed by their item key, which must be preserved when writing state back.
+     *
+     * @return array<array-key, array<string, mixed>>
      */
     private static function invoiceItems(Get $get): array
     {
@@ -818,12 +820,12 @@ class SubscriptionForm
 
         $normalized = [];
 
-        foreach ($items as $item) {
+        foreach ($items as $key => $item) {
             if (! is_array($item)) {
                 continue;
             }
 
-            $normalized[] = Data::map($item);
+            $normalized[$key] = Data::map($item);
         }
 
         return $normalized;
