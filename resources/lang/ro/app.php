@@ -1216,6 +1216,7 @@ return [
             'intended_after_verify' => 'După verificarea emailului, abonamentul :plan și factura vor fi create automat.',
             'pending_payment_title' => 'Așteaptă plata',
             'pending_payment_plan' => 'Plan selectat: :plan',
+            'pending_payment_starts' => 'Începe la :date, după ce se încheie abonamentul curent.',
             'pay_at_reception' => 'Vino la recepție pentru a finaliza plata și a activa abonamentul. Poți descărca factura mai jos.',
             'selected' => 'Plan selectat! Factura ta a fost generată.',
             'subscribed' => 'Abonament activat! Bine ai venit la Julius Fitness.',
@@ -1553,7 +1554,7 @@ return [
             'brightness_hint' => 'Dacă cititorul nu îl recunoaște, mărește luminozitatea ecranului.',
         ],
         'plans' => [
-            'active_notice' => 'Abonamentul :plan este valabil până la :date. Un abonament nou ales aici începe astăzi, nu după această dată.',
+            'active_notice' => 'Ești acoperit de abonament până la :date. Un abonament nou ales aici începe la :start.',
             'view_invoice' => 'Vezi factura',
             'confirm' => 'Alegi :plan la :price? Se va emite o factură.',
         ],

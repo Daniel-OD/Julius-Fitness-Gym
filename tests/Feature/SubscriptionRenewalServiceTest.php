@@ -6,7 +6,7 @@ use App\Models\Plan;
 use App\Models\Subscription;
 use App\Services\Subscriptions\SubscriptionRenewalService;
 
-it('marks the old subscription as renewed even when renewing before it expires', function (): void {
+it('keeps a running subscription active when it is renewed early', function (): void {
     $member = Member::factory()->create();
     $plan = Plan::factory()->create(['amount' => 100, 'days' => 30, 'status' => 'active']);
 
@@ -24,7 +24,8 @@ it('marks the old subscription as renewed even when renewing before it expires',
         'end_date' => now()->addDays(55)->toDateString(),
     ]);
 
-    expect($subscription->fresh()->status->value)->toBe('renewed');
+    expect($subscription->fresh()->status->value)->toBe('ongoing')
+        ->and($member->fresh()->status)->toBe(Status::Active);
 });
 
 it('renews an already-expired subscription and marks it renewed', function (): void {
@@ -70,9 +71,10 @@ it('creates a new subscription referencing the plan being renewed to', function 
 
     $newSubscription = $result['subscription'];
 
+    // Asked to start on the old end date, so it moves to the following day.
     expect($newSubscription->plan_id)->toBe($newPlan->id)
         ->and($newSubscription->end_date->toDateString())
-        ->toBe(now()->addDays(25)->addDays(60)->toDateString());
+        ->toBe(now()->addDays(26)->addDays(60)->toDateString());
 });
 
 it('generates an invoice for the new subscription using the plan fee', function (): void {

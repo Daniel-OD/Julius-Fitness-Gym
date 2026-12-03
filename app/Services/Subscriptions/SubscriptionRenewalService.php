@@ -4,8 +4,10 @@ namespace App\Services\Subscriptions;
 
 use App\Helpers\Helpers;
 use App\Models\Invoice;
+use App\Models\Member;
 use App\Models\Plan;
 use App\Models\Subscription;
+use App\Services\Members\MemberStatusSyncService;
 use App\Support\AppConfig;
 use App\Support\Billing\PaymentMethod;
 use App\Support\Data;
@@ -13,7 +15,13 @@ use Carbon\Carbon;
 
 class SubscriptionRenewalService
 {
+    public function __construct(private readonly SubscriptionStartDateResolver $startDates) {}
+
     /**
+     * Renew a subscription. While the member is still covered, the new one
+     * starts the day after that coverage ends, whatever start date was asked
+     * for, and keeps the requested length.
+     *
      * @param  array{
      *   plan_id: int,
      *   start_date: string,
@@ -39,10 +47,19 @@ class SubscriptionRenewalService
 
             $plan = Plan::findOrFail(Data::int($data['plan_id']));
 
-            $startDate = Carbon::parse(Data::string($data['start_date']))->toDateString();
-            $endDate = Data::string($data['end_date'] ?? null)
-                ?: Helpers::calculateSubscriptionEndDate($startDate, Data::int($plan->id));
-            $endDate = Carbon::parse($endDate)->toDateString();
+            // Serialise concurrent renewals for the same member.
+            Member::query()->whereKey($record->member_id)->lockForUpdate()->first();
+
+            $requestedStart = Carbon::parse(Data::string($data['start_date']))->toDateString();
+            $startDate = $this->startDates->resolve($record->member_id, $requestedStart);
+            $requestedEnd = Data::string($data['end_date'] ?? null);
+
+            if ($requestedEnd === '') {
+                $endDate = Helpers::calculateSubscriptionEndDate($startDate, Data::int($plan->id));
+            } else {
+                $shiftedDays = (int) Carbon::parse($requestedStart)->diffInDays(Carbon::parse($startDate));
+                $endDate = Carbon::parse($requestedEnd)->addDays($shiftedDays)->toDateString();
+            }
 
             $status = Carbon::parse($startDate)->gt($today) ? 'upcoming' : 'ongoing';
 
@@ -55,10 +72,11 @@ class SubscriptionRenewalService
                 'status' => $status,
             ]);
 
-            // Always supersede the old subscription, even when renewing early — otherwise
-            // both remain simultaneously "active" (double-counted in analytics/check-in
-            // access) until the old one's end_date naturally passes.
-            $record->update(['status' => 'renewed']);
+            // A subscription that is still running keeps granting access until its
+            // end date; gym:subscriptions marks it renewed once that has passed.
+            if (! $this->stillCovers($record, $today)) {
+                $record->update(['status' => 'renewed']);
+            }
 
             $invoiceData = $data['invoice'] ?? [];
             $fee = round(Data::float($plan->amount), 2);
@@ -78,7 +96,7 @@ class SubscriptionRenewalService
                 $paidAmount = 0;
             }
 
-            $invoiceDate = Carbon::parse(Data::string($invoiceData['date'] ?? $startDate))->toDateString();
+            $invoiceDate = Carbon::parse(Data::string($invoiceData['date'] ?? $requestedStart))->toDateString();
             $invoiceDueDate = Carbon::parse(Data::string($invoiceData['due_date'] ?? $invoiceDate))->toDateString();
 
             $invoice = Invoice::create([
@@ -102,5 +120,11 @@ class SubscriptionRenewalService
         });
 
         return $result;
+    }
+
+    private function stillCovers(Subscription $subscription, Carbon $today): bool
+    {
+        return $subscription->end_date->toDateString() >= $today->toDateString()
+            && ! in_array($subscription->status?->value, MemberStatusSyncService::NON_QUALIFYING_STATUSES, true);
     }
 }

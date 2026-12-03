@@ -9,6 +9,7 @@ use App\Support\Subscriptions\ExpiringSubscriptionsQuery;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -38,6 +39,8 @@ class SubscriptionExpiryNotifications extends Command
             $subscriptions = ExpiringSubscriptionsQuery::dueOn($days)
                 ->with(['member', 'plan'])
                 ->whereNotIn('status', ['renewed', 'cancelled'])
+                // Already renewed early: nothing is about to lapse.
+                ->whereDoesntHave('renewals', fn (Builder $query): Builder => $query->where('status', '!=', 'cancelled'))
                 ->get();
 
             foreach ($subscriptions as $subscription) {

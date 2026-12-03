@@ -1216,6 +1216,7 @@ return [
             'intended_after_verify' => 'After verifying your email, your :plan membership and invoice will be created automatically.',
             'pending_payment_title' => 'Awaiting payment',
             'pending_payment_plan' => 'Selected plan: :plan',
+            'pending_payment_starts' => 'It starts on :date, after your current membership ends.',
             'pay_at_reception' => 'Visit reception to complete payment and activate your membership. You can download your invoice below.',
             'selected' => 'Plan selected! Your invoice has been generated.',
             'subscribed' => 'Subscription activated! Welcome to Julius Fitness.',
@@ -1559,7 +1560,7 @@ return [
             'brightness_hint' => 'If the scanner cannot read it, turn up your screen brightness.',
         ],
         'plans' => [
-            'active_notice' => 'Your :plan membership runs until :date. A new plan chosen here starts today, not after that date.',
+            'active_notice' => 'Your membership covers you until :date. A new plan chosen here starts on :start.',
             'view_invoice' => 'View invoice',
             'confirm' => 'Choose :plan for :price? An invoice will be created.',
         ],
