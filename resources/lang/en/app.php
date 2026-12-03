@@ -342,7 +342,9 @@ return [
                 'error' => 'Error',
             ],
         ],
+        'opening_hours_help' => 'Shown on the public home page. A blank field falls back to the default.',
         'sections' => [
+            'opening_hours' => 'Opening hours',
             'general_information' => 'General Information',
             'contact_information' => 'Contact Information',
             'address' => 'Address',
@@ -361,6 +363,9 @@ return [
             'mail_test' => 'Test configuration',
         ],
         'fields' => [
+            'opening_hours_weekdays' => 'Monday – Friday',
+            'opening_hours_saturday' => 'Saturday',
+            'opening_hours_sunday' => 'Sunday',
             'admin_guide_enabled' => 'Show admin guide on pages',
             'gym_name' => 'Gym name',
             'gym_logo' => 'Gym logo',

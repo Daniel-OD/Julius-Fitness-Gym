@@ -36,7 +36,7 @@
     );
 
     $today = now(\App\Support\AppConfig::timezone());
-    $schedule = trans('public.schedule.rows');
+    $schedule = \App\Support\OpeningHours::rows();
     // Rows in public.schedule.rows: Monday to Friday, Saturday, Sunday.
     $todayRowIndex = match ($today->dayOfWeek) {
         0 => 2,

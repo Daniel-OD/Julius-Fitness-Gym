@@ -342,7 +342,9 @@ return [
                 'error' => 'Eroare',
             ],
         ],
+        'opening_hours_help' => 'Se afișează pe pagina publică. Un câmp gol revine la valoarea implicită.',
         'sections' => [
+            'opening_hours' => 'Program de funcționare',
             'general_information' => 'Informații generale',
             'contact_information' => 'Date de contact',
             'address' => 'Adresă',
@@ -361,6 +363,9 @@ return [
             'mail_test' => 'Test configurare',
         ],
         'fields' => [
+            'opening_hours_weekdays' => 'Luni – Vineri',
+            'opening_hours_saturday' => 'Sâmbătă',
+            'opening_hours_sunday' => 'Duminică',
             'admin_guide_enabled' => 'Afișează ghidul administrator pe pagini',
             'gym_name' => 'Numele sălii',
             'gym_logo' => 'Logo sală',
