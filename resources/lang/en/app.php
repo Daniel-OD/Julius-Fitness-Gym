@@ -593,6 +593,12 @@ return [
         'sort_order' => 'Sort order',
         'is_active' => 'Active',
         'gallery_images' => 'Gallery images',
+        'date_range' => 'Date range',
+        'photo' => 'Photo',
+        'role' => 'Role',
+        'password_confirmation' => 'Confirm password',
+        'image' => 'Image',
+        'duration' => 'Duration',
     ],
 
     'services' => [
@@ -653,6 +659,7 @@ return [
         'send_expiration_notification_now' => 'Send notification now',
         'send_whatsapp' => 'Send WhatsApp',
         'send_expiry_whatsapp' => 'Send expiry WhatsApp',
+        'back' => 'Back',
     ],
 
     'enquiry_wizard' => [
@@ -668,6 +675,7 @@ return [
     ],
 
     'member_portal' => [
+        'nav_dashboard' => 'Dashboard',
         'login_title' => 'Member login · :gym',
         'login_subtitle' => 'Sign in to view your membership',
         'login_button' => 'Sign in',
@@ -772,6 +780,7 @@ return [
         'select_follow_up_method' => 'Select method',
         'select_handler' => 'Select handler',
         'select_lead_owner' => 'Select potential client owner',
+        'upload_photo' => 'Upload a photo',
     ],
 
     'status' => [
@@ -865,6 +874,10 @@ return [
         'whatsapp_failed' => 'WhatsApp message could not be sent',
         'whatsapp_disabled' => 'WhatsApp notifications are disabled',
         'whatsapp_no_phone' => 'Member has no phone number',
+        'user_inactivated' => 'User deactivated',
+        'user_inactivated_body' => 'The user has been marked as inactive.',
+        'user_activated' => 'User activated',
+        'user_activated_body' => 'The user has been marked as active.',
     ],
 
     'titles' => [
@@ -1330,6 +1343,34 @@ return [
         ],
     ],
 
+    'invoices' => [
+        'pdf' => [
+            'title' => 'Invoice :number',
+            'invoice_number' => 'Invoice no. :number',
+            'member_details' => 'Billed to',
+            'billing_cycle' => 'Billing period',
+            'membership' => 'Membership',
+            'membership_description' => 'Gym membership fee',
+            'subtotal' => 'Subtotal',
+            'total_paid' => 'Total paid',
+            'total_due' => 'Total due',
+            'footer_tagline' => 'Thank you for training with us. :domain',
+        ],
+        'missing' => [
+            'invoice_number' => 'Invoice number',
+            'invoice_date' => 'Invoice date',
+            'subscription' => 'Subscription',
+            'member' => 'Member',
+            'total_amount' => 'Total amount',
+        ],
+        'error' => [
+            'title' => 'Invoice unavailable',
+            'heading' => 'This invoice cannot be generated',
+            'description' => 'Some required information is missing.',
+            'missing' => 'Missing information',
+        ],
+    ],
+
     'studio' => [
         'built_by' => 'Built by',
         'signature' => 'Daniel-OD/Julius-Fitness-Gym',
@@ -1355,6 +1396,7 @@ return [
         'password_reset_user_line' => 'Your staff account password for <strong>:gym</strong> has been reset. Use the password below to sign in.',
         'password_reset_user_button' => 'Sign in to admin',
         'password_reset_security_note' => 'For security, change this password after signing in if you can.',
+        'remaining_due' => 'Remaining due',
     ],
 
     'classes' => [
