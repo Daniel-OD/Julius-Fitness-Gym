@@ -35,3 +35,4 @@ Homestead.yaml
 Thumbs.db
 .env.bak*
 .aider*
+/storage/fonts
