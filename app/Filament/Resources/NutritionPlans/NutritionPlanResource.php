@@ -54,8 +54,6 @@ class NutritionPlanResource extends Resource
     /**
      * Instructors only reach the plans of members assigned to them, on every
      * page and not just the list.
-     *
-     * @return Builder<NutritionPlan>
      */
     #[\Override]
     public static function getEloquentQuery(): Builder

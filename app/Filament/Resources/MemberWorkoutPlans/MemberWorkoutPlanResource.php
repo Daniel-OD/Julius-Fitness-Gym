@@ -53,8 +53,6 @@ class MemberWorkoutPlanResource extends Resource
     /**
      * Instructors only reach the plans of members assigned to them, on every
      * page and not just the list.
-     *
-     * @return Builder<MemberWorkoutPlan>
      */
     #[\Override]
     public static function getEloquentQuery(): Builder
