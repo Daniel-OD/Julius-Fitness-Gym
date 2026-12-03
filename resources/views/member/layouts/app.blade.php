@@ -27,7 +27,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full motion-safe:scroll-smooth">
 
 <head>
-    <x-layouts.partials.head-meta :title="$pageTitle" />
+    <x-layouts.partials.head-meta :title="$pageTitle" follow-device-theme />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @yield('head')
 </head>

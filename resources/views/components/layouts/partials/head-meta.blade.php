@@ -1,6 +1,7 @@
 @props([
     'title' => null,
     'description' => null,
+    'followDeviceTheme' => false,
 ])
 
 <meta charset="utf-8">
@@ -38,6 +39,6 @@
     }
 </style>
 
-<x-layouts.partials.theme-script />
+<x-layouts.partials.theme-script :follow-device="$followDeviceTheme" />
 
 @stack('head')
