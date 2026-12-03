@@ -3,10 +3,19 @@ name: Deploy Beta
 on:
   push:
     branches: [develop]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-beta
+  cancel-in-progress: false
 
 jobs:
   deploy:
+    # A GitHub-hosted runner needs BETA_HOST:BETA_PORT to be reachable from the
+    # public internet. For a LAN-only server use `runs-on: self-hosted`, as in
+    # deploy-test.yml.
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Deploy to LXC beta via SSH
         uses: appleboy/ssh-action@v1
@@ -15,5 +24,8 @@ jobs:
           username: ${{ secrets.BETA_USER }}
           key: ${{ secrets.BETA_SSH_KEY }}
           port: ${{ secrets.BETA_PORT }}
+          # The default of 10m is short for composer and Vite on a 1 GB server.
+          command_timeout: 25m
+          # Installed from scripts/deploy-beta.sh.
           script: |
             bash /opt/deploy-beta.sh
