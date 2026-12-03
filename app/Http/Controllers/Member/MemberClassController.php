@@ -32,6 +32,7 @@ class MemberClassController extends Controller
 
         $schedule = $this->classBookingService->getWeeklySchedule($weekStart);
 
+        // Booking ids keyed by "date|schedule", so several classes on one day all show as booked.
         $memberBookings = ClassBooking::query()
             ->where('member_id', $member->id)
             ->whereNot('status', BookingStatus::Cancelled)
@@ -39,9 +40,8 @@ class MemberClassController extends Controller
             ->whereDate('booked_date', '<=', $weekStart->copy()->addDays(6)->toDateString())
             ->get()
             ->mapWithKeys(fn (ClassBooking $booking): array => [
-                $booking->booked_date->toDateString().'|'.$booking->class_schedule_id => true,
-            ])
-            ->all();
+                $booking->booked_date->toDateString().'|'.$booking->class_schedule_id => $booking->id,
+            ]);
 
         $prevWeek = $weekStart->copy()->subWeek()->toDateString();
         $nextWeek = $weekStart->copy()->addWeek()->toDateString();

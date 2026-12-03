@@ -1,37 +1,45 @@
 @extends('member.layouts.app')
 
+@section('title', __('app.fitness.my_nutrition_plan'))
+
 @section('content')
-    <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-semibold">{{ __('app.fitness.my_nutrition_plan') }}</h1>
-            @if ($plan)
-                <p class="mt-1 text-sm text-zinc-500">{{ $plan->name }}</p>
-            @endif
-        </div>
-        <a href="{{ route('member.fitness.workout-plan') }}" class="rounded-xl border px-4 py-2 text-sm font-semibold">{{ __('app.fitness.my_workout_plan') }}</a>
-    </div>
+    <x-member.page-header :title="__('app.fitness.my_nutrition_plan')" :subtitle="$plan?->name" />
+    <x-member.fitness-tabs />
 
     @if (! $plan)
-        <p class="text-sm text-zinc-600">{{ __('app.fitness.no_nutrition_plan') }}</p>
+        <x-member.empty-state :title="__('app.fitness.no_nutrition_plan')" icon="dumbbell">
+            <p class="text-sm text-zinc-600 dark:text-zinc-400">{{ __('app.member_ui.fitness.ask_staff') }}</p>
+        </x-member.empty-state>
     @else
-        <div class="mb-6 grid gap-4 sm:grid-cols-4">
-            <div class="rounded-xl border p-4"><p class="text-xs text-zinc-500">{{ __('app.fitness.daily_calories') }}</p><p class="text-xl font-bold">{{ $plan->daily_calories }}</p></div>
-            <div class="rounded-xl border p-4"><p class="text-xs text-zinc-500">{{ __('app.fitness.protein_g') }}</p><p class="text-xl font-bold">{{ $plan->protein_g }}g</p></div>
-            <div class="rounded-xl border p-4"><p class="text-xs text-zinc-500">{{ __('app.fitness.carbs_g') }}</p><p class="text-xl font-bold">{{ $plan->carbs_g }}g</p></div>
-            <div class="rounded-xl border p-4"><p class="text-xs text-zinc-500">{{ __('app.fitness.fat_g') }}</p><p class="text-xl font-bold">{{ $plan->fat_g }}g</p></div>
+        <dl class="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            @foreach ([
+                [__('app.fitness.daily_calories'), $plan->daily_calories],
+                [__('app.fitness.protein_g'), $plan->protein_g.' g'],
+                [__('app.fitness.carbs_g'), $plan->carbs_g.' g'],
+                [__('app.fitness.fat_g'), $plan->fat_g.' g'],
+            ] as [$label, $value])
+                <div class="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/10 dark:bg-zinc-900">
+                    <dt class="text-xs text-zinc-600 dark:text-zinc-400">{{ $label }}</dt>
+                    <dd class="mt-1 font-[Archivo] text-2xl font-extrabold tabular-nums">{{ $value }}</dd>
+                </div>
+            @endforeach
+        </dl>
+
+        <div class="grid items-start gap-3 md:grid-cols-2">
+            @foreach ($plan->meals as $meal)
+                <x-member.card :title="collect([$meal->meal_type?->getLabel(), $meal->name])->filter()->unique()->implode(': ')">
+                    <ul class="divide-y divide-zinc-200 text-sm dark:divide-white/10">
+                        @foreach ($meal->items as $item)
+                            <li class="flex justify-between gap-4 py-2">
+                                <span>{{ $item->foodItem?->name }}</span>
+                                <span class="shrink-0 tabular-nums text-zinc-600 dark:text-zinc-400">{{ (float) $item->quantity }} {{ $item->unit }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </x-member.card>
+            @endforeach
         </div>
 
-        @foreach ($plan->meals as $meal)
-            <section class="mb-4 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-white/10 dark:bg-zinc-950">
-                <h2 class="font-semibold">{{ $meal->meal_type?->getLabel() }} @if($meal->name) · {{ $meal->name }} @endif</h2>
-                <ul class="mt-3 divide-y text-sm dark:divide-white/5">
-                    @foreach ($meal->items as $item)
-                        <li class="flex justify-between py-2">
-                            <span>{{ $item->foodItem?->name }} · {{ $item->quantity }}{{ $item->unit }}</span>
-                        </li>
-                    @endforeach
-                </ul>
-            </section>
-        @endforeach
+        <x-member.button :href="route('member.fitness.food-log')" class="mt-5 w-full sm:w-auto">{{ __('app.fitness.add_food_log') }}</x-member.button>
     @endif
 @endsection

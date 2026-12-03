@@ -1,113 +1,134 @@
+@php
+    $dayKeys = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+    $weekEnd = $weekStart->copy()->addDays(6);
+    $isCurrentWeek = now()->between($weekStart->copy()->startOfDay(), $weekEnd->copy()->endOfDay());
+@endphp
+
 @extends('member.layouts.app')
 
+@section('title', __('app.classes.titles.weekly_schedule'))
+
 @section('content')
-    @if (session('success'))
-        <div class="mb-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">{{ session('success') }}</div>
-    @endif
+    <x-member.page-header :title="__('app.classes.titles.weekly_schedule')" />
+    <x-member.class-tabs />
 
-    @if ($errors->any())
-        <div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            @foreach ($errors->all() as $error)
-                <p>{{ $error }}</p>
-            @endforeach
+    <div class="mb-4 flex items-center justify-between gap-2">
+        <x-member.button :href="route('member.classes.index', ['week' => $prevWeek])" variant="secondary" :aria-label="__('app.member_ui.classes.previous_week')">
+            <x-member.icon name="chevron-left" />
+        </x-member.button>
+        <div class="text-center">
+            <p class="text-sm font-semibold">{{ $weekStart->translatedFormat('d M') }} – {{ $weekEnd->translatedFormat('d M Y') }}</p>
+            @unless ($isCurrentWeek)
+                <a href="{{ route('member.classes.index') }}"
+                    class="inline-flex min-h-11 items-center text-sm font-semibold text-brand-800 underline underline-offset-4 dark:text-brand-300">{{ __('app.classes.actions.this_week') }}</a>
+            @endunless
         </div>
-    @endif
-
-    <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-semibold">{{ __('app.classes.titles.weekly_schedule') }}</h1>
-            <p class="mt-1 text-sm text-zinc-500">{{ $weekStart->translatedFormat('d M Y') }} – {{ $weekStart->copy()->addDays(6)->translatedFormat('d M Y') }}</p>
-        </div>
-        <div class="flex items-center gap-3">
-            <a href="{{ route('member.classes.index', ['week' => $prevWeek]) }}"
-               class="rounded-xl border border-zinc-200 px-3 py-2 text-sm font-medium transition hover:bg-zinc-100 dark:border-white/10 dark:hover:bg-white/5">
-                ← {{ __('public.ui.prev') }}
-            </a>
-            <a href="{{ route('member.classes.index') }}"
-               class="rounded-xl border border-zinc-200 px-3 py-2 text-sm font-medium transition hover:bg-zinc-100 dark:border-white/10 dark:hover:bg-white/5">
-                {{ __('app.classes.actions.this_week') }}
-            </a>
-            <a href="{{ route('member.classes.index', ['week' => $nextWeek]) }}"
-               class="rounded-xl border border-zinc-200 px-3 py-2 text-sm font-medium transition hover:bg-zinc-100 dark:border-white/10 dark:hover:bg-white/5">
-                {{ __('public.ui.next') }} →
-            </a>
-            <a href="{{ route('member.classes.my-bookings') }}"
-               class="rounded-xl bg-zinc-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100">
-                {{ __('app.classes.titles.my_bookings') }}
-            </a>
-        </div>
+        <x-member.button :href="route('member.classes.index', ['week' => $nextWeek])" variant="secondary" :aria-label="__('app.member_ui.classes.next_week')">
+            <x-member.icon name="chevron-right" />
+        </x-member.button>
     </div>
 
-    <div class="grid gap-6 sm:grid-cols-7">
+    <nav aria-label="{{ __('app.member_ui.classes.jump_to_day') }}" class="mb-5 grid grid-cols-7 gap-1">
+        @foreach ($schedule as $dayIndex => $slots)
+            @php
+                $dayDate = $weekStart->copy()->addDays($dayIndex);
+                $hasBooking = $slots->contains(fn ($slot): bool => $memberBookings->has($slot['date']->toDateString().'|'.$slot['schedule']->id));
+            @endphp
+            <a href="#day-{{ $dayIndex }}" aria-label="{{ $dayDate->translatedFormat('l d M') }}"
+                @class([
+                    'flex min-h-14 flex-col items-center justify-center rounded-xl border text-xs focus-visible:outline-2 focus-visible:outline-brand-600',
+                    'border-brand-500 bg-brand-500 text-zinc-950' => $dayDate->isToday(),
+                    'border-zinc-200 bg-white dark:border-white/10 dark:bg-zinc-900' => ! $dayDate->isToday(),
+                    'opacity-60' => $dayDate->isPast() && ! $dayDate->isToday(),
+                ])>
+                <span>{{ $dayDate->translatedFormat('D') }}</span>
+                <span class="text-base font-bold tabular-nums">{{ $dayDate->format('j') }}</span>
+                <span @class(['h-1.5 w-1.5 rounded-full', 'bg-current' => $hasBooking, 'opacity-0' => ! $hasBooking]) aria-hidden="true"></span>
+            </a>
+        @endforeach
+    </nav>
+
+    <div class="space-y-5">
         @foreach ($schedule as $dayIndex => $slots)
             @php
                 $dayDate = $weekStart->copy()->addDays($dayIndex);
                 $isToday = $dayDate->isToday();
                 $isPast = $dayDate->isPast() && ! $isToday;
-                $dayNames = [
-                    0 => __('app.classes.days.sunday'),
-                    1 => __('app.classes.days.monday'),
-                    2 => __('app.classes.days.tuesday'),
-                    3 => __('app.classes.days.wednesday'),
-                    4 => __('app.classes.days.thursday'),
-                    5 => __('app.classes.days.friday'),
-                    6 => __('app.classes.days.saturday'),
-                ];
             @endphp
-            <div @class(['rounded-2xl border p-3', $isToday ? 'border-brand-500 bg-brand-50 dark:bg-brand-500/10' : 'border-zinc-200 bg-white dark:border-white/10 dark:bg-zinc-950'])>
-                <p @class(['mb-3 text-center text-xs font-semibold uppercase tracking-wider', $isToday ? 'text-brand-600 dark:text-brand-400' : 'text-zinc-500'])>
-                    {{ $dayNames[$dayIndex] }}<br>
-                    <span class="text-base font-bold {{ $isToday ? 'text-brand-600 dark:text-brand-400' : 'text-zinc-800 dark:text-zinc-200' }}">
-                        {{ $dayDate->format('d') }}
-                    </span>
-                </p>
+            <details id="day-{{ $dayIndex }}" class="group scroll-mt-20" @if (! $isPast) open @endif>
+                <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-brand-600 [&::-webkit-details-marker]:hidden">
+                    <h2 class="flex items-center gap-2 text-base font-semibold">
+                        {{ __('app.classes.days.'.$dayKeys[$dayIndex]) }}, {{ $dayDate->translatedFormat('d M') }}
+                        @if ($isToday)
+                            <x-member.badge tone="brand">{{ __('app.member_ui.classes.today') }}</x-member.badge>
+                        @endif
+                    </h2>
+                    <x-member.icon name="chevron-down" class="text-zinc-500 group-open:rotate-180" />
+                </summary>
 
                 @if ($slots->isEmpty())
-                    <p class="text-center text-xs text-zinc-400">{{ __('app.classes.labels.no_classes') }}</p>
+                    <p class="py-2 text-sm text-zinc-600 dark:text-zinc-400">{{ __('app.classes.labels.no_classes') }}</p>
                 @else
-                    <div class="space-y-2">
-                        @foreach ($slots as $slot)
+                    <ul class="mt-1 grid gap-3 md:grid-cols-2">
+                        @foreach ($slots->sortBy(fn ($slot) => $slot['schedule']->start_time) as $slot)
                             @php
-                                $scheduleId = $slot['schedule']->id;
+                                $classSchedule = $slot['schedule'];
+                                $gymClass = $classSchedule->gymClass;
                                 $dateStr = $slot['date']->toDateString();
                                 $available = $slot['available_slots'];
-                                $alreadyBooked = isset($memberBookings[$dateStr.'|'.$scheduleId]);
+                                $bookingId = $memberBookings->get($dateStr.'|'.$classSchedule->id);
+                                $details = array_filter([
+                                    $classSchedule->location,
+                                    $gymClass->instructor?->name,
+                                    $gymClass->duration_minutes ? $gymClass->duration_minutes.' '.__('app.classes.units.minutes') : null,
+                                ]);
                             @endphp
-                            <div class="rounded-xl border p-2 text-xs" style="border-left: 3px solid {{ $slot['schedule']->gymClass->color ?? '#6366f1' }}">
-                                <p class="font-semibold text-zinc-800 dark:text-zinc-100">{{ $slot['schedule']->gymClass->name }}</p>
-                                <p class="text-zinc-500">{{ substr($slot['schedule']->start_time, 0, 5) }}</p>
-                                @if ($slot['schedule']->location)
-                                    <p class="text-zinc-400">{{ $slot['schedule']->location }}</p>
-                                @endif
-                                @if ($slot['schedule']->gymClass->instructor)
-                                    <p class="text-zinc-400">{{ $slot['schedule']->gymClass->instructor->name }}</p>
-                                @endif
-                                <p @class(['mt-1 font-medium', $available > 0 ? 'text-green-600' : 'text-red-500'])>
-                                    {{ $available > 0 ? __('app.classes.labels.spots_left', ['count' => $available]) : __('app.classes.labels.full') }}
-                                </p>
+                            <li class="rounded-2xl border border-l-4 border-zinc-200 bg-white p-4 dark:border-white/10 dark:bg-zinc-900"
+                                style="border-left-color: {{ $gymClass->color ?? '#ff5a1f' }}">
+                                <div class="flex items-start gap-4">
+                                    <p class="font-[Archivo] text-xl font-extrabold tabular-nums">{{ substr($classSchedule->start_time, 0, 5) }}</p>
+                                    <div class="min-w-0 flex-1">
+                                        <h3 class="font-semibold">{{ $gymClass->name }}</h3>
+                                        @if ($details)
+                                            <p class="text-sm text-zinc-600 dark:text-zinc-400">{{ implode(', ', $details) }}</p>
+                                        @endif
+                                    </div>
+                                </div>
 
-                                @if (! $isPast)
-                                    @if ($alreadyBooked)
-                                        <span class="mt-1 inline-block rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700">
-                                            {{ __('app.classes.labels.booked') }}
-                                        </span>
+                                <div class="mt-3 flex min-h-11 items-center justify-between gap-3">
+                                    @if ($bookingId)
+                                        <x-member.badge tone="green">{{ __('app.classes.labels.booked') }}</x-member.badge>
                                     @elseif ($available > 0)
-                                        <form method="POST" action="{{ route('member.classes.book') }}" class="mt-1">
+                                        <x-member.badge :tone="$available <= 3 ? 'amber' : 'neutral'">{{ __('app.classes.labels.spots_left', ['count' => $available]) }}</x-member.badge>
+                                    @else
+                                        <x-member.badge tone="red">{{ __('app.classes.labels.full') }}</x-member.badge>
+                                    @endif
+
+                                    @if ($bookingId && $slot['date']->isFuture())
+                                        <form method="POST" action="{{ route('member.classes.cancel', $bookingId) }}" data-jf-form>
                                             @csrf
-                                            <input type="hidden" name="schedule_id" value="{{ $scheduleId }}">
+                                            @method('DELETE')
+                                            <x-member.button variant="danger"
+                                                onclick="return confirm({{ Js::from(__('app.classes.labels.cancel_confirm')) }})">
+                                                {{ __('app.member_ui.classes.cancel_booking') }}
+                                            </x-member.button>
+                                        </form>
+                                    @elseif (! $bookingId && ! $isPast && $available > 0)
+                                        <form method="POST" action="{{ route('member.classes.book') }}" data-jf-form>
+                                            @csrf
+                                            <input type="hidden" name="schedule_id" value="{{ $classSchedule->id }}">
                                             <input type="hidden" name="date" value="{{ $dateStr }}">
-                                            <button type="submit"
-                                                    class="rounded-lg bg-zinc-900 px-3 py-1 text-xs font-semibold text-white transition hover:bg-zinc-700 dark:bg-white dark:text-zinc-900">
+                                            <x-member.button class="min-w-28" :aria-label="__('app.classes.actions.book').' '.$gymClass->name.', '.substr($classSchedule->start_time, 0, 5)">
                                                 {{ __('app.classes.actions.book') }}
-                                            </button>
+                                            </x-member.button>
                                         </form>
                                     @endif
-                                @endif
-                            </div>
+                                </div>
+                            </li>
                         @endforeach
-                    </div>
+                    </ul>
                 @endif
-            </div>
+            </details>
         @endforeach
     </div>
 @endsection
