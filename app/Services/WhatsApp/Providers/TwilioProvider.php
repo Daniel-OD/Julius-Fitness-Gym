@@ -47,7 +47,7 @@ final class TwilioProvider implements WhatsAppProviderInterface
 
         $response = Http::withBasicAuth($accountSid, $authToken)
             ->asForm()
-            ->retry(3, 100)
+            ->retry(3, 100, throw: false)
             ->post("https://api.twilio.com/2010-04-01/Accounts/{$accountSid}/Messages.json", $payload);
 
         if ($response->successful()) {

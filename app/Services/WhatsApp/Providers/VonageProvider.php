@@ -36,7 +36,7 @@ final class VonageProvider implements WhatsAppProviderInterface
 
         $response = Http::withBasicAuth($apiKey, $apiSecret)
             ->acceptJson()
-            ->retry(3, 100)
+            ->retry(3, 100, throw: false)
             ->post(self::API_URL, [
                 'message_type' => 'template',
                 'channel' => 'whatsapp',
