@@ -237,11 +237,11 @@
             @endphp
             <div class="mt-16 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-7">
                 @foreach (range(0, 6) as $day)
-                    @php $slots = $gymSchedule->get($day, collect()); @endphp
+                    @php $slots = $gymSchedule->get($day, []); @endphp
                     <div class="jf-reveal rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/8 dark:bg-surface-elevated"
                          style="transition-delay: {{ $day * 60 }}ms">
                         <p class="mb-3 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-white/40">{{ $dayNames[$day] }}</p>
-                        @if ($slots->isEmpty())
+                        @if ($slots === [])
                             <p class="text-xs text-zinc-300 dark:text-white/20">—</p>
                         @else
                             <div class="space-y-2">

@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\GithubProvider;
 use Spatie\Permission\Models\Role;
 
 /**
@@ -22,7 +23,10 @@ class GithubAuthController extends Controller
 
     public function redirect(): RedirectResponse
     {
-        return Socialite::driver('github')->scopes(['user:email'])->redirect();
+        /** @var GithubProvider $provider */
+        $provider = Socialite::driver('github');
+
+        return $provider->scopes(['user:email'])->redirect();
     }
 
     public function callback(): RedirectResponse

@@ -9,6 +9,8 @@ use App\Models\Exercise;
 use App\Models\FoodLog;
 use App\Models\Member;
 use App\Models\NutritionPlan;
+use App\Models\NutritionPlanMeal;
+use App\Models\NutritionPlanMealItem;
 use App\Models\WorkoutLog;
 use App\Models\WorkoutLogSet;
 use App\Services\Api\QueryFilters;
@@ -118,8 +120,8 @@ class FitnessController extends ApiController
                 'protein_g' => (float) $plan->protein_g,
                 'carbs_g' => (float) $plan->carbs_g,
                 'fat_g' => (float) $plan->fat_g,
-                'meals' => $plan->meals->map(function ($meal): array {
-                    $entries = $meal->items->map(fn ($item): array => [
+                'meals' => $plan->meals->map(function (NutritionPlanMeal $meal): array {
+                    $entries = $meal->items->map(fn (NutritionPlanMealItem $item): array => [
                         'food_item' => $item->foodItem,
                         'quantity' => (float) $item->quantity,
                         'unit' => (string) $item->unit,
