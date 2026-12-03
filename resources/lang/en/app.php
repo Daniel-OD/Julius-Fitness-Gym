@@ -385,6 +385,7 @@ return [
             'email_receipt_subject' => 'Receipt email subject',
             'auto_send_invoice_issued' => 'Auto-send invoice on issue',
             'auto_send_payment_receipt' => 'Auto-send receipt on payment',
+            'send_subscription_expiring' => 'Email members before their subscription expires',
             'backup_enabled' => 'Enable backup',
             'backup_path' => 'Backup folder path',
             'backup_trigger' => 'When to backup',

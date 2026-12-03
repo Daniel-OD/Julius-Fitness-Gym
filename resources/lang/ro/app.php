@@ -385,6 +385,7 @@ return [
             'email_receipt_subject' => 'Subiect email chitanță',
             'auto_send_invoice_issued' => 'Trimite automat factura la emitere',
             'auto_send_payment_receipt' => 'Trimite automat chitanța la plată',
+            'send_subscription_expiring' => 'Trimite membrilor email înainte de expirarea abonamentului',
             'backup_enabled' => 'Backup activat',
             'backup_path' => 'Calea spre folderul de backup',
             'backup_trigger' => 'Când se face backup',
