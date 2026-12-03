@@ -29,7 +29,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
-use Illuminate\Validation\Rule;
+use Illuminate\Database\Eloquent\Model;
 
 class SubscriptionForm
 {
@@ -834,7 +834,12 @@ class SubscriptionForm
         return TextInput::make($fieldName)
             ->label(__('app.fields.invoice_number'))
             ->required()
-            ->rule(Rule::unique('invoices', 'number'))
+            ->unique(
+                table: Invoice::class,
+                column: 'number',
+                ignorable: fn (?Model $record): ?Invoice => $record instanceof Invoice ? $record : null,
+                ignoreRecord: false,
+            )
             ->default(fn (Get $get): string => self::generatedInvoiceNumber($get, $dateField))
             ->afterStateHydrated(function (TextInput $component, ?string $state, Get $get, Set $set) use ($dateField): void {
                 if (filled($state)) {

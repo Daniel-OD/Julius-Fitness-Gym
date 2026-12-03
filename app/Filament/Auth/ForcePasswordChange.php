@@ -38,7 +38,7 @@ class ForcePasswordChange extends Page implements HasForms
         $user = Auth::user();
 
         if (! $user || ! $user->must_change_password) {
-            redirect(Filament::getUrl())->send();
+            $this->redirect(Filament::getUrl());
 
             return;
         }
