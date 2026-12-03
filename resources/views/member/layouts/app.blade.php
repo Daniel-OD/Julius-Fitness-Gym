@@ -17,6 +17,7 @@
 
     $menuItems = [
         ['href' => route('member.dashboard').'#invoices', 'icon' => 'receipt', 'label' => __('app.resources.invoices.plural')],
+        ['href' => route('member.shop.orders'), 'icon' => 'bag', 'label' => __('app.member_ui.shop.my_orders')],
         ['href' => route('member.plans'), 'icon' => 'ticket', 'label' => __('app.member_ui.nav.plans')],
         ['href' => route('member.password.edit'), 'icon' => 'lock', 'label' => __('app.member_portal.change_password_link')],
     ];
@@ -26,7 +27,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full motion-safe:scroll-smooth">
 
 <head>
-    <x-layouts.partials.head-meta :title="$pageTitle" />
+    <x-layouts.partials.head-meta :title="$pageTitle" follow-device-theme />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @yield('head')
 </head>
@@ -52,6 +53,9 @@
                         ])>
                         <x-member.icon :name="$item['icon']" class="hidden h-4 w-4 lg:block" />
                         {{ $item['label'] }}
+                        @if ($item['icon'] === 'bag' && $cartCount > 0)
+                            <span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-500 px-1 text-xs font-bold text-zinc-950">{{ $cartCount }}</span>
+                        @endif
                     </a>
                 @endforeach
             </nav>

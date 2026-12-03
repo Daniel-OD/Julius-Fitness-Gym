@@ -8,7 +8,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full motion-safe:scroll-smooth">
 
 <head>
-    <x-layouts.partials.head-meta :title="$title" />
+    <x-layouts.partials.head-meta :title="$title" follow-device-theme />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 

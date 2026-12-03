@@ -7,14 +7,16 @@ use App\Http\Controllers\Controller;
 use App\Models\Member;
 use App\Models\Plan;
 use App\Services\Members\MemberPlanSelectionService;
-use App\Support\AppConfig;
+use App\Services\Subscriptions\SubscriptionStartDateResolver;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 class MemberPlanController extends Controller
 {
-    public function __construct(private readonly MemberPlanSelectionService $planSelection) {}
+    public function __construct(
+        private readonly MemberPlanSelectionService $planSelection,
+        private readonly SubscriptionStartDateResolver $startDates,
+    ) {}
 
     public function index(): View
     {
@@ -25,26 +27,14 @@ class MemberPlanController extends Controller
 
         /** @var Member $member */
         $member = auth('member')->user();
-        $today = Carbon::today(AppConfig::timezone())->toDateString();
-
-        $currentSubscription = $member->subscriptions()
-            ->with('plan')
-            ->whereDate('start_date', '<=', $today)
-            ->whereDate('end_date', '>=', $today)
-            ->whereNotIn('status', [
-                Status::Cancelled->value,
-                Status::Renewed->value,
-                Status::Expired->value,
-                Status::PendingPayment->value,
-            ])
-            ->latest('end_date')
-            ->first();
+        $coveredUntil = $this->startDates->coveredUntil($member->id);
+        $nextStartDate = $coveredUntil?->addDay();
 
         $pendingPlanIds = $member->subscriptions()
             ->where('status', Status::PendingPayment->value)
             ->pluck('plan_id');
 
-        return view('member.plans.index', compact('plans', 'currentSubscription', 'pendingPlanIds'));
+        return view('member.plans.index', compact('plans', 'pendingPlanIds', 'coveredUntil', 'nextStartDate'));
     }
 
     public function select(Plan $plan): RedirectResponse

@@ -1,10 +1,10 @@
 @php
     $tone = match ($status) {
         'success', 'checkout_success' => 'success',
-        'already_checked_in', 'rate_limited' => 'warning',
+        'ready', 'already_checked_in', 'rate_limited' => 'warning',
         default => 'danger',
     };
-    $autoReturn = $status !== 'already_checked_in';
+    $autoReturn = ! in_array($status, ['ready', 'already_checked_in'], true);
 @endphp
 
 @push('head')
@@ -25,6 +25,15 @@
             @if ($profile?->employee_code)
                 <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{{ $profile->employee_code }}</p>
             @endif
+        @endif
+
+        @if (($canCheckin ?? false) && filled($token ?? null))
+            <form method="POST" action="{{ route('staff.checkin.store', $token) }}" class="mt-8 w-full max-w-sm" data-jf-form>
+                @csrf
+                <x-ui.button type="submit" variant="primary" size="lg" class="w-full min-h-14! text-lg">
+                    {{ __('app.hr.checkin.check_in') }}
+                </x-ui.button>
+            </form>
         @endif
 
         @if (($canCheckout ?? false) && filled($token ?? null))

@@ -19,6 +19,7 @@ use App\Models\PayrollItem;
 use App\Models\PayrollPeriod;
 use App\Models\Shift;
 use App\Models\StaffProfile;
+use App\Models\Subscription;
 use App\Models\User;
 use App\Services\Classes\ClassBookingService;
 use App\Services\Hr\PayrollService;
@@ -81,6 +82,12 @@ it('revives a cancelled class booking when the member books the same slot again'
     $schedule = ClassSchedule::factory()->create();
     $member = Member::factory()->create();
     $date = now()->next($schedule->day_of_week)->startOfDay();
+    Subscription::factory()->create([
+        'member_id' => $member->id,
+        'start_date' => today()->toDateString(),
+        'end_date' => today()->addMonth()->toDateString(),
+        'status' => 'ongoing',
+    ]);
     $service = app(ClassBookingService::class);
 
     $booking = $service->book($member, $schedule, $date);
@@ -132,7 +139,7 @@ it('regenerates a deleted payroll period', function (): void {
     $period = $service->generatePeriod(10, 2026);
     $period->delete();
 
-    $again = $service->generatePeriod(10, 2026, force: true);
+    $again = $service->generatePeriod(10, 2026);
 
     expect($again->id)->toBe($period->id)
         ->and($again->trashed())->toBeFalse()
@@ -145,7 +152,7 @@ it('revives a removed payroll item when payroll is generated again', function ()
     $period = $service->generatePeriod(10, 2026);
     PayrollItem::query()->where('user_id', $profile->user_id)->firstOrFail()->delete();
 
-    $service->generatePeriod(10, 2026, force: true);
+    $service->generatePeriod(10, 2026);
 
     expect($period->items()->count())->toBe(1);
 });

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Leaves\Schemas;
 
 use App\Enums\LeaveStatus;
 use App\Enums\LeaveType;
+use App\Models\Leave;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -54,6 +55,7 @@ class LeaveForm
                     ->options(LeaveStatus::class)
                     ->default(LeaveStatus::Pending->value)
                     ->visibleOn('edit')
+                    ->disabled(fn (?Leave $record): bool => $record?->isOwnedByCurrentUser() ?? false)
                     ->required(),
             ]);
     }

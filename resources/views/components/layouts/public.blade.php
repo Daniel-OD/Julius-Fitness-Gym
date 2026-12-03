@@ -12,6 +12,7 @@
     $pageTitle = $title ?? __('public.meta.title');
     $pageDescription = $description ?? __('public.meta.description');
     $contact = \App\Support\PublicContact::current();
+    $openingHours = \App\Support\OpeningHours::current();
 
     $navLinks = array_filter([
         '#abonamente' => __('public.nav.memberships'),
@@ -162,9 +163,9 @@
                 <div>
                     <h2 class="text-sm font-semibold text-zinc-900 dark:text-white">{{ __('public.footer.hours_title') }}</h2>
                     <ul class="mt-3 space-y-2 text-sm tabular-nums text-zinc-600 dark:text-white/65">
-                        <li>{{ __('public.footer.hours.weekdays') }}</li>
-                        <li>{{ __('public.footer.hours.saturday') }}</li>
-                        <li>{{ __('public.footer.hours.sunday') }}</li>
+                        <li>{{ __('public.footer.hours.weekdays', ['hours' => $openingHours['weekdays']]) }}</li>
+                        <li>{{ __('public.footer.hours.saturday', ['hours' => $openingHours['saturday']]) }}</li>
+                        <li>{{ __('public.footer.hours.sunday', ['hours' => $openingHours['sunday']]) }}</li>
                     </ul>
                 </div>
                 <div>

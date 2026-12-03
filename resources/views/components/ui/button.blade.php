@@ -9,7 +9,7 @@
 @php
     $variants = [
         'primary' =>
-            'bg-brand-500 text-white hover:bg-brand-400 jf-glow-accent-hover focus-visible:ring-brand-500/50',
+            'bg-brand-700 text-white hover:bg-brand-800 jf-glow-accent-hover focus-visible:ring-brand-500/50',
         'secondary' =>
             'border border-zinc-200 bg-white text-zinc-800 hover:border-zinc-300 hover:bg-zinc-50 focus-visible:ring-zinc-300 dark:border-white/12 dark:bg-transparent dark:text-white/90 dark:hover:border-white/20 dark:hover:bg-white/5 dark:focus-visible:ring-white/20',
         'ghost' => 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:ring-zinc-300 dark:text-white/60 dark:hover:bg-white/5 dark:hover:text-white dark:focus-visible:ring-white/20',

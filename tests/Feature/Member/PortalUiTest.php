@@ -145,15 +145,15 @@ it('offers renewal on the dashboard only when the membership is ending', functio
     'plenty left' => [30, false],
 ]);
 
-it('warns that a new plan starts today while a membership is running', function (): void {
+it('tells the member when a new plan will start while a membership is running', function (): void {
     $member = portalUiMember();
 
     actingAs($member, 'member')
         ->get(route('member.plans'))
         ->assertOk()
         ->assertSee(__('app.member_ui.plans.active_notice', [
-            'plan' => 'Premium Gold',
             'date' => today()->addDays(20)->translatedFormat('d M Y'),
+            'start' => today()->addDays(21)->translatedFormat('d M Y'),
         ]));
 });
 

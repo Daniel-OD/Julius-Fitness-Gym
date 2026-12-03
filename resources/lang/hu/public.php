@@ -77,17 +77,14 @@ return [
         'rows' => [
             [
                 'days' => 'Hétfő – Péntek',
-                'hours' => '06:00 – 23:00',
                 'note' => 'Terem + reggeli és esti órák',
             ],
             [
                 'days' => 'Szombat',
-                'hours' => '08:00 – 20:00',
                 'note' => 'Órák: 10:00 · 12:00 · 18:00',
             ],
             [
                 'days' => 'Vasárnap',
-                'hours' => '08:00 – 18:00',
                 'note' => 'Terem hozzáférés · korlátozott órák',
             ],
         ],
@@ -118,9 +115,9 @@ return [
         'support' => 'Támogatás',
         'hours_title' => 'Nyitvatartás',
         'hours' => [
-            'weekdays' => 'H–P: 06:00 – 23:00',
-            'saturday' => 'Szo: 08:00 – 20:00',
-            'sunday' => 'V: 08:00 – 18:00',
+            'weekdays' => 'H–P: :hours',
+            'saturday' => 'Szo: :hours',
+            'sunday' => 'V: :hours',
         ],
     ],
 

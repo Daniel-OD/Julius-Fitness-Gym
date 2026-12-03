@@ -62,7 +62,7 @@ it('redirects unauthenticated admin requests to staff login', function (): void 
 });
 
 it('generates sidebar links on the request host when APP_URL differs', function (): void {
-    config(['app.url' => 'http://wrong-host.test']);
+    config(['app.url' => 'http://wrong-host.test', 'app.trusted_hosts' => 'julius-fitness-gym.test']);
 
     $user = adminPanelUser();
 

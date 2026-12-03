@@ -52,6 +52,7 @@ class GymClassesController extends ApiController
             'color' => $slot['schedule']->gymClass->color,
             'date' => $slot['date']->toDateString(),
             'available_slots' => $slot['available_slots'],
+            'booking_open' => ! $slot['has_started'],
         ]));
 
         return response()->json([

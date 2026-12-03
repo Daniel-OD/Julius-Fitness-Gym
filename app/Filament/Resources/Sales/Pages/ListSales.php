@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Sales\Pages;
 
 use App\Enums\SaleStatus;
 use App\Filament\Resources\Sales\SaleResource;
+use App\Models\Sale;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -38,6 +39,10 @@ class ListSales extends ListRecords
     {
         return [
             'all' => Tab::make(__('app.common.all')),
+            'pending' => Tab::make(SaleStatus::Pending->getLabel())
+                ->badge(Sale::query()->where('status', SaleStatus::Pending)->count())
+                ->badgeColor(SaleStatus::Pending->getColor())
+                ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', SaleStatus::Pending)),
             'completed' => Tab::make(SaleStatus::Completed->getLabel())
                 ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', SaleStatus::Completed)),
             'cancelled' => Tab::make(SaleStatus::Cancelled->getLabel())

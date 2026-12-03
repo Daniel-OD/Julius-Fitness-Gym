@@ -9,9 +9,9 @@
 @section('content')
     <x-member.page-header :title="__('app.member.plans.title')" :subtitle="__('app.member.plans.subtitle')" />
 
-    @if ($currentSubscription?->plan)
-        <x-member.alert type="warning" class="mb-4">
-            <p>{{ __('app.member_ui.plans.active_notice', ['plan' => $currentSubscription->plan->name, 'date' => $currentSubscription->end_date->translatedFormat('d M Y')]) }}</p>
+    @if ($coveredUntil)
+        <x-member.alert type="info" class="mb-4">
+            <p>{{ __('app.member_ui.plans.active_notice', ['date' => $coveredUntil->translatedFormat('d M Y'), 'start' => $nextStartDate->translatedFormat('d M Y')]) }}</p>
         </x-member.alert>
     @endif
 

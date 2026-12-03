@@ -12,7 +12,7 @@ final class PayslipPdfRenderer
     {
         File::ensureDirectoryExists(storage_path('fonts'));
 
-        $item->loadMissing(['user.staffProfile', 'period']);
+        $item->loadMissing(['user.staffProfile' => fn ($query) => $query->withTrashed(), 'period']);
 
         return Pdf::loadView('hr.payslip', [
             'item' => $item,

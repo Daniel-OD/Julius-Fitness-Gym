@@ -81,17 +81,14 @@ return [
         'rows' => [
             [
                 'days' => 'Monday – Friday',
-                'hours' => '06:00 – 23:00',
                 'note' => 'Gym + morning and evening classes',
             ],
             [
                 'days' => 'Saturday',
-                'hours' => '08:00 – 20:00',
                 'note' => 'Classes: 10:00 · 12:00 · 18:00',
             ],
             [
                 'days' => 'Sunday',
-                'hours' => '08:00 – 18:00',
                 'note' => 'Gym access · limited classes',
             ],
         ],
@@ -128,9 +125,9 @@ return [
         'support' => 'Support',
         'hours_title' => 'Hours',
         'hours' => [
-            'weekdays' => 'Mon–Fri: 06:00 – 23:00',
-            'saturday' => 'Sat: 08:00 – 20:00',
-            'sunday' => 'Sun: 08:00 – 18:00',
+            'weekdays' => 'Mon–Fri: :hours',
+            'saturday' => 'Sat: :hours',
+            'sunday' => 'Sun: :hours',
         ],
     ],
 

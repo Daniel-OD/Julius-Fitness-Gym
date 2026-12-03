@@ -8,6 +8,7 @@ use App\Mail\TestMailConfigurationMail;
 use App\Models\User;
 use App\Services\WhatsAppService;
 use App\Support\MailConfigurator;
+use App\Support\OpeningHours;
 use Carbon\Carbon;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -91,6 +92,11 @@ class Settings extends Page implements HasForms
         } elseif (! filled($logo)) {
             $general['gym_logo'] = null;
         }
+
+        $general['opening_hours'] = array_merge(
+            OpeningHours::DEFAULTS,
+            array_filter(is_array($general['opening_hours'] ?? null) ? $general['opening_hours'] : [], 'filled'),
+        );
 
         $settings['general'] = $general;
 
@@ -275,6 +281,21 @@ class Settings extends Page implements HasForms
                                     ->prefixIcon('heroicon-o-phone')
                                     ->label(__('app.settings.fields.contact_no')),
                             ]),
+                    ])
+                    ->columnSpan(3),
+                Section::make(__('app.settings.sections.opening_hours'))
+                    ->description(__('app.settings.opening_hours_help'))
+                    ->aside()
+                    ->schema([
+                        Grid::make(3)
+                            ->schema(array_map(
+                                fn (string $key): TextInput => TextInput::make("general.opening_hours.{$key}")
+                                    ->label(__("app.settings.fields.opening_hours_{$key}"))
+                                    ->placeholder(OpeningHours::DEFAULTS[$key])
+                                    ->prefixIcon('heroicon-o-clock')
+                                    ->maxLength(40),
+                                array_keys(OpeningHours::DEFAULTS),
+                            )),
                     ])
                     ->columnSpan(3),
             ]);

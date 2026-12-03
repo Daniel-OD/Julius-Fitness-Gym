@@ -81,17 +81,14 @@ return [
         'rows' => [
             [
                 'days' => 'Luni – Vineri',
-                'hours' => '06:00 – 23:00',
                 'note' => 'Sală + clase dimineața și seara',
             ],
             [
                 'days' => 'Sâmbătă',
-                'hours' => '08:00 – 20:00',
                 'note' => 'Clase: 10:00 · 12:00 · 18:00',
             ],
             [
                 'days' => 'Duminică',
-                'hours' => '08:00 – 18:00',
                 'note' => 'Acces sală · clase limitate',
             ],
         ],
@@ -128,9 +125,9 @@ return [
         'support' => 'Suport',
         'hours_title' => 'Program',
         'hours' => [
-            'weekdays' => 'Lun–Vin: 06:00 – 23:00',
-            'saturday' => 'Sâm: 08:00 – 20:00',
-            'sunday' => 'Dum: 08:00 – 18:00',
+            'weekdays' => 'Lun–Vin: :hours',
+            'saturday' => 'Sâm: :hours',
+            'sunday' => 'Dum: :hours',
         ],
     ],
 

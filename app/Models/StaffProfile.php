@@ -30,11 +30,13 @@ class StaffProfile extends Model
     use CascadesSoftDeletes, HasFactory, SoftDeletes;
 
     /**
+     * Payroll items are deliberately absent: past payroll outlives the profile.
+     *
      * @return list<string>
      */
     protected static function relationsToCascade(): array
     {
-        return ['shiftAssignments', 'attendances', 'leaves', 'payrollItems'];
+        return ['shiftAssignments', 'attendances', 'leaves'];
     }
 
     protected $casts = [

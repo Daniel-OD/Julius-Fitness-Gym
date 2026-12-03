@@ -44,12 +44,15 @@ Route::post('/checkin/{qrToken}/checkout', [CheckinController::class, 'checkout'
     ->name('checkin.checkout')
     ->middleware('throttle:60,1');
 
-Route::get('/staff/checkin/{token}', [StaffCheckinController::class, 'scan'])
-    ->name('staff.checkin.scan')
-    ->middleware('throttle:60,1');
-Route::post('/staff/checkin/{token}/checkout', [StaffCheckinController::class, 'checkout'])
-    ->name('staff.checkin.checkout')
-    ->middleware('throttle:60,1');
+// Staff attendance QR: the owner must be signed in, and only a POST records.
+Route::middleware(['auth', 'throttle:60,1'])->group(function (): void {
+    Route::get('/staff/checkin/{token}', [StaffCheckinController::class, 'show'])
+        ->name('staff.checkin.scan');
+    Route::post('/staff/checkin/{token}', [StaffCheckinController::class, 'store'])
+        ->name('staff.checkin.store');
+    Route::post('/staff/checkin/{token}/checkout', [StaffCheckinController::class, 'checkout'])
+        ->name('staff.checkin.checkout');
+});
 
 // Front-desk scanning panel (staff only — webcam + jsQR)
 Route::middleware(['auth', 'can:viewAny,App\Models\CheckIn'])

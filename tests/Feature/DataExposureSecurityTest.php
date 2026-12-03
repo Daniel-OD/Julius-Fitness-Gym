@@ -1,6 +1,7 @@
 <?php
 
 use App\Contracts\SettingsRepository;
+use App\Enums\SaleStatus;
 use App\Filament\Resources\NutritionPlans\NutritionPlanResource;
 use App\Filament\Resources\NutritionPlans\Pages\CreateNutritionPlan;
 use App\Models\ClassBooking;
@@ -113,16 +114,18 @@ it('exposes only the instructor name with a client booking', function (): void {
     expect(array_keys($payload))->toBe(['id', 'name']);
 });
 
-it('rejects an invented payment method at member checkout', function (): void {
+it('ignores an invented payment method at member checkout', function (): void {
     $member = Member::factory()->create(['email_verified_at' => now()]);
     $product = Product::factory()->create(['is_active' => true, 'track_stock' => false]);
 
     actingAs($member, 'member')
         ->withSession(['member_shop_cart' => [$product->id => 1]])
         ->post(route('member.shop.checkout'), ['payment_method' => 'free'])
-        ->assertSessionHasErrors('payment_method');
+        ->assertSessionHasNoErrors();
 
-    expect(Sale::query()->count())->toBe(0);
+    // The member does not choose how an order is paid; staff record it at reception.
+    expect(Sale::query()->sole()->payment_method)->toBe('cash')
+        ->and(Sale::query()->sole()->status)->toBe(SaleStatus::Pending);
 });
 
 it('does not attach a workout log to another member plan day', function (): void {

@@ -15,6 +15,7 @@ $keys = [
     'APP_DEBUG',
     'APP_KEY',
     'APP_URL',
+    'TRUSTED_HOSTS',
     'APP_LOCALE',
     'APP_FALLBACK_LOCALE',
     'LOG_CHANNEL',

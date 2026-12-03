@@ -58,7 +58,7 @@
         <main class="relative z-10 flex min-h-0 flex-1 flex-col items-center justify-center gap-4 px-4">
             <div class="aspect-square w-[min(70vw,40dvh,20rem)] shrink rounded-3xl border-4 border-brand-500/80" aria-hidden="true"></div>
             <p id="scanner-status" role="status" class="max-w-md rounded-2xl bg-zinc-950/80 px-4 py-2 text-center text-sm font-medium">{{ __('app.scan_screens.starting_camera') }}</p>
-            <button type="button" id="camera-retry" class="hidden min-h-11 rounded-full bg-brand-600 px-5 text-sm font-semibold hover:bg-brand-500">
+            <button type="button" id="camera-retry" class="hidden min-h-11 rounded-full bg-brand-700 px-5 text-sm font-semibold text-white hover:bg-brand-800">
                 {{ __('app.scan_screens.retry_camera') }}
             </button>
         </main>

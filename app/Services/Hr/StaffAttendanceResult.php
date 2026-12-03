@@ -19,7 +19,7 @@ class StaffAttendanceResult
     {
         return match ($this->result) {
             'success', 'checkout_success' => 'success',
-            'already_checked_in' => 'warning',
+            'already_checked_in', 'ready' => 'warning',
             default => 'danger',
         };
     }

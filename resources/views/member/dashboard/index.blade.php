@@ -42,6 +42,9 @@
     @if ($pendingPaymentSubscription?->plan)
         <x-member.alert type="info" :title="__('app.member.plans.pending_payment_title')" class="mb-4">
             <p>{{ __('app.member.plans.pending_payment_plan', ['plan' => $pendingPaymentSubscription->plan->name]) }}</p>
+            @if ($pendingPaymentSubscription->start_date->isFuture())
+                <p>{{ __('app.member.plans.pending_payment_starts', ['date' => $pendingPaymentSubscription->start_date->translatedFormat('d M Y')]) }}</p>
+            @endif
             <p>{{ __('app.member.plans.pay_at_reception') }}</p>
         </x-member.alert>
     @endif

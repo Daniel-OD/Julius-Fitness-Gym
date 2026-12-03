@@ -14,7 +14,7 @@ final class PayrollPeriodPdfRenderer
     {
         File::ensureDirectoryExists(storage_path('fonts'));
 
-        $period->loadMissing(['items.user.staffProfile']);
+        $period->loadMissing(['items.user.staffProfile' => fn ($query) => $query->withTrashed()]);
 
         $items = $period->items->map(fn (PayrollItem $item): array => [
             'employee_code' => $item->user->staffProfile->employee_code ?? '—',
