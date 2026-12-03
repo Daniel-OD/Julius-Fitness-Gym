@@ -3,7 +3,7 @@
 namespace App\Services\Members;
 
 use App\Models\Member;
-use Illuminate\Support\Facades\URL;
+use App\Support\SignedMailLink;
 
 /**
  * Signed, expiring link through which a passwordless member sets a first password.
@@ -14,7 +14,7 @@ final class MemberPasswordSetupLink
 
     public function for(Member $member): string
     {
-        return URL::temporarySignedRoute(
+        return SignedMailLink::temporary(
             'member.set-password.confirm',
             now()->addDays(self::VALID_FOR_DAYS),
             ['member' => $member->getKey(), 'hash' => $this->hash($member)],
