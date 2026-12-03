@@ -1,15 +1,11 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+        <h2 class="font-[Archivo] text-xl font-extrabold leading-tight text-zinc-950">
             {{ __('app.client_portal.title') }}
         </h2>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 text-center">
-                <p class="text-gray-600">{{ __('app.client_portal.no_member_linked') }}</p>
-            </div>
-        </div>
+    <div class="jf-safe-x mx-auto max-w-xl px-4 py-8">
+        <x-member.empty-state :title="__('app.client_portal.no_member_linked')" icon="user" class="bg-white" />
     </div>
 </x-app-layout>

@@ -4,166 +4,74 @@
     if ($errors->has('name') || $errors->has('contact') || filled(old('name'))) {
         $initialMode = 'register';
     }
+
+    $isLogin = $initialMode === 'login';
 @endphp
 
-<x-layouts.minimal :title="__($initialMode === 'register' ? 'app.member.auth.register' : 'app.member.auth.login')">
-    <div x-data="{ mode: '{{ $initialMode }}' }" class="mx-auto w-full max-w-md">
-        <div class="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-zinc-950 sm:p-8">
-            <div class="text-center">
-                <p class="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500 dark:text-zinc-400">Julius Fitness</p>
-                <h1 class="mt-3 text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">
-                    <span x-show="mode === 'login'" x-cloak>{{ __('app.member.auth.login') }}</span>
-                    <span x-show="mode === 'register'" x-cloak>{{ __('app.member.auth.register') }}</span>
-                </h1>
-                <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-                    <span x-show="mode === 'login'" x-cloak>{{ __('app.member.auth.login_subtitle') }}</span>
-                    <span x-show="mode === 'register'" x-cloak>{{ __('app.member.auth.register_subtitle') }}</span>
-                </p>
-            </div>
+<x-member.auth-shell :title="__($isLogin ? 'app.member.auth.login' : 'app.member.auth.register')" x-data="{ mode: '{{ $initialMode }}' }">
+    <x-slot:heading>
+        <span x-show="mode === 'login'" @unless ($isLogin) x-cloak @endunless>{{ __('app.member.auth.login') }}</span>
+        <span x-show="mode === 'register'" @if ($isLogin) x-cloak @endif>{{ __('app.member.auth.register') }}</span>
+    </x-slot:heading>
 
-            <div class="mt-6 grid grid-cols-2 gap-1 rounded-2xl bg-zinc-100 p-1 dark:bg-white/5" role="tablist">
-                <button type="button" role="tab" :aria-selected="mode === 'login'"
-                    @click="mode = 'login'"
-                    class="rounded-xl px-3 py-2.5 text-sm font-medium transition"
-                    :class="mode === 'login' ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-900 dark:text-white' : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'">
-                    {{ __('app.member.auth.login') }}
-                </button>
-                <button type="button" role="tab" :aria-selected="mode === 'register'"
-                    @click="mode = 'register'"
-                    class="rounded-xl px-3 py-2.5 text-sm font-medium transition"
-                    :class="mode === 'register' ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-900 dark:text-white' : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'">
-                    {{ __('app.member.auth.register') }}
-                </button>
-            </div>
-
-            @if (session('status'))
-                <div class="mt-6 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800/30 dark:bg-emerald-950/50 dark:text-emerald-200">
-                    {{ session('status') }}
-                </div>
-            @endif
-
-            @if (! empty($intendedPlan))
-                <div class="mt-6 rounded-2xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-900 dark:border-brand-500/20 dark:bg-brand-500/10 dark:text-brand-100">
-                    {{ __('app.member.plans.intended', ['plan' => $intendedPlan->name]) }}
-                </div>
-            @endif
-
-            <div x-show="mode === 'register'" x-cloak class="mt-6 rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-600 dark:border-white/10 dark:bg-white/5 dark:text-zinc-400">
-                {{ __('app.member.auth.register_verify_hint') }}
-            </div>
-
-            <div class="mt-6" x-show="mode === 'login'" x-cloak style="display: {{ $initialMode === 'login' ? 'block' : 'none' }};">
-                <form method="POST" action="{{ route('member.login') }}" class="space-y-5">
-                    @csrf
-
-                    <div>
-                        <label for="login-email" class="mb-2 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                            {{ __('app.fields.email') }}
-                        </label>
-                        <input id="login-email" name="email" type="email" value="{{ old('email') }}" required autofocus autocomplete="username"
-                            class="block w-full rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-white/10 dark:bg-zinc-950 dark:text-white dark:focus:border-brand-400 dark:focus:ring-brand-400" />
-                        @error('email')
-                            @if (! $errors->has('name'))
-                                <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
-                            @endif
-                        @enderror
-                    </div>
-
-                    <div>
-                        <label for="login-password" class="mb-2 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                            {{ __('app.fields.password') }}
-                        </label>
-                        <input id="login-password" name="password" type="password" required autocomplete="current-password"
-                            class="block w-full rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-white/10 dark:bg-zinc-950 dark:text-white dark:focus:border-brand-400 dark:focus:ring-brand-400" />
-                        @error('password')
-                            @if (! $errors->has('name'))
-                                <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
-                            @endif
-                        @enderror
-                    </div>
-
-                    <label class="inline-flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
-                        <input type="checkbox" name="remember" class="h-4 w-4 rounded border-zinc-300 text-brand-600 focus:ring-brand-500" />
-                        {{ __('app.member.auth.remember_me') }}
-                    </label>
-
-                    <x-ui.button type="submit" variant="primary" size="md" class="w-full">
-                        {{ __('app.member_portal.login_button') }}
-                    </x-ui.button>
-
-                    <p class="text-center text-sm text-zinc-500 dark:text-zinc-400">
-                        <a href="{{ route('member.password.request') }}" class="font-medium text-zinc-900 hover:underline dark:text-white">
-                            {{ __('app.member_portal.forgot_password_link') }}
-                        </a>
-                    </p>
-                </form>
-            </div>
-
-            <div class="mt-6" x-show="mode === 'register'" x-cloak style="display: {{ $initialMode === 'register' ? 'block' : 'none' }};">
-                <form method="POST" action="{{ route('member.register') }}" class="space-y-5">
-                    @csrf
-
-                    <div>
-                        <label for="register-name" class="mb-2 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                            {{ __('app.fields.name') }}
-                        </label>
-                        <input id="register-name" name="name" type="text" value="{{ old('name') }}" required autocomplete="name"
-                            class="block w-full rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-white/10 dark:bg-zinc-950 dark:text-white dark:focus:border-brand-400 dark:focus:ring-brand-400" />
-                        @error('name')
-                            <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <div>
-                        <label for="register-email" class="mb-2 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                            {{ __('app.fields.email') }}
-                        </label>
-                        <input id="register-email" name="email" type="email" value="{{ old('email') }}" required autocomplete="username"
-                            class="block w-full rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-white/10 dark:bg-zinc-950 dark:text-white dark:focus:border-brand-400 dark:focus:ring-brand-400" />
-                        @error('email')
-                            @if ($errors->has('name') || $errors->has('contact'))
-                                <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
-                            @endif
-                        @enderror
-                    </div>
-
-                    <div>
-                        <label for="register-contact" class="mb-2 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                            {{ __('app.member.auth.contact_label') }}
-                        </label>
-                        <input id="register-contact" name="contact" type="tel" value="{{ old('contact') }}" required autocomplete="tel"
-                            class="block w-full rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-white/10 dark:bg-zinc-950 dark:text-white dark:focus:border-brand-400 dark:focus:ring-brand-400" />
-                        @error('contact')
-                            <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <div>
-                        <label for="register-password" class="mb-2 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                            {{ __('app.fields.password') }}
-                        </label>
-                        <input id="register-password" name="password" type="password" required autocomplete="new-password"
-                            class="block w-full rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-white/10 dark:bg-zinc-950 dark:text-white dark:focus:border-brand-400 dark:focus:ring-brand-400" />
-                        @error('password')
-                            @if ($errors->has('name') || $errors->has('contact'))
-                                <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
-                            @endif
-                        @enderror
-                    </div>
-
-                    <div>
-                        <label for="register-password-confirmation" class="mb-2 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                            {{ __('app.fields.confirm_password') }}
-                        </label>
-                        <input id="register-password-confirmation" name="password_confirmation" type="password" required autocomplete="new-password"
-                            class="block w-full rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-white/10 dark:bg-zinc-950 dark:text-white dark:focus:border-brand-400 dark:focus:ring-brand-400" />
-                    </div>
-
-                    <x-ui.button type="submit" variant="primary" size="md" class="w-full">
-                        {{ __('app.member.auth.create_account') }}
-                    </x-ui.button>
-                </form>
-            </div>
-        </div>
+    <div class="flex gap-1 rounded-2xl bg-zinc-200/80 p-1 dark:bg-white/5">
+        @foreach (['login' => __('app.member.auth.login'), 'register' => __('app.member.auth.register')] as $key => $label)
+            <button type="button" @click="mode = '{{ $key }}'" :aria-pressed="(mode === '{{ $key }}').toString()"
+                aria-pressed="{{ $initialMode === $key ? 'true' : 'false' }}"
+                class="min-h-11 flex-1 rounded-xl px-3 text-sm font-semibold text-zinc-700 focus-visible:outline-2 focus-visible:outline-brand-600 aria-pressed:bg-white aria-pressed:text-zinc-950 aria-pressed:shadow-sm dark:text-zinc-400 dark:aria-pressed:bg-zinc-700 dark:aria-pressed:text-white">
+                {{ $label }}
+            </button>
+        @endforeach
     </div>
-</x-layouts.minimal>
+
+    @if (session('status'))
+        <x-member.alert type="success">{{ session('status') }}</x-member.alert>
+    @endif
+
+    @if (! empty($intendedPlan))
+        <x-member.alert type="info">{{ __('app.member.plans.intended', ['plan' => $intendedPlan->name]) }}</x-member.alert>
+    @endif
+
+    <div x-show="mode === 'login'" @unless ($isLogin) x-cloak @endunless>
+        <p class="mb-5 text-sm text-zinc-600 dark:text-zinc-400">{{ __('app.member.auth.login_subtitle') }}</p>
+        <form method="POST" action="{{ route('member.login') }}" class="space-y-5" data-jf-form>
+            @csrf
+            <x-member.field id="login-email" name="email" type="email" :label="__('app.fields.email')" :value="old('email')"
+                :show-error="$isLogin" required autocomplete="username" inputmode="email" />
+            <x-member.field id="login-password" name="password" type="password" :label="__('app.fields.password')"
+                :show-error="$isLogin" required autocomplete="current-password" />
+
+            <div class="flex flex-wrap items-center justify-between gap-x-4">
+                <label class="inline-flex min-h-11 items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+                    <input type="checkbox" name="remember" class="h-5 w-5 rounded accent-brand-600" />
+                    {{ __('app.member.auth.remember_me') }}
+                </label>
+                <a href="{{ route('member.password.request') }}"
+                    class="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
+                    {{ __('app.member_portal.forgot_password_link') }}
+                </a>
+            </div>
+
+            <x-member.button size="lg" class="w-full">{{ __('app.member_portal.login_button') }}</x-member.button>
+        </form>
+    </div>
+
+    <div x-show="mode === 'register'" @if ($isLogin) x-cloak @endif>
+        <p class="mb-3 text-sm text-zinc-600 dark:text-zinc-400">{{ __('app.member.auth.register_subtitle') }}</p>
+        <x-member.alert type="info" class="mb-5">{{ __('app.member.auth.register_verify_hint') }}</x-member.alert>
+
+        <form method="POST" action="{{ route('member.register') }}" class="space-y-5" data-jf-form>
+            @csrf
+            <x-member.field id="register-name" name="name" :label="__('app.fields.name')" :value="old('name')" required autocomplete="name" />
+            <x-member.field id="register-email" name="email" type="email" :label="__('app.fields.email')" :value="old('email')"
+                :show-error="! $isLogin" required autocomplete="username" inputmode="email" />
+            <x-member.field id="register-contact" name="contact" type="tel" :label="__('app.member.auth.contact_label')"
+                :value="old('contact')" required autocomplete="tel" />
+            <x-member.field id="register-password" name="password" type="password" :label="__('app.fields.password')"
+                :hint="__('app.member_ui.auth.password_rules')" :show-error="! $isLogin" required autocomplete="new-password" />
+            <x-member.field id="register-password-confirmation" name="password_confirmation" type="password"
+                :label="__('app.fields.confirm_password')" required autocomplete="new-password" />
+            <x-member.button size="lg" class="w-full">{{ __('app.member.auth.create_account') }}</x-member.button>
+        </form>
+    </div>
+</x-member.auth-shell>

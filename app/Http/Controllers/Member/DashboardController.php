@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Member;
 
+use App\Enums\BookingStatus;
 use App\Enums\Status;
 use App\Http\Controllers\Controller;
+use App\Models\ClassBooking;
 use App\Models\Invoice;
 use App\Models\Member;
 use App\Services\Members\MemberPlanSelectionService;
@@ -74,6 +76,15 @@ class DashboardController extends Controller
             ->limit(10)
             ->get();
 
+        $nextBooking = ClassBooking::query()
+            ->with('schedule.gymClass')
+            ->whereHas('schedule.gymClass')
+            ->where('member_id', $member->id)
+            ->where('status', BookingStatus::Booked)
+            ->whereDate('booked_date', '>=', $today->toDateString())
+            ->orderBy('booked_date')
+            ->first();
+
         return view('member.dashboard.index', [
             'member' => $member,
             'activeSubscription' => $activeSubscription,
@@ -82,6 +93,7 @@ class DashboardController extends Controller
             'subscriptionBadgeTone' => $subscriptionBadgeTone,
             'qrSvg' => $qrSvg,
             'invoices' => $invoices,
+            'nextBooking' => $nextBooking,
         ]);
     }
 }
