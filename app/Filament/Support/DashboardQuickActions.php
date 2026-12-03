@@ -8,8 +8,10 @@ use App\Filament\Resources\Members\Schemas\MemberForm;
 use App\Filament\Resources\Sales\SaleResource;
 use App\Filament\Resources\Subscriptions\Schemas\SubscriptionForm;
 use App\Models\CheckIn;
+use App\Models\Enquiry;
 use App\Models\Member;
 use App\Models\Product;
+use App\Models\Sale;
 use App\Models\Subscription;
 use App\Services\CheckIns\CheckInService;
 use App\Services\Members\MemberOnboardingService;
@@ -31,6 +33,7 @@ final class DashboardQuickActions
     {
         return [
             Action::make('new_member')
+                ->authorize(fn (): bool => auth()->user()?->can('create', Member::class) ?? false)
                 ->label(__('app.dashboard.quick_actions.new_member'))
                 ->icon('heroicon-o-user-plus')
                 ->color('primary')
@@ -60,6 +63,7 @@ final class DashboardQuickActions
                 }),
 
             Action::make('manual_checkin')
+                ->authorize(fn (): bool => auth()->user()?->can('create', CheckIn::class) ?? false)
                 ->label(__('app.dashboard.quick_actions.manual_checkin'))
                 ->icon('heroicon-o-qr-code')
                 ->color('success')
@@ -121,6 +125,7 @@ final class DashboardQuickActions
                 }),
 
             Action::make('new_lead')
+                ->authorize(fn (): bool => auth()->user()?->can('create', Enquiry::class) ?? false)
                 ->label(__('app.dashboard.quick_actions.new_lead'))
                 ->icon('heroicon-o-chat-bubble-left')
                 ->color('gray')
@@ -128,6 +133,7 @@ final class DashboardQuickActions
                 ->url(EnquiryResource::getUrl('create')),
 
             Action::make('new_sale')
+                ->authorize(fn (): bool => auth()->user()?->can('create', Sale::class) ?? false)
                 ->label(__('app.dashboard.quick_actions.new_sale'))
                 ->icon('heroicon-o-shopping-bag')
                 ->color('warning')

@@ -90,12 +90,14 @@ class AssignedStaffRelationManager extends RelationManager
             ])
             ->headerActions([
                 CreateAction::make()
+                    ->authorize(fn (): bool => auth()->user()?->can('update', $this->getOwnerRecord()) ?? false)
                     ->icon('heroicon-s-plus')
                     ->modalHeading(__('app.actions.new'))
                     ->createAnother(false),
             ])
             ->recordActions([
-                DeleteAction::make(),
+                DeleteAction::make()
+                    ->authorize(fn (): bool => auth()->user()?->can('update', $this->getOwnerRecord()) ?? false),
             ]);
     }
 

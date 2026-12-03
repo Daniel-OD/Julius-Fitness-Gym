@@ -76,6 +76,7 @@ class ClassBookingTable
             ])
             ->recordActions([
                 Action::make('mark_attended')
+                    ->authorize('update')
                     ->label(__('app.classes.actions.mark_attended'))
                     ->icon('heroicon-m-check-circle')
                     ->color('success')
@@ -88,6 +89,7 @@ class ClassBookingTable
             ->toolbarActions([
                 BulkActionGroup::make([
                     BulkAction::make('mark_attended_bulk')
+                        ->authorizeIndividualRecords('update')
                         ->label(__('app.classes.actions.mark_attended'))
                         ->icon('heroicon-m-check-circle')
                         ->color('success')

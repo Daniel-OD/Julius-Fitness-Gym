@@ -30,6 +30,7 @@ class ViewPayrollPeriod extends ViewRecord
     {
         return [
             Action::make('generate')
+                ->authorize('update')
                 ->label(__('app.hr.actions.regenerate'))
                 ->icon('heroicon-o-arrow-path')
                 ->color('gray')
@@ -50,6 +51,7 @@ class ViewPayrollPeriod extends ViewRecord
                     $this->refreshFormData(['status', 'generated_at']);
                 }),
             Action::make('approve')
+                ->authorize('update')
                 ->label(__('app.hr.actions.approve_period'))
                 ->icon('heroicon-o-check-badge')
                 ->color('success')

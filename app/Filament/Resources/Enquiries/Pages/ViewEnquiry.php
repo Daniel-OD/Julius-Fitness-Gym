@@ -8,6 +8,7 @@ use App\Filament\Resources\Members\MemberResource;
 use App\Filament\Resources\Members\Schemas\MemberForm;
 use App\Filament\Resources\Subscriptions\Schemas\SubscriptionForm;
 use App\Models\Enquiry;
+use App\Models\Member;
 use App\Services\Members\MemberOnboardingService;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -40,6 +41,7 @@ class ViewEnquiry extends ViewRecord
             EditAction::make(),
             DeleteAction::make(),
             Action::make('convert_to_member')
+                ->authorize(fn (Enquiry $record): bool => (auth()->user()?->can('update', $record) ?? false) && auth()->user()->can('create', Member::class))
                 ->label(__('app.actions.convert_to_member'))
                 ->icon('heroicon-s-arrows-right-left')
                 ->color('success')

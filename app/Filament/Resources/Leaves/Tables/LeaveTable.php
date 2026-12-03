@@ -70,6 +70,7 @@ class LeaveTable
             ])
             ->recordActions([
                 Action::make('approve')
+                    ->authorize('update')
                     ->label(__('app.hr.actions.approve'))
                     ->icon('heroicon-m-check-circle')
                     ->color('success')
@@ -88,6 +89,7 @@ class LeaveTable
                             ->send();
                     }),
                 Action::make('reject')
+                    ->authorize('update')
                     ->label(__('app.hr.actions.reject'))
                     ->icon('heroicon-m-x-circle')
                     ->color('danger')

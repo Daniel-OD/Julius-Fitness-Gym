@@ -162,6 +162,7 @@ class PlanTable
                             ->disabled()
                             ->color('gray'),
                         Action::make('mark_as_active')
+                            ->authorize('update')
                             ->color('success')
                             ->label(__('app.actions.mark_as_active'))
                             ->requiresConfirmation()
@@ -174,6 +175,7 @@ class PlanTable
                             }))
                             ->visible(fn ($record): bool => $record->status->value === 'inactive'),
                         Action::make('mark_as_inactive')
+                            ->authorize('update')
                             ->color('danger')
                             ->label(__('app.actions.mark_as_inactive'))
                             ->requiresConfirmation()

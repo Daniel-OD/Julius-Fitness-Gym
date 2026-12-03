@@ -190,6 +190,7 @@ class SubscriptionTable
                             ->color('gray')
                             ->hidden(fn ($record): bool => in_array($record->status?->value, ['expired', 'upcoming', 'renewed'], true)),
                         Action::make('mark_expiring')
+                            ->authorize('update')
                             ->label(__('app.actions.mark_as_expiring'))
                             ->color('warning')
                             ->requiresConfirmation()
@@ -202,6 +203,7 @@ class SubscriptionTable
                             }))
                             ->visible(fn ($record): bool => $record->status?->value === 'ongoing'),
                         Action::make('mark_expired')
+                            ->authorize('update')
                             ->label(__('app.actions.mark_as_expired'))
                             ->color('danger')
                             ->requiresConfirmation()
@@ -220,6 +222,7 @@ class SubscriptionTable
                             ->disabled()
                             ->color('gray'),
                         Action::make('notify_expiration')
+                            ->authorize('update')
                             ->label(__('app.actions.notify_expiration'))
                             ->icon('heroicon-o-envelope')
                             ->color('info')
@@ -250,6 +253,7 @@ class SubscriptionTable
                                     ->send();
                             }),
                         Action::make('send_expiry_whatsapp')
+                            ->authorize('update')
                             ->label(__('app.actions.send_expiry_whatsapp'))
                             ->icon('heroicon-o-chat-bubble-left-right')
                             ->color('success')
@@ -286,6 +290,7 @@ class SubscriptionTable
                                 }
                             }),
                         Action::make('renew')
+                            ->authorize('update')
                             ->label(__('app.actions.renew'))
                             ->icon('heroicon-m-arrow-path')
                             ->color('success')
@@ -326,6 +331,7 @@ class SubscriptionTable
             ->toolbarActions([
                 BulkActionGroup::make([
                     BulkAction::make('notify_expiration')
+                        ->authorizeIndividualRecords('update')
                         ->label(__('app.actions.notify_expiration_bulk'))
                         ->icon('heroicon-o-envelope')
                         ->requiresConfirmation()

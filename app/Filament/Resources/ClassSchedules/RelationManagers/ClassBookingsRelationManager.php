@@ -55,6 +55,7 @@ class ClassBookingsRelationManager extends RelationManager
             ->defaultSort('booked_date', 'desc')
             ->recordActions([
                 Action::make('mark_attended')
+                    ->authorize('update')
                     ->label(__('app.classes.actions.mark_attended'))
                     ->icon('heroicon-m-check-circle')
                     ->color('success')
@@ -64,6 +65,7 @@ class ClassBookingsRelationManager extends RelationManager
                         Notification::make()->title(__('app.classes.notifications.marked_attended'))->success()->send();
                     }),
                 Action::make('cancel')
+                    ->authorize('update')
                     ->label(__('app.actions.cancel'))
                     ->icon('heroicon-m-x-circle')
                     ->color('danger')

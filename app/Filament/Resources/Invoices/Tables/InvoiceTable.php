@@ -173,6 +173,7 @@ class InvoiceTable
                             ->color('gray')
                             ->visible(fn (Invoice $record): bool => ! in_array($record->status->value, ['refund', 'cancelled'], true)),
                         Action::make('add_payment')
+                            ->authorize('update')
                             ->label(__('app.actions.add_payment'))
                             ->color('info')
                             ->icon('heroicon-s-banknotes')
@@ -242,6 +243,7 @@ class InvoiceTable
                             })
                             ->visible(fn (Invoice $record): bool => in_array($record->status->value, ['issued', 'overdue', 'partial'], true) && (float) $record->due_amount > 0),
                         Action::make('refund')
+                            ->authorize('update')
                             ->label(__('app.actions.refund'))
                             ->color('warning')
                             ->icon('heroicon-s-arrow-path')
@@ -301,6 +303,7 @@ class InvoiceTable
                             })
                             ->visible(fn (Invoice $record): bool => (float) $record->paid_amount > 0 && ! in_array($record->status->value, ['refund', 'cancelled'], true)),
                         Action::make('cancel_invoice')
+                            ->authorize('update')
                             ->label(__('app.actions.cancel'))
                             ->color('danger')
                             ->icon('heroicon-s-x-circle')
@@ -380,6 +383,7 @@ class InvoiceTable
                             })
                             ->visible(fn (Invoice $record): bool => auth()->user()?->can('update', $record) ?? false),
                         Action::make('email_receipt')
+                            ->authorize('update')
                             ->label(__('app.actions.email_receipt'))
                             ->icon('heroicon-o-envelope-open')
                             ->color('gray')

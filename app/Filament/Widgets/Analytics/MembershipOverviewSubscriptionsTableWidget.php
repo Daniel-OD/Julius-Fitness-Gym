@@ -217,6 +217,7 @@ BLADE,
             ->recordActions([
                 ActionGroup::make([
                     Action::make('renew')
+                        ->authorize('update')
                         ->label(__('app.actions.renew'))
                         ->icon('heroicon-m-arrow-path')
                         ->color('success')

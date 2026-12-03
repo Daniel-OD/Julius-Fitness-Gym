@@ -128,6 +128,7 @@ class EnquiryTable
                             ->visible(fn (Enquiry $record): bool => $record->status?->value === 'lead')
                             ->url(fn (Enquiry $record): string => EnquiryResource::getUrl('view', ['record' => $record->id])),
                         Action::make('mark_as_lost')
+                            ->authorize('update')
                             ->label(__('app.actions.mark_as_lost'))
                             ->icon('heroicon-m-x-circle')
                             ->color('danger')

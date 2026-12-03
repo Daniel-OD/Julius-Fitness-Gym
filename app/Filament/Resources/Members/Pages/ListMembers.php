@@ -25,6 +25,7 @@ class ListMembers extends ListRecords
     {
         return [
             Action::make('new_member')
+                ->authorize(fn (): bool => auth()->user()?->can('create', Member::class) ?? false)
                 ->label(__('app.actions.new', ['resource' => MemberResource::getModelLabel()]))
                 ->icon('heroicon-m-plus')
                 ->modalWidth('7xl')
