@@ -1450,7 +1450,7 @@ return [
             'shortcuts' => 'Scurtături',
             'book_class' => 'Rezervă o clasă',
             'next_class' => 'Următoarea clasă',
-            'outstanding' => 'Facturi neplătite: :count. Total de plată: :total',
+            'outstanding' => 'Facturi neplătite din lista de mai jos: :count. Total de plată: :total',
         ],
         'qr' => [
             'brightness_hint' => 'Dacă cititorul nu îl recunoaște, mărește luminozitatea ecranului.',

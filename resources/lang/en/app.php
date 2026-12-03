@@ -1457,7 +1457,7 @@ return [
             'shortcuts' => 'Shortcuts',
             'book_class' => 'Book a class',
             'next_class' => 'Next class',
-            'outstanding' => 'Unpaid invoices: :count. Amount due: :total',
+            'outstanding' => 'Unpaid invoices listed below: :count. Amount due: :total',
         ],
         'qr' => [
             'brightness_hint' => 'If the scanner cannot read it, turn up your screen brightness.',
