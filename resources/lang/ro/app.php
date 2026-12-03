@@ -1100,6 +1100,47 @@ return [
         ],
     ],
 
+    // Public screens (auth pages).
+    'auth_pages' => [
+        'email' => 'Email',
+        'password' => 'Parolă',
+        'password_new' => 'Parolă nouă',
+        'password_confirm' => 'Repetă parola nouă',
+        'show_password' => 'Arată parola',
+        'password_hint' => 'Folosește cel puțin 8 caractere.',
+        'back_to_staff_login' => 'Înapoi la autentificarea personalului',
+        'back_to_site' => 'Înapoi la site',
+        'forgot_title' => 'Resetează parola',
+        'forgot_intro' => 'Introdu emailul contului de personal și îți trimitem un link pentru o parolă nouă.',
+        'forgot_submit' => 'Trimite linkul de resetare',
+        'reset_title' => 'Alege o parolă nouă',
+        'reset_submit' => 'Salvează parola nouă',
+        'confirm_title' => 'Confirmă parola',
+        'confirm_intro' => 'Aceasta este o zonă protejată. Introdu parola ca să continui.',
+        'confirm_submit' => 'Confirmă',
+        'verify_title' => 'Verifică adresa de email',
+        'verify_intro' => 'Deschide linkul de verificare primit pe email. Dacă nu a ajuns, verifică folderul spam sau trimite-l din nou.',
+        'verify_sent' => 'Un nou link de verificare a fost trimis pe adresa ta de email.',
+        'verify_submit' => 'Trimite linkul din nou',
+        'logout' => 'Deconectare',
+        'forgot_link' => 'Ai uitat parola?',
+        'member_prompt' => 'Ești membru al sălii?',
+        'member_link' => 'Intră în portalul membrilor',
+    ],
+
+    // Public screens (scan screens).
+    'scan_screens' => [
+        'back_home' => 'Înapoi la prima pagină',
+        'starting_camera' => 'Se pornește camera…',
+        'retry_camera' => 'Reîncearcă pornirea camerei',
+        'session_expired' => 'Sesiunea a expirat. Reîncarcă pagina și autentifică-te din nou.',
+        'throttled' => 'Prea multe scanări. Așteaptă puțin și încearcă din nou.',
+        'request_failed' => 'Check-in-ul nu a putut fi trimis. Verifică conexiunea și încearcă din nou.',
+        'dismiss' => 'Atinge ca să continui',
+        'recent' => 'Scanări recente',
+        'manual_hint' => 'Un cititor de coduri poate scrie direct în acest câmp.',
+    ],
+
     'reception' => [
         'title' => 'Scanare recepție',
         'subtitle' => 'Îndreptați codul QR al membrului spre cameră',

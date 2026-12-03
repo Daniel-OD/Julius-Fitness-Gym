@@ -1101,6 +1101,47 @@ return [
         ],
     ],
 
+    // Public screens (auth pages).
+    'auth_pages' => [
+        'email' => 'Email',
+        'password' => 'Password',
+        'password_new' => 'New password',
+        'password_confirm' => 'Repeat the new password',
+        'show_password' => 'Show password',
+        'password_hint' => 'Use at least 8 characters.',
+        'back_to_staff_login' => 'Back to staff sign in',
+        'back_to_site' => 'Back to website',
+        'forgot_title' => 'Reset your password',
+        'forgot_intro' => 'Enter your staff account email and we will send you a link to choose a new password.',
+        'forgot_submit' => 'Send reset link',
+        'reset_title' => 'Choose a new password',
+        'reset_submit' => 'Save new password',
+        'confirm_title' => 'Confirm your password',
+        'confirm_intro' => 'This is a protected area. Enter your password to continue.',
+        'confirm_submit' => 'Confirm',
+        'verify_title' => 'Verify your email',
+        'verify_intro' => 'Open the verification link we emailed you. If it has not arrived, check your spam folder or send it again.',
+        'verify_sent' => 'A new verification link has been sent to your email address.',
+        'verify_submit' => 'Send the link again',
+        'logout' => 'Sign out',
+        'forgot_link' => 'Forgot your password?',
+        'member_prompt' => 'Are you a gym member?',
+        'member_link' => 'Sign in to the member portal',
+    ],
+
+    // Public screens (scan screens).
+    'scan_screens' => [
+        'back_home' => 'Back to home',
+        'starting_camera' => 'Starting the camera…',
+        'retry_camera' => 'Retry camera',
+        'session_expired' => 'Your session has expired. Reload the page and sign in again.',
+        'throttled' => 'Too many scans. Wait a moment and try again.',
+        'request_failed' => 'The check-in could not be sent. Check the connection and try again.',
+        'dismiss' => 'Tap to continue',
+        'recent' => 'Recent scans',
+        'manual_hint' => 'A handheld scanner can type into this field.',
+    ],
+
     'reception' => [
         'title' => 'Reception scan',
         'subtitle' => 'Point the member QR code at the camera',
