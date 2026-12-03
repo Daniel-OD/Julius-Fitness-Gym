@@ -37,6 +37,20 @@ final class RoleAssignmentGuard
         return true;
     }
 
+    /**
+     * @return list<int>
+     */
+    public function assignableRoleIds(User $actor): array
+    {
+        return Role::query()
+            ->with('permissions')
+            ->get()
+            ->filter(fn (Role $role): bool => $this->canAssign($actor, [$role]))
+            ->map(fn (Role $role): int => (int) $role->getKey())
+            ->values()
+            ->all();
+    }
+
     public function canManage(User $actor, User $target): bool
     {
         if ($actor->is($target)) {

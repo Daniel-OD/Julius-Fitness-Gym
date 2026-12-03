@@ -123,6 +123,10 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
 
     public function canAccessPanel(Panel $panel): bool
     {
+        if ($this->isDeactivated()) {
+            return false;
+        }
+
         if (request()->attributes->get(Login::RELAXED_PANEL_ACCESS_ATTRIBUTE)) {
             return $this->canAccessAnyFilamentPanel();
         }
@@ -140,7 +144,12 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
 
     public function canAccessAnyFilamentPanel(): bool
     {
-        return $this->roles()->exists();
+        return ! $this->isDeactivated() && $this->roles()->exists();
+    }
+
+    public function isDeactivated(): bool
+    {
+        return $this->status === Status::Inactive;
     }
 
     public function isEmployeeOnly(): bool

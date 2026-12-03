@@ -2,7 +2,6 @@
 
 namespace App\Http\Middleware;
 
-use App\Enums\Status;
 use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
@@ -17,7 +16,7 @@ class EnsureApiUserIsActive
     {
         $user = $request->user();
 
-        abort_if($user instanceof User && $user->status === Status::Inactive, 403, 'This account is deactivated.');
+        abort_if($user instanceof User && $user->isDeactivated(), 403, 'This account is deactivated.');
 
         return $next($request);
     }
