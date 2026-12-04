@@ -19,7 +19,10 @@ final class Currency
 
     public static function format(?float $value, string $currencyCode): string
     {
-        return Number::currency($value ?? 0, $currencyCode, null, 0);
+        $amount = round($value ?? 0, 2);
+
+        // Whole amounts stay short; anything with a fraction keeps both decimals.
+        return Number::currency($amount, $currencyCode, null, $amount === floor($amount) ? 0 : 2);
     }
 
     public static function symbol(string $currencyCode): string

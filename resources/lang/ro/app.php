@@ -1579,6 +1579,7 @@ return [
             'next_week' => 'Săptămâna următoare',
             'jump_to_day' => 'Mergi la ziua',
             'today' => 'Astăzi',
+            'past_days' => 'Zilele trecute',
             'cancel_booking' => 'Anulează rezervarea',
         ],
         'shop' => [

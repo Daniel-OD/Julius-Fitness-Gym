@@ -1585,6 +1585,7 @@ return [
             'next_week' => 'Next week',
             'jump_to_day' => 'Jump to day',
             'today' => 'Today',
+            'past_days' => 'Past days',
             'cancel_booking' => 'Cancel booking',
         ],
         'shop' => [
