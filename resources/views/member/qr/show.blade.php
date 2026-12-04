@@ -27,7 +27,7 @@
         </div>
 
         <main class="flex flex-1 flex-col items-center justify-center text-center">
-            <h1 class="font-[Archivo] text-2xl font-extrabold">{{ $member->name }}</h1>
+            <h1 class="font-sans text-2xl font-extrabold">{{ $member->name }}</h1>
 
             {{-- Sized to the shorter viewport side so the whole code stays on screen in landscape. --}}
             <div class="mt-4 aspect-square w-[min(100%,60dvh)] rounded-3xl bg-white p-4 [&_svg]:h-full [&_svg]:w-full"

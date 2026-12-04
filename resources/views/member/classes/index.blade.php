@@ -54,7 +54,18 @@
                 $dayDate = $weekStart->copy()->addDays($dayIndex);
                 $isToday = $dayDate->isToday();
                 $isPast = $dayDate->isPast() && ! $isToday;
+                $nextDate = $dayDate->copy()->addDay();
+                $endsPastDays = $isPast && ($loop->last || ! $nextDate->isPast() || $nextDate->isToday());
             @endphp
+            {{-- Past days sit together in one collapsed block, so today is near the top. --}}
+            @if ($isPast && $loop->first)
+                <details class="group/past">
+                    <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-brand-600 [&::-webkit-details-marker]:hidden">
+                        <h2 class="text-base font-semibold text-zinc-600 dark:text-zinc-400">{{ __('app.member_ui.classes.past_days') }}</h2>
+                        <x-member.icon name="chevron-down" class="text-zinc-500 group-open/past:rotate-180" />
+                    </summary>
+                    <div class="space-y-5 pl-3 pt-3">
+            @endif
             <details id="day-{{ $dayIndex }}" class="group scroll-mt-20" @if (! $isPast) open @endif>
                 <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-brand-600 [&::-webkit-details-marker]:hidden">
                     <h2 class="flex items-center gap-2 text-base font-semibold">
@@ -136,6 +147,10 @@
                     </ul>
                 @endif
             </details>
+            @if ($endsPastDays)
+                    </div>
+                </details>
+            @endif
         @endforeach
     </div>
 @endsection
