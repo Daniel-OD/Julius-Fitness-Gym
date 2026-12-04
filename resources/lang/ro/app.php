@@ -342,8 +342,11 @@ return [
                 'error' => 'Eroare',
             ],
         ],
+        'website_photos_help' => 'Folosește doar fotografii pe care ai dreptul să le publici.',
         'opening_hours_help' => 'Se afișează pe pagina publică. Un câmp gol revine la valoarea implicită.',
         'sections' => [
+            'website_photos' => 'Fotografii pentru website',
+            'faq' => 'Întrebări frecvente',
             'opening_hours' => 'Program de funcționare',
             'general_information' => 'Informații generale',
             'contact_information' => 'Date de contact',
@@ -365,6 +368,10 @@ return [
         'fields' => [
             'opening_hours_weekdays' => 'Luni – Vineri',
             'opening_hours_saturday' => 'Sâmbătă',
+            'hero_image' => 'Fotografia principală',
+            'gallery' => 'Galerie',
+            'faq_question' => 'Întrebare',
+            'faq_answer' => 'Răspuns',
             'opening_hours_sunday' => 'Duminică',
             'admin_guide_enabled' => 'Afișează ghidul administrator pe pagini',
             'gym_name' => 'Numele sălii',
@@ -1230,6 +1237,13 @@ return [
             'subscribed' => 'Abonament activat! Bine ai venit la Julius Fitness.',
             'no_plans' => 'Nu există planuri active momentan.',
         ],
+    ],
+
+    'plans_public' => [
+        'is_featured' => 'Evidențiat pe website',
+        'is_featured_help' => 'Afișează eticheta „Popular” pe pagina publică.',
+        'features' => 'Ce include abonamentul',
+        'features_help' => 'Apasă Enter după fiecare element.',
     ],
 
     'hr' => [

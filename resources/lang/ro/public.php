@@ -41,14 +41,26 @@ return [
         'title_transform' => 'Transformă.',
         'subtitle' => 'Forță. Condiționare. Comunitate. Sala unde fiecare repetiție contează.',
         'cta_start' => 'Începe abonamentul',
-        'cta_explore' => 'Explorează',
+        'cta_explore' => 'Vezi programul',
     ],
 
     'stats' => [
-        'members' => ['value' => '1.200+', 'label' => 'Membri activi'],
-        'classes' => ['value' => '40+', 'label' => 'Clase / săptămână'],
-        'trainers' => ['value' => '15', 'label' => 'Antrenori'],
-        'open' => ['value' => '7/7', 'label' => 'Deschis zilnic'],
+        'classes' => 'Clase pe săptămână',
+        'trainers' => 'Antrenori',
+    ],
+
+    'gallery' => [
+        'title' => 'Sala',
+        'main_alt' => 'Fotografie din sală',
+        'alt' => 'Fotografia :number din sală',
+    ],
+
+    'trainers' => [
+        'title' => 'Antrenorii noștri',
+    ],
+
+    'faq' => [
+        'title' => 'Întrebări frecvente',
     ],
 
     'services' => [
@@ -81,20 +93,22 @@ return [
         'rows' => [
             [
                 'days' => 'Luni – Vineri',
-                'note' => 'Sală + clase dimineața și seara',
+                'note' => 'Acces la sală',
             ],
             [
                 'days' => 'Sâmbătă',
-                'note' => 'Clase: 10:00 · 12:00 · 18:00',
+                'note' => 'Acces la sală',
             ],
             [
                 'days' => 'Duminică',
-                'note' => 'Acces sală · clase limitate',
+                'note' => 'Acces la sală',
             ],
         ],
     ],
 
     'plans' => [
+        'choose' => 'Alege',
+        'includes' => 'Ce include',
         'title' => 'Abonamente',
         'subtitle' => 'Prețuri clare. Fără surprize.',
         'no_plans' => 'Nu există planuri active momentan.',

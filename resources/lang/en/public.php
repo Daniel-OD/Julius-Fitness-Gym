@@ -41,14 +41,26 @@ return [
         'title_transform' => 'Transform.',
         'subtitle' => 'Strength. Conditioning. Community. The gym where every rep counts.',
         'cta_start' => 'Start membership',
-        'cta_explore' => 'Explore',
+        'cta_explore' => 'See the schedule',
     ],
 
     'stats' => [
-        'members' => ['value' => '1,200+', 'label' => 'Active members'],
-        'classes' => ['value' => '40+', 'label' => 'Classes / week'],
-        'trainers' => ['value' => '15', 'label' => 'Trainers'],
-        'open' => ['value' => '7/7', 'label' => 'Open daily'],
+        'classes' => 'Classes per week',
+        'trainers' => 'Trainers',
+    ],
+
+    'gallery' => [
+        'title' => 'The gym',
+        'main_alt' => 'Photo of the gym',
+        'alt' => 'Gym photo :number',
+    ],
+
+    'trainers' => [
+        'title' => 'Our trainers',
+    ],
+
+    'faq' => [
+        'title' => 'Frequently asked questions',
     ],
 
     'services' => [
@@ -81,20 +93,22 @@ return [
         'rows' => [
             [
                 'days' => 'Monday – Friday',
-                'note' => 'Gym + morning and evening classes',
+                'note' => 'Gym access',
             ],
             [
                 'days' => 'Saturday',
-                'note' => 'Classes: 10:00 · 12:00 · 18:00',
+                'note' => 'Gym access',
             ],
             [
                 'days' => 'Sunday',
-                'note' => 'Gym access · limited classes',
+                'note' => 'Gym access',
             ],
         ],
     ],
 
     'plans' => [
+        'choose' => 'Choose',
+        'includes' => 'What is included',
         'title' => 'Memberships',
         'subtitle' => 'Clear pricing. No surprises.',
         'no_plans' => 'No active plans available at the moment.',

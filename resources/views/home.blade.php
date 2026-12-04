@@ -8,13 +8,6 @@
         'nutrition' => '<path d="M2.27 21.7s9.87-3.5 12.73-6.36a4.5 4.5 0 0 0-6.36-6.37C5.77 11.84 2.27 21.7 2.27 21.7zM8.64 14l-2.05-2.04M15.34 15l-2.46-2.46" /><path d="M22 9s-1.3-2-3.5-2C16.86 7 15 9 15 9s1.3 2 3.5 2S22 9 22 9z" /><path d="M15 2s-2 1.3-2 3.5S15 9 15 9s2-1.3 2-3.5S15 2 15 2z" />',
     ];
 
-    $stats = collect(['members', 'classes', 'trainers', 'open'])
-        ->map(fn (string $key): array => [
-            'value' => __("public.stats.{$key}.value"),
-            'label' => __("public.stats.{$key}.label"),
-        ])
-        ->all();
-
     $isMember = auth('member')->check();
     $plansSectionHref = $isMember ? route('member.plans') : '#abonamente';
 
@@ -56,6 +49,29 @@
 
     $contact = \App\Support\PublicContact::current();
 
+    // Everything below comes from real data; a section with nothing to show is left out.
+    $allSlots = $classesByDay->flatten(1);
+    $trainers = $allSlots->filter(fn (array $slot): bool => filled($slot['instructor']))
+        ->groupBy('instructor')
+        ->map(fn ($slots) => $slots->pluck('name')->unique()->sort()->values());
+    $stats = collect([
+        'classes' => $allSlots->count(),
+        'trainers' => $trainers->count(),
+    ])->filter();
+
+    $rowDays = [[1, 2, 3, 4, 5], [6], [0]];
+    $classNote = fn (int $row): string => collect($rowDays[$row] ?? [])
+        ->flatMap(fn (int $day) => $classesByDay->get($day, collect())->pluck('start_time'))
+        ->unique()->sort()->implode(' · ');
+
+    $website = (array) data_get(\App\Helpers\Helpers::getSettings(), 'general', []);
+    $photoUrl = fn (string $path): string => asset('storage/'.$path);
+    $heroImage = collect($website['hero_image'] ?? [])->filter()->first();
+    $gallery = collect($website['gallery'] ?? [])->filter()->values();
+    $faq = collect($website['faq'] ?? [])
+        ->filter(fn ($item): bool => filled($item['question'] ?? null) && filled($item['answer'] ?? null))
+        ->values();
+
     $sectionTitle = 'jf-display text-3xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl dark:text-white';
     $sectionLead = 'mt-3 text-base text-zinc-600 sm:text-lg dark:text-white/65';
     $section = 'scroll-mt-20 py-16 sm:py-24';
@@ -80,7 +96,7 @@
                     <x-ui.button :href="$plansSectionHref" variant="primary" size="lg">
                         {{ __('public.hero.cta_start') }}
                     </x-ui.button>
-                    <x-ui.button href="#servicii" variant="secondary" size="lg">
+                    <x-ui.button :href="$hasClasses ? '#clase' : '#program'" variant="secondary" size="lg">
                         {{ __('public.hero.cta_explore') }}
                     </x-ui.button>
                 </div>
@@ -134,16 +150,38 @@
         </div>
     </section>
 
-    <section class="-mx-4 border-y border-zinc-200 bg-zinc-100 dark:border-white/8 dark:bg-canvas">
-        <dl class="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-8 sm:grid-cols-4 sm:px-6 lg:px-8">
-            @foreach ($stats as $stat)
-                <div class="flex flex-col-reverse text-center">
-                    <dt class="mt-1 text-sm text-zinc-600 dark:text-white/60">{{ $stat['label'] }}</dt>
-                    <dd class="jf-display text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-3xl dark:text-white">{{ $stat['value'] }}</dd>
-                </div>
-            @endforeach
-        </dl>
-    </section>
+    @if ($stats->isNotEmpty())
+        <section class="-mx-4 border-y border-zinc-200 bg-zinc-100 dark:border-white/8 dark:bg-canvas">
+            <dl class="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-16 gap-y-6 px-4 py-8 sm:px-6 lg:px-8">
+                @foreach ($stats as $key => $value)
+                    <div class="flex flex-col-reverse text-center">
+                        <dt class="mt-1 text-sm text-zinc-600 dark:text-white/60">{{ __("public.stats.{$key}") }}</dt>
+                        <dd class="jf-display text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-3xl dark:text-white">{{ $value }}</dd>
+                    </div>
+                @endforeach
+            </dl>
+        </section>
+    @endif
+
+    @if ($heroImage || $gallery->isNotEmpty())
+        <section id="sala" class="{{ $section }}" aria-labelledby="gallery-title">
+            <div class="{{ $container }}">
+                <h2 id="gallery-title" class="{{ $sectionTitle }}">{{ __('public.gallery.title') }}</h2>
+                @if ($heroImage)
+                    <img src="{{ $photoUrl($heroImage) }}" alt="{{ __('public.gallery.main_alt') }}" decoding="async"
+                        class="mt-10 aspect-video w-full rounded-3xl object-cover">
+                @endif
+                @if ($gallery->isNotEmpty())
+                    <ul class="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                        @foreach ($gallery as $path)
+                            <li><img src="{{ $photoUrl($path) }}" alt="{{ __('public.gallery.alt', ['number' => $loop->iteration]) }}"
+                                loading="lazy" decoding="async" class="aspect-[4/3] w-full rounded-2xl object-cover"></li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+        </section>
+    @endif
 
     <section id="abonamente" class="{{ $section }}" aria-labelledby="plans-title">
         <div class="{{ $container }}">
@@ -164,7 +202,7 @@
                     'max-w-md' => $plans->count() === 1,
                 ])>
                     @foreach ($plans as $plan)
-                        @php $highlight = $plan->id === $highlightPlanId; @endphp
+                        @php $highlight = $plan->is_featured; @endphp
                         <li @class([
                             'flex flex-col rounded-2xl border p-6 sm:p-8',
                             'border-brand-500 bg-brand-500/5 ring-1 ring-brand-500' => $highlight,
@@ -185,11 +223,18 @@
                                     <p>{{ $plan->description }}</p>
                                 @endif
                                 <p class="mt-2 font-medium text-zinc-800 dark:text-white/80">{{ $plan->days }} {{ __('public.plans.days') }}</p>
+                                @if (filled($plan->features))
+                                    <ul class="mt-4 space-y-2" aria-label="{{ __('public.plans.includes') }}">
+                                        @foreach ($plan->features as $feature)
+                                            <li class="flex gap-2"><span class="text-brand-600 dark:text-brand-400" aria-hidden="true">✓</span><span>{{ $feature }}</span></li>
+                                        @endforeach
+                                    </ul>
+                                @endif
                             </div>
                             <div class="mt-8">
                                 <x-ui.button :href="$planSignupUrl($plan)" :variant="$highlight ? 'primary' : 'secondary'" size="lg"
-                                    class="w-full text-center">
-                                    {{ __('public.plans.choose_named', ['name' => $plan->name]) }}
+                                    class="w-full text-center" :aria-label="__('public.plans.choose_named', ['name' => $plan->name])">
+                                    {{ __('public.plans.choose') }}
                                 </x-ui.button>
                             </div>
                         </li>
@@ -302,7 +347,7 @@
                                     <span class="ml-2 rounded-full bg-brand-700 px-2 py-0.5 text-xs text-white">{{ __('public.site.today_tag') }}</span>
                                 @endif
                             </p>
-                            <p class="mt-1 text-sm text-zinc-600 dark:text-white/60">{{ $row['note'] }}</p>
+                            <p class="mt-1 text-sm text-zinc-600 dark:text-white/60">{{ $row['note'] }}@if ($classNote($loop->index) !== '') · {{ __('public.site.classes') }}: {{ $classNote($loop->index) }}@endif</p>
                         </div>
                         <p class="jf-display text-2xl font-extrabold tabular-nums tracking-tight text-zinc-900 dark:text-white">{{ $row['hours'] }}</p>
                     </li>
@@ -381,6 +426,38 @@
             </div>
         </div>
     </section>
+
+    @if ($trainers->isNotEmpty())
+        <section id="antrenori" class="{{ $section }}" aria-labelledby="trainers-title">
+            <div class="{{ $container }}">
+                <h2 id="trainers-title" class="{{ $sectionTitle }}">{{ __('public.trainers.title') }}</h2>
+                <ul class="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                    @foreach ($trainers as $name => $classNames)
+                        <li class="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-white/10 dark:bg-surface-elevated">
+                            <h3 class="font-semibold text-zinc-900 dark:text-white">{{ $name }}</h3>
+                            <p class="mt-2 text-sm text-zinc-600 dark:text-white/65">{{ $classNames->implode(', ') }}</p>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </section>
+    @endif
+
+    @if ($faq->isNotEmpty())
+        <section id="intrebari" class="{{ $section }}" aria-labelledby="faq-title">
+            <div class="mx-auto max-w-3xl">
+                <h2 id="faq-title" class="{{ $sectionTitle }}">{{ __('public.faq.title') }}</h2>
+                <div class="mt-8 space-y-3">
+                    @foreach ($faq as $item)
+                        <details class="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-white/10 dark:bg-surface-elevated">
+                            <summary class="cursor-pointer font-semibold text-zinc-900 dark:text-white">{{ $item['question'] }}</summary>
+                            <p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-zinc-600 dark:text-white/65">{{ $item['answer'] }}</p>
+                        </details>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
 
     <section id="contact" class="scroll-mt-20 pb-16 sm:pb-24" aria-labelledby="contact-title">
         <div class="mx-auto grid max-w-7xl gap-8 rounded-3xl border border-zinc-200 bg-white p-6 sm:p-12 lg:grid-cols-2 dark:border-white/10 dark:bg-surface-elevated">

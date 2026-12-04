@@ -342,8 +342,11 @@ return [
                 'error' => 'Error',
             ],
         ],
+        'website_photos_help' => 'Use only photos you have the right to publish.',
         'opening_hours_help' => 'Shown on the public home page. A blank field falls back to the default.',
         'sections' => [
+            'website_photos' => 'Website photos',
+            'faq' => 'FAQ',
             'opening_hours' => 'Opening hours',
             'general_information' => 'General Information',
             'contact_information' => 'Contact Information',
@@ -365,6 +368,10 @@ return [
         'fields' => [
             'opening_hours_weekdays' => 'Monday – Friday',
             'opening_hours_saturday' => 'Saturday',
+            'hero_image' => 'Main photo',
+            'gallery' => 'Gallery',
+            'faq_question' => 'Question',
+            'faq_answer' => 'Answer',
             'opening_hours_sunday' => 'Sunday',
             'admin_guide_enabled' => 'Show admin guide on pages',
             'gym_name' => 'Gym name',
@@ -1230,6 +1237,13 @@ return [
             'subscribed' => 'Subscription activated! Welcome to Julius Fitness.',
             'no_plans' => 'No active plans available at the moment.',
         ],
+    ],
+
+    'plans_public' => [
+        'is_featured' => 'Highlight on the website',
+        'is_featured_help' => 'Shows the \'Popular\' label on the public page.',
+        'features' => 'What the plan includes',
+        'features_help' => 'Press Enter after each item.',
     ],
 
     'hr' => [
