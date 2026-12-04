@@ -11,6 +11,18 @@ use Spatie\Permission\Models\Role;
 
 uses(RefreshDatabase::class);
 
+// app:install writes to the real .env file, so put it back after every test.
+beforeEach(function (): void {
+    $path = base_path('.env');
+    $this->originalEnv = File::exists($path) ? File::get($path) : null;
+});
+
+afterEach(function (): void {
+    $this->originalEnv === null
+        ? File::delete(base_path('.env'))
+        : File::put(base_path('.env'), $this->originalEnv);
+});
+
 function superAdminRole(): Role
 {
     return Role::firstOrCreate(['name' => 'super_admin', 'guard_name' => 'web']);

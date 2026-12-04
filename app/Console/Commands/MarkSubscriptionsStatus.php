@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\Status;
 use App\Helpers\Helpers;
 use App\Models\Subscription;
 use App\Services\Members\MemberStatusSyncService;
@@ -9,6 +10,7 @@ use App\Support\AppConfig;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 
 #[Description('Mark subscriptions as expiring or expired and sync member statuses')]
@@ -30,7 +32,7 @@ class MarkSubscriptionsStatus extends Command
         $runAll = ! $runExpiredOnly && ! $runExpiringOnly;
 
         if ($runAll || $runExpiredOnly) {
-            $expiredCount = Subscription::query()
+            $expiredCount = $this->dateDrivenSubscriptions()
                 ->whereDate('end_date', '<', $today)
                 ->whereNotIn('status', ['expired', 'renewed'])
                 ->whereDoesntHave('renewals')
@@ -40,7 +42,7 @@ class MarkSubscriptionsStatus extends Command
                 $summary[] = "{$expiredCount} expired";
             }
 
-            $renewedCount = Subscription::query()
+            $renewedCount = $this->dateDrivenSubscriptions()
                 ->whereDate('end_date', '<', $today)
                 ->where('status', '!=', 'renewed')
                 ->whereHas('renewals')
@@ -52,7 +54,7 @@ class MarkSubscriptionsStatus extends Command
         }
 
         if ($runAll) {
-            $upcomingCount = Subscription::query()
+            $upcomingCount = $this->dateDrivenSubscriptions()
                 ->whereDate('start_date', '>', $today)
                 ->whereNotIn('status', ['renewed', 'upcoming'])
                 ->update(['status' => 'upcoming']);
@@ -63,7 +65,7 @@ class MarkSubscriptionsStatus extends Command
         }
 
         if ($runAll || $runExpiringOnly) {
-            $expiringCount = Subscription::query()
+            $expiringCount = $this->dateDrivenSubscriptions()
                 ->whereDate('start_date', '<=', $today)
                 ->whereBetween('end_date', [$today->toDateString(), $expiringThreshold->toDateString()])
                 ->whereNotIn('status', ['renewed', 'expiring', 'expired'])
@@ -75,7 +77,7 @@ class MarkSubscriptionsStatus extends Command
         }
 
         if ($runAll) {
-            $ongoingCount = Subscription::query()
+            $ongoingCount = $this->dateDrivenSubscriptions()
                 ->whereDate('start_date', '<=', $today)
                 ->whereDate('end_date', '>', $expiringThreshold)
                 ->whereNotIn('status', ['ongoing', 'expired', 'renewed'])
@@ -108,5 +110,17 @@ class MarkSubscriptionsStatus extends Command
         }
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Subscriptions whose status follows from their dates. Unpaid ones become
+     * usable only through payment, and cancelled ones stay cancelled.
+     *
+     * @return Builder<Subscription>
+     */
+    private function dateDrivenSubscriptions(): Builder
+    {
+        return Subscription::query()
+            ->whereNotIn('status', [Status::PendingPayment->value, Status::Cancelled->value]);
     }
 }
