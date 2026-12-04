@@ -54,11 +54,6 @@
     $trainers = $allSlots->filter(fn (array $slot): bool => filled($slot['instructor']))
         ->groupBy('instructor')
         ->map(fn ($slots) => $slots->pluck('name')->unique()->sort()->values());
-    $stats = collect([
-        'classes' => $allSlots->count(),
-        'trainers' => $trainers->count(),
-    ])->filter();
-
     $rowDays = [[1, 2, 3, 4, 5], [6], [0]];
     $classNote = fn (int $row): string => collect($rowDays[$row] ?? [])
         ->flatMap(fn (int $day) => $classesByDay->get($day, collect())->pluck('start_time'))
@@ -76,291 +71,137 @@
     $sectionLead = 'mt-3 text-base text-zinc-600 sm:text-lg dark:text-white/65';
     $section = 'scroll-mt-20 py-16 sm:py-24';
     $container = 'mx-auto max-w-7xl px-0 sm:px-2 lg:px-4';
+
+    // Warm placeholders used wherever the owner has not uploaded a photo yet.
+    $tints = [
+        'from-[#6d3320] to-badge-navy',
+        'from-badge-navy to-[#3a1f18]',
+        'from-[#3d241b] to-badge-navy',
+        'from-[#2c3a47] to-badge-navy',
+    ];
+    $cheapest = $plans->sortBy('amount')->first();
+    $periods = ['morning' => [0, 12], 'noon' => [12, 17], 'evening' => [17, 24]];
+    $btnMain = 'inline-flex min-h-13 items-center justify-center rounded-full bg-brand-500 px-6 py-3 text-center font-bold text-zinc-950 hover:bg-brand-400';
+    $btnCream = 'inline-flex min-h-13 items-center justify-center rounded-full border-2 border-badge-cream px-6 py-3 text-center font-bold text-badge-cream hover:bg-badge-cream hover:text-badge-navy';
+    $boardLink = 'mt-1 inline-block py-1.5 font-bold underline underline-offset-4';
 @endphp
 
 <x-layouts.public :title="__('public.meta.title')" :has-classes="$hasClasses">
-    <section class="relative -mx-4 overflow-hidden">
-        <div class="jf-hero-gradient absolute inset-0"></div>
-        <div class="jf-hero-noise absolute inset-0 opacity-60"></div>
+    <section class="relative -mx-4 overflow-hidden bg-zinc-950 text-white">
+        @if ($heroImage)
+            <img src="{{ $photoUrl($heroImage) }}" alt="{{ __('public.gallery.main_alt') }}" fetchpriority="high" decoding="async"
+                class="absolute inset-0 h-full w-full object-cover">
+        @else
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_75%_30%,rgb(255_138_102/0.55),transparent_42%),radial-gradient(circle_at_12%_35%,rgb(255_90_31/0.3),transparent_36%),linear-gradient(150deg,#16222e,#3a1f18_55%,#16222e)]" aria-hidden="true"></div>
+            <div class="absolute -right-36 -top-16 h-96 w-96 rounded-full border-[12px] border-brand-500/70 lg:-right-40 lg:h-[40rem] lg:w-[40rem] lg:border-[18px]" aria-hidden="true"></div>
+        @endif
+        <div class="absolute inset-0 bg-linear-to-b from-black/20 via-black/55 to-zinc-950 lg:bg-linear-to-r lg:from-black/90 lg:via-black/55 lg:to-black/10" aria-hidden="true"></div>
 
-        <div class="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-14 pt-[calc(env(safe-area-inset-top,0px)+5.5rem)] sm:px-6 sm:pb-20 sm:pt-32 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-16 lg:px-8">
-            <div>
-                <h1 class="jf-display break-words text-[clamp(2.25rem,10vw,4.5rem)] font-black leading-[1.02] tracking-tight text-zinc-900 lg:text-[3.5rem] xl:text-7xl dark:text-white">
-                    {{ __('public.hero.title_train') }}<br>
-                    <span class="text-brand-600 dark:text-brand-400">{{ __('public.hero.title_transform') }}</span>
-                </h1>
-                <p class="mt-6 max-w-xl text-lg leading-relaxed text-zinc-700 sm:text-xl dark:text-white/70">
-                    {{ __('public.hero.subtitle') }}
-                </p>
-                <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-                    <x-ui.button :href="$plansSectionHref" variant="primary" size="lg">
-                        {{ __('public.hero.cta_start') }}
-                    </x-ui.button>
-                    <x-ui.button :href="$hasClasses ? '#clase' : '#program'" variant="secondary" size="lg">
-                        {{ __('public.hero.cta_explore') }}
-                    </x-ui.button>
-                </div>
+        <div class="relative mx-auto max-w-7xl px-4 pb-24 pt-[calc(env(safe-area-inset-top,0px)+8rem)] sm:px-6 lg:px-8 lg:pb-40 lg:pt-44">
+            <h1 class="jf-display max-w-[10ch] text-[clamp(2.75rem,13vw,6.75rem)] font-black leading-[0.95] tracking-tight">{{ __('public.hero.title') }}</h1>
+            <p class="mt-5 max-w-lg text-lg leading-relaxed text-white/90">{{ __('public.hero.subtitle') }}</p>
+            <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+                <a href="{{ $plansSectionHref }}" class="{{ $btnMain }}">{{ __('public.hero.cta_plans') }}</a>
+                @guest('member')
+                    <a href="#prima-data" class="{{ $btnCream }}">{{ __('public.hero.cta_first') }}</a>
+                @endguest
+            </div>
+        </div>
+    </section>
+
+    <div class="relative z-10 mx-auto -mt-14 max-w-7xl lg:-mt-24">
+        <section aria-labelledby="today-title" class="overflow-hidden rounded-3xl bg-badge-cream text-badge-navy shadow-xl">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 bg-brand-500 px-5 py-4 text-zinc-950">
+                <h2 id="today-title" class="font-semibold">
+                    {{ __('public.site.today') }} ·
+                    <time datetime="{{ $today->toDateString() }}">{{ \Illuminate\Support\Str::ucfirst($today->translatedFormat('l, j F')) }}</time>
+                </h2>
+                @if ($todayRow)
+                    <p class="jf-display text-2xl font-black tabular-nums">{{ $todayRow['hours'] }}</p>
+                @endif
             </div>
 
-            <aside aria-labelledby="today-title"
-                class="w-full rounded-3xl border border-white/10 bg-badge-navy p-5 text-badge-cream shadow-xl sm:p-7">
-                <h2 id="today-title" class="jf-display text-xl font-extrabold tracking-tight">{{ __('public.site.today') }}</h2>
-                <p class="mt-1 text-sm text-badge-cream/70">
-                    <time datetime="{{ $today->toDateString() }}">{{ \Illuminate\Support\Str::ucfirst($today->translatedFormat('l, j F')) }}</time>
-                </p>
-
-                @if ($todayRow)
-                    <div class="mt-5 border-t border-white/10 pt-5">
-                        <p class="text-sm text-badge-cream/70">{{ __('public.site.today_hours') }}</p>
-                        <p class="jf-display mt-1 text-4xl font-black tabular-nums tracking-tight text-brand-400">{{ $todayRow['hours'] }}</p>
-                    </div>
-                @endif
-
+            <div class="grid divide-y divide-badge-navy/15 sm:grid-cols-2 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none lg:divide-x lg:divide-y-0">
                 @if ($hasClasses)
-                    <div class="mt-5 border-t border-white/10 pt-5">
-                        <h3 class="text-sm font-semibold">{{ __('public.site.today_classes') }}</h3>
+                    <div class="p-5 lg:p-6">
+                        <h3 class="jf-display text-xl font-black">{{ __('public.site.today_classes') }}</h3>
                         @if ($todayClasses->isEmpty())
-                            <p class="mt-2 text-sm text-badge-cream/70">{{ __('public.site.no_classes_today') }}</p>
+                            <p class="mt-1">{{ __('public.site.no_classes_today') }}</p>
                         @else
-                            <ul class="mt-3 space-y-2">
-                                @foreach ($todayClasses->take(4) as $slot)
-                                    <li class="flex items-baseline gap-3 text-sm">
-                                        <span class="w-12 shrink-0 font-bold tabular-nums">{{ $slot['start_time'] }}</span>
-                                        <span class="min-w-0">
-                                            <span class="font-semibold text-white">{{ $slot['name'] }}</span>
-                                            @if ($slot['instructor'])
-                                                <span class="block text-badge-cream/60">{{ $slot['instructor'] }}</span>
-                                            @endif
-                                        </span>
-                                    </li>
+                            <ul class="mt-1 space-y-1">
+                                @foreach ($todayClasses->take(3) as $slot)
+                                    <li><span class="font-bold tabular-nums">{{ $slot['start_time'] }}</span> {{ $slot['name'] }}</li>
                                 @endforeach
                             </ul>
                         @endif
-                        <a href="#clase" class="mt-3 inline-block py-1.5 text-sm font-semibold text-brand-300 underline underline-offset-4 hover:text-white">{{ __('public.site.week_link') }}</a>
+                        <a href="#clase" class="{{ $boardLink }}">{{ __('public.site.week_link') }}</a>
                     </div>
                 @endif
-
-                <div class="mt-5 flex flex-wrap gap-3 border-t border-white/10 pt-5">
-                    @if ($contact->phone)
-                        <a href="{{ $contact->phoneUrl() }}" class="inline-flex min-h-11 items-center rounded-full bg-badge-cream px-5 text-sm font-semibold text-badge-navy hover:bg-white">{{ __('public.cta.call_us') }}</a>
-                    @endif
-                    <a href="#contact" class="inline-flex min-h-11 items-center rounded-full border border-white/20 px-5 text-sm font-semibold text-badge-cream hover:bg-white/10">{{ __('public.nav.contact') }}</a>
+                @if ($contact->address)
+                    <div class="p-5 lg:p-6">
+                        <h3 class="jf-display text-xl font-black">{{ __('public.board.where') }}</h3>
+                        <p class="mt-1">{{ $contact->address }}</p>
+                        <a href="{{ $contact->mapUrl() }}" target="_blank" rel="noopener" class="{{ $boardLink }}">{{ __('public.site.directions') }}</a>
+                    </div>
+                @endif
+                @if ($cheapest)
+                    <div class="p-5 lg:p-6">
+                        <h3 class="jf-display text-xl font-black">{{ __('public.board.price') }}</h3>
+                        <p class="mt-1">{{ __('public.board.price_from', ['price' => $planPrice($cheapest).' '.__('public.ui.currency')]) }}</p>
+                        <a href="{{ $plansSectionHref }}" class="{{ $boardLink }}">{{ __('public.board.compare') }}</a>
+                    </div>
+                @endif
+                <div class="p-5 lg:p-6">
+                    <h3 class="jf-display text-xl font-black">{{ __('public.board.how') }}</h3>
+                    <p class="mt-1">{{ __('public.board.how_text') }}</p>
+                    <a href="{{ $isMember ? route('member.plans') : '#prima-data' }}" class="{{ $boardLink }}">{{ __('public.board.steps') }}</a>
                 </div>
-            </aside>
-        </div>
-    </section>
-
-    @if ($stats->isNotEmpty())
-        <section class="-mx-4 border-y border-zinc-200 bg-zinc-100 dark:border-white/8 dark:bg-canvas">
-            <dl class="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-16 gap-y-6 px-4 py-8 sm:px-6 lg:px-8">
-                @foreach ($stats as $key => $value)
-                    <div class="flex flex-col-reverse text-center">
-                        <dt class="mt-1 text-sm text-zinc-600 dark:text-white/60">{{ __("public.stats.{$key}") }}</dt>
-                        <dd class="jf-display text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-3xl dark:text-white">{{ $value }}</dd>
-                    </div>
-                @endforeach
-            </dl>
+            </div>
         </section>
-    @endif
+    </div>
 
-    @if ($heroImage || $gallery->isNotEmpty())
-        <section id="sala" class="{{ $section }}" aria-labelledby="gallery-title">
-            <div class="{{ $container }}">
-                <h2 id="gallery-title" class="{{ $sectionTitle }}">{{ __('public.gallery.title') }}</h2>
-                @if ($heroImage)
-                    <img src="{{ $photoUrl($heroImage) }}" alt="{{ __('public.gallery.main_alt') }}" decoding="async"
-                        class="mt-10 aspect-video w-full rounded-3xl object-cover">
-                @endif
-                @if ($gallery->isNotEmpty())
-                    <ul class="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-                        @foreach ($gallery as $path)
-                            <li><img src="{{ $photoUrl($path) }}" alt="{{ __('public.gallery.alt', ['number' => $loop->iteration]) }}"
-                                loading="lazy" decoding="async" class="aspect-[4/3] w-full rounded-2xl object-cover"></li>
+    @guest('member')
+        <section id="prima-data" class="-mx-4 mt-16 scroll-mt-20 bg-badge-navy px-4 py-16 text-white sm:py-24" aria-labelledby="first-title">
+            <div class="{{ $container }} grid gap-10 lg:grid-cols-2 lg:gap-20">
+                <div>
+                    <h2 id="first-title" class="jf-display text-3xl font-extrabold tracking-tight sm:text-4xl">{{ __('public.first.title') }}</h2>
+                    <p class="mt-3 max-w-xl text-base text-white/75 sm:text-lg">{{ __('public.first.lead') }}</p>
+
+                    <h3 class="mt-8 font-semibold">{{ __('public.goals.title') }}</h3>
+                    <div class="mt-3 space-y-2">
+                        @foreach (['strength' => '#servicii', 'tone' => $hasClasses ? '#clase' : '#servicii', 'mobility' => $hasClasses ? '#clase' : '#servicii', 'zero' => $plansSectionHref] as $goal => $target)
+                            <details name="goal" class="rounded-2xl border border-white/15 px-5 open:border-badge-cream open:bg-white/5">
+                                <summary class="min-h-12 cursor-pointer py-3 font-semibold">{{ __("public.goals.{$goal}.name") }}</summary>
+                                <p class="text-sm leading-relaxed text-white/75">{{ __("public.goals.{$goal}.text") }}</p>
+                                <a href="{{ $target }}" class="inline-block py-3 text-sm font-bold text-brand-300 underline underline-offset-4">{{ __("public.goals.{$goal}.link") }}</a>
+                            </details>
                         @endforeach
-                    </ul>
-                @endif
-            </div>
-        </section>
-    @endif
-
-    <section id="abonamente" class="{{ $section }}" aria-labelledby="plans-title">
-        <div class="{{ $container }}">
-            <div class="max-w-2xl">
-                <h2 id="plans-title" class="{{ $sectionTitle }}">{{ __('public.plans.title') }}</h2>
-                <p class="{{ $sectionLead }}">{{ __('public.plans.subtitle') }}</p>
-            </div>
-
-            @if ($plans->isEmpty())
-                <p class="mt-10 rounded-2xl border border-dashed border-zinc-300 p-6 text-sm text-zinc-600 dark:border-white/15 dark:text-white/65">
-                    {{ __('public.plans.no_plans') }}
-                </p>
-            @else
-                <ul @class([
-                    'mt-10 grid grid-cols-1 gap-5',
-                    'md:grid-cols-2' => $plans->count() === 2,
-                    'md:grid-cols-2 lg:grid-cols-3' => $plans->count() > 2,
-                    'max-w-md' => $plans->count() === 1,
-                ])>
-                    @foreach ($plans as $plan)
-                        @php $highlight = $plan->is_featured; @endphp
-                        <li @class([
-                            'flex flex-col rounded-2xl border p-6 sm:p-8',
-                            'border-brand-500 bg-brand-500/5 ring-1 ring-brand-500' => $highlight,
-                            'border-zinc-200 bg-white dark:border-white/10 dark:bg-surface-elevated' => ! $highlight,
-                        ])>
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <h3 class="text-lg font-semibold text-zinc-900 dark:text-white">{{ $plan->name }}</h3>
-                                @if ($highlight)
-                                    <span class="rounded-full bg-brand-700 px-2.5 py-0.5 text-xs font-semibold text-white">{{ __('public.plans.popular') }}</span>
-                                @endif
-                            </div>
-                            <p class="mt-4 flex flex-wrap items-baseline gap-x-2">
-                                <span class="jf-display text-5xl font-black tracking-tight text-zinc-900 dark:text-white">{{ $planPrice($plan) }}</span>
-                                <span class="text-sm font-medium text-zinc-600 dark:text-white/60">{{ __('public.ui.currency') }} {{ $planPeriod($plan) }}</span>
-                            </p>
-                            <div class="mt-4 flex-1 text-sm leading-relaxed text-zinc-600 dark:text-white/65">
-                                @if (filled($plan->description))
-                                    <p>{{ $plan->description }}</p>
-                                @endif
-                                <p class="mt-2 font-medium text-zinc-800 dark:text-white/80">{{ $plan->days }} {{ __('public.plans.days') }}</p>
-                                @if (filled($plan->features))
-                                    <ul class="mt-4 space-y-2" aria-label="{{ __('public.plans.includes') }}">
-                                        @foreach ($plan->features as $feature)
-                                            <li class="flex gap-2"><span class="text-brand-600 dark:text-brand-400" aria-hidden="true">✓</span><span>{{ $feature }}</span></li>
-                                        @endforeach
-                                    </ul>
-                                @endif
-                            </div>
-                            <div class="mt-8">
-                                <x-ui.button :href="$planSignupUrl($plan)" :variant="$highlight ? 'primary' : 'secondary'" size="lg"
-                                    class="w-full text-center" :aria-label="__('public.plans.choose_named', ['name' => $plan->name])">
-                                    {{ __('public.plans.choose') }}
-                                </x-ui.button>
-                            </div>
-                        </li>
-                    @endforeach
-                </ul>
-
-                @guest('member')
-                    <div class="mt-12">
-                        <h3 class="text-lg font-semibold text-zinc-900 dark:text-white">{{ __('public.site.join_title') }}</h3>
-                        <ol class="mt-5 grid gap-6 md:grid-cols-3">
-                            @foreach ([1, 2, 3] as $step)
-                                <li class="flex gap-4">
-                                    <span class="jf-display flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-badge-navy text-sm font-extrabold text-badge-cream dark:bg-badge-cream dark:text-badge-navy" aria-hidden="true">{{ $step }}</span>
-                                    <div>
-                                        <p class="font-semibold text-zinc-900 dark:text-white">{{ __("public.site.join_{$step}_title") }}</p>
-                                        <p class="mt-1 text-sm leading-relaxed text-zinc-600 dark:text-white/65">{{ __("public.site.join_{$step}") }}</p>
-                                    </div>
-                                </li>
-                            @endforeach
-                        </ol>
                     </div>
-                @endguest
-            @endif
-        </div>
-    </section>
-
-    @if ($hasClasses)
-        <section id="clase" class="{{ $section }} border-t border-zinc-200 dark:border-white/8" aria-labelledby="classes-title">
-            <div class="{{ $container }}" x-data="{ day: {{ $today->dayOfWeek }} }">
-                <div class="max-w-2xl">
-                    <h2 id="classes-title" class="{{ $sectionTitle }}">{{ __('public.classes.title') }}</h2>
-                    <p class="{{ $sectionLead }}">{{ __('public.classes.subtitle') }}</p>
                 </div>
-
-                <div x-cloak class="mt-8 grid grid-cols-7 gap-1 lg:hidden" role="group" aria-label="{{ __('public.site.pick_day') }}">
-                    @foreach ($weekDays as $day => $dayName)
-                        <button type="button" @click="day = {{ $day }}" :aria-pressed="(day === {{ $day }}).toString()"
-                            :class="day === {{ $day }} ? 'border-brand-500 bg-brand-500/10 text-zinc-900 dark:text-white' : 'border-zinc-200 text-zinc-600 dark:border-white/10 dark:text-white/60'"
-                            class="flex min-h-12 flex-col items-center justify-center rounded-xl border text-xs font-semibold">
-                            <span aria-hidden="true">{{ mb_substr($dayName, 0, 3) }}</span>
-                            <span class="sr-only">{{ $dayName }}</span>
-                            <span @class(['mt-1 h-1 w-1 rounded-full', 'bg-brand-500' => $classesByDay->has($day)]) aria-hidden="true"></span>
-                        </button>
-                    @endforeach
-                </div>
-
-                <div class="mt-5 space-y-4 lg:mt-10 lg:grid lg:grid-cols-7 lg:gap-3 lg:space-y-0">
-                    @foreach ($weekDays as $day => $dayName)
-                        @php $slots = $classesByDay->get($day, collect()); @endphp
-                        <div x-show="day === {{ $day }}" @class([
-                            'rounded-2xl border bg-white p-4 lg:block! lg:p-3 dark:bg-surface-elevated',
-                            'border-brand-500/60' => $day === $today->dayOfWeek,
-                            'border-zinc-200 dark:border-white/8' => $day !== $today->dayOfWeek,
-                        ])>
-                            <h3 class="text-sm font-bold text-zinc-900 dark:text-white">
-                                {{ $dayName }}
-                                @if ($day === $today->dayOfWeek)
-                                    <span class="block text-xs font-semibold text-brand-700 dark:text-brand-400">{{ __('public.site.today_tag') }}</span>
-                                @endif
-                            </h3>
-                            @if ($slots->isEmpty())
-                                <p class="mt-3 text-sm text-zinc-500 lg:text-xs dark:text-white/45">{{ __('public.site.no_classes_day') }}</p>
-                            @else
-                                <ul class="mt-3 space-y-2">
-                                    @foreach ($slots as $slot)
-                                        <li class="rounded-lg border-l-4 bg-zinc-50 p-3 text-sm lg:p-2 lg:text-xs dark:bg-white/5"
-                                            style="border-left-color: {{ $slot['color'] ?? '#ff5a1f' }}">
-                                            <p class="font-bold tabular-nums text-zinc-900 dark:text-white">{{ $slot['start_time'] }}</p>
-                                            <p class="break-words font-semibold text-zinc-800 dark:text-zinc-100">{{ $slot['name'] }}</p>
-                                            @if ($slot['instructor'])
-                                                <p class="text-zinc-600 dark:text-zinc-400">{{ $slot['instructor'] }}</p>
-                                            @endif
-                                            @if ($slot['location'])
-                                                <p class="text-zinc-500 dark:text-zinc-500">{{ $slot['location'] }}</p>
-                                            @endif
-                                        </li>
-                                    @endforeach
-                                </ul>
-                            @endif
-                        </div>
-                    @endforeach
-                </div>
-
-                <div class="mt-8">
-                    <x-ui.button :href="route('member.classes.index')" variant="secondary" size="lg" class="w-full text-center sm:w-auto">
-                        {{ $isMember ? __('public.classes.view_full_schedule') : __('public.site.sign_in_to_book') }}
-                    </x-ui.button>
+                <div>
+                    <h3 class="text-lg font-semibold">{{ __('public.site.join_title') }}</h3>
+                    <ol class="mt-6 space-y-7">
+                        @foreach ([1, 2, 3] as $step)
+                            <li class="flex gap-4">
+                                <span class="jf-display flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-badge-cream text-xl font-black text-badge-navy" aria-hidden="true">{{ $step }}</span>
+                                <div>
+                                    <p class="jf-display text-lg font-extrabold">{{ __("public.site.join_{$step}_title") }}</p>
+                                    <p class="mt-1 leading-relaxed text-white/75">{{ __("public.site.join_{$step}") }}</p>
+                                </div>
+                            </li>
+                        @endforeach
+                    </ol>
+                    <a href="#abonamente" class="{{ $btnMain }} mt-8">{{ __('public.hero.cta_plans') }}</a>
                 </div>
             </div>
         </section>
-    @endif
-
-    <section id="program" class="{{ $section }} -mx-4 border-t border-zinc-200 bg-zinc-100 px-4 dark:border-white/8 dark:bg-canvas" aria-labelledby="hours-title">
-        <div class="mx-auto grid max-w-7xl gap-8 sm:px-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:px-4">
-            <div>
-                <h2 id="hours-title" class="{{ $sectionTitle }}">{{ __('public.schedule.title') }}</h2>
-                <p class="{{ $sectionLead }}">{{ __('public.schedule.subtitle') }}</p>
-            </div>
-
-            <ul class="overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-white/8 dark:bg-surface-elevated">
-                @foreach ($schedule as $index => $row)
-                    <li @class([
-                        'flex flex-col gap-2 border-b border-zinc-100 px-5 py-5 last:border-b-0 sm:flex-row sm:items-center sm:justify-between sm:px-6 dark:border-white/6',
-                        'bg-brand-500/8' => $index === $todayRowIndex,
-                    ])>
-                        <div>
-                            <p class="font-semibold text-zinc-900 dark:text-white">
-                                {{ $row['days'] }}
-                                @if ($index === $todayRowIndex)
-                                    <span class="ml-2 rounded-full bg-brand-700 px-2 py-0.5 text-xs text-white">{{ __('public.site.today_tag') }}</span>
-                                @endif
-                            </p>
-                            <p class="mt-1 text-sm text-zinc-600 dark:text-white/60">{{ $row['note'] }}@if ($classNote($loop->index) !== '') · {{ __('public.site.classes') }}: {{ $classNote($loop->index) }}@endif</p>
-                        </div>
-                        <p class="jf-display text-2xl font-extrabold tabular-nums tracking-tight text-zinc-900 dark:text-white">{{ $row['hours'] }}</p>
-                    </li>
-                @endforeach
-            </ul>
-        </div>
-    </section>
+    @endguest
 
     <section id="servicii" class="{{ $section }}" aria-labelledby="services-title">
         <div class="{{ $container }}">
             <div class="max-w-2xl">
-                <h2 id="services-title" class="{{ $sectionTitle }}">{{ __('public.services.title') }}</h2>
-                <p class="{{ $sectionLead }}">{{ __('public.services.subtitle') }}</p>
+                <h2 id="services-title" class="{{ $sectionTitle }}">{{ __('public.activities.title') }}</h2>
+                <p class="{{ $sectionLead }}">{{ __('public.activities.lead') }}</p>
             </div>
 
             @if ($services->isEmpty())
@@ -377,6 +218,11 @@
                     @endphp
                     <div x-data="{ idx: 0, images: @js($galleryImages) }">
                         <x-ui.card class="h-full">
+                            @if ($galleryImages !== [])
+                                <img src="{{ $galleryImages[0] }}" alt="" loading="lazy" decoding="async" class="mb-5 aspect-[4/3] w-full rounded-2xl object-cover">
+                            @else
+                                <div class="mb-5 aspect-[4/3] w-full rounded-2xl bg-linear-to-br {{ $tints[$loop->index % 4] }}" aria-hidden="true"></div>
+                            @endif
                             <span class="flex h-11 w-11 items-center justify-center rounded-full border border-brand-500/25 bg-brand-500/10 text-brand-600 dark:text-brand-400">
                                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -427,18 +273,152 @@
         </div>
     </section>
 
+    @if ($hasClasses)
+        <section id="clase" class="{{ $section }} border-t border-zinc-200 dark:border-white/8" aria-labelledby="classes-title">
+            <div class="{{ $container }}" x-data="{ day: {{ $today->dayOfWeek }} }">
+                <h2 id="classes-title" class="{{ $sectionTitle }}">{{ __('public.classes.title') }}</h2>
+                <p class="{{ $sectionLead }}">{{ __('public.classes.subtitle') }}</p>
+
+                <div x-cloak class="mt-8 grid grid-cols-7 gap-1 sm:gap-2" role="group" aria-label="{{ __('public.site.pick_day') }}">
+                    @foreach ($weekDays as $day => $dayName)
+                        <button type="button" @click="day = {{ $day }}" :aria-pressed="(day === {{ $day }}).toString()"
+                            :class="day === {{ $day }} ? 'border-badge-cream bg-badge-cream text-badge-navy' : 'border-zinc-300 text-zinc-700 dark:border-white/12 dark:text-white/75'"
+                            class="flex min-h-13 flex-col items-center justify-center rounded-xl border text-xs font-bold sm:text-sm">
+                            <span aria-hidden="true">{{ mb_substr($dayName, 0, 2) }}</span>
+                            <span class="sr-only">{{ $dayName }}</span>
+                        </button>
+                    @endforeach
+                </div>
+
+                @foreach ($weekDays as $day => $dayName)
+                    @php $daySlots = $classesByDay->get($day, collect()); @endphp
+                    <div x-show="day === {{ $day }}" class="mt-6">
+                        <h3 class="text-lg font-bold text-zinc-900 dark:text-white">
+                            {{ $dayName }}
+                            @if ($day === $today->dayOfWeek)
+                                <span class="ml-2 text-sm font-semibold text-brand-700 dark:text-brand-400">{{ __('public.site.today_tag') }}</span>
+                            @endif
+                        </h3>
+                        @if ($daySlots->isEmpty())
+                            <p class="mt-3 rounded-2xl bg-white p-5 text-zinc-600 dark:bg-surface-elevated dark:text-white/65">{{ __('public.site.no_classes_day') }}</p>
+                        @endif
+                        @foreach ($periods as $period => [$from, $to])
+                            @php $slots = $daySlots->filter(fn (array $slot): bool => (int) $slot['start_time'] >= $from && (int) $slot['start_time'] < $to); @endphp
+                            @continue($slots->isEmpty())
+                            <h4 class="mt-5 text-sm font-semibold text-zinc-600 dark:text-white/60">{{ __("public.periods.{$period}") }}</h4>
+                            <ul class="mt-2 grid gap-3 md:grid-cols-2">
+                                @foreach ($slots as $slot)
+                                    <li class="grid grid-cols-[4.5rem_1fr] gap-x-4 rounded-2xl border-l-4 bg-white p-4 dark:bg-surface-elevated"
+                                        style="border-left-color: {{ $slot['color'] ?: '#ff5a1f' }}">
+                                        <span class="jf-display text-lg font-black tabular-nums text-brand-700 dark:text-brand-300">{{ $slot['start_time'] }}</span>
+                                        <div class="min-w-0">
+                                            <p class="font-bold text-zinc-900 dark:text-white">{{ $slot['name'] }}</p>
+                                            <p class="text-sm text-zinc-600 dark:text-white/65">{{ implode(' · ', array_filter([$slot['instructor'], $slot['location']])) }}</p>
+                                            <p class="text-sm text-zinc-600 dark:text-white/65">
+                                                {{ $slot['available'] > 0 ? __('app.classes.labels.spots_left', ['count' => $slot['available']]) : __('app.classes.labels.full') }}
+                                            </p>
+                                        </div>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endforeach
+                    </div>
+                @endforeach
+
+                <div class="mt-8">
+                    <x-ui.button :href="route('member.classes.index')" variant="secondary" size="lg" class="w-full text-center sm:w-auto">
+                        {{ $isMember ? __('public.site.week_link') : __('public.site.sign_in_to_book') }}
+                    </x-ui.button>
+                </div>
+            </div>
+        </section>
+    @endif
+
+    <section id="abonamente" class="-mx-4 scroll-mt-20 bg-badge-cream px-4 py-16 text-badge-navy sm:py-24" aria-labelledby="plans-title">
+        <div class="{{ $container }}">
+            <h2 id="plans-title" class="jf-display text-3xl font-extrabold tracking-tight sm:text-4xl">{{ __('public.plans.title') }}</h2>
+            <p class="mt-3 text-base text-badge-navy/80 sm:text-lg">{{ __('public.plans.subtitle') }}</p>
+
+            @if ($plans->isEmpty())
+                <p class="mt-10 rounded-2xl border border-dashed border-badge-navy/30 p-6">{{ __('public.plans.no_plans') }}</p>
+            @else
+                <ul @class([
+                    'mt-10 grid grid-cols-1 gap-5',
+                    'md:grid-cols-2' => $plans->count() === 2,
+                    'md:grid-cols-2 lg:grid-cols-3' => $plans->count() > 2,
+                    'max-w-md' => $plans->count() === 1,
+                ])>
+                    @foreach ($plans as $plan)
+                        @php $highlight = $plan->is_featured; @endphp
+                        <li @class([
+                            'flex flex-col rounded-3xl border-2 p-6 sm:p-8',
+                            'border-badge-navy bg-badge-navy text-badge-cream' => $highlight,
+                            'border-badge-navy/15 bg-white/70' => ! $highlight,
+                        ])>
+                            @if ($highlight)
+                                <span class="mb-3 self-start rounded-full bg-[#ffb199] px-3 py-0.5 text-sm font-bold text-badge-navy">{{ __('public.plans.popular') }}</span>
+                            @endif
+                            <h3 class="text-lg font-bold">{{ $plan->name }}</h3>
+                            <p class="mt-3 flex flex-wrap items-baseline gap-x-2">
+                                <span class="jf-display text-5xl font-black tracking-tight">{{ $planPrice($plan) }}</span>
+                                <span class="text-sm font-medium">{{ __('public.ui.currency') }} {{ $planPeriod($plan) }}</span>
+                            </p>
+                            <div class="mt-4 flex-1 text-sm leading-relaxed">
+                                @if (filled($plan->description))
+                                    <p>{{ $plan->description }}</p>
+                                @endif
+                                <p class="mt-2 font-semibold">{{ $plan->days }} {{ __('public.plans.days') }}</p>
+                                @if (filled($plan->features))
+                                    <ul class="mt-4 space-y-2" aria-label="{{ __('public.plans.includes') }}">
+                                        @foreach ($plan->features as $feature)
+                                            <li class="flex gap-2 border-t border-current/20 pt-2"><span aria-hidden="true">✓</span><span>{{ $feature }}</span></li>
+                                        @endforeach
+                                    </ul>
+                                @endif
+                            </div>
+                            <a href="{{ $planSignupUrl($plan) }}" aria-label="{{ __('public.plans.choose_named', ['name' => $plan->name]) }}"
+                                @class([
+                                    'mt-8 inline-flex min-h-13 items-center justify-center rounded-full px-6 py-3 font-bold',
+                                    'bg-brand-500 text-zinc-950 hover:bg-brand-400' => $highlight,
+                                    'bg-badge-navy text-badge-cream hover:bg-zinc-950' => ! $highlight,
+                                ])>{{ __('public.plans.choose') }}</a>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </div>
+    </section>
+
     @if ($trainers->isNotEmpty())
         <section id="antrenori" class="{{ $section }}" aria-labelledby="trainers-title">
             <div class="{{ $container }}">
                 <h2 id="trainers-title" class="{{ $sectionTitle }}">{{ __('public.trainers.title') }}</h2>
-                <ul class="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                <p class="{{ $sectionLead }}">{{ __('public.trainers.lead') }}</p>
+                <ul class="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
                     @foreach ($trainers as $name => $classNames)
-                        <li class="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-white/10 dark:bg-surface-elevated">
-                            <h3 class="font-semibold text-zinc-900 dark:text-white">{{ $name }}</h3>
-                            <p class="mt-2 text-sm text-zinc-600 dark:text-white/65">{{ $classNames->implode(', ') }}</p>
+                        <li>
+                            <div class="jf-display flex aspect-[3/4] items-center justify-center rounded-3xl bg-linear-to-br text-6xl font-black text-badge-cream {{ $tints[$loop->index % 4] }}" aria-hidden="true">{{ mb_substr($name, 0, 1) }}</div>
+                            <h3 class="mt-3 font-semibold text-zinc-900 dark:text-white">{{ $name }}</h3>
+                            <p class="mt-1 text-sm text-zinc-600 dark:text-white/65">{{ $classNames->implode(', ') }}</p>
                         </li>
                     @endforeach
                 </ul>
+            </div>
+        </section>
+    @endif
+
+    @if ($gallery->isNotEmpty())
+        <section id="sala" class="{{ $section }}" aria-labelledby="gallery-title">
+            <div class="{{ $container }}">
+                <h2 id="gallery-title" class="{{ $sectionTitle }}">{{ __('public.gallery.title') }}</h2>
+                @if ($gallery->isNotEmpty())
+                    <ul class="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                        @foreach ($gallery as $path)
+                            <li><img src="{{ $photoUrl($path) }}" alt="{{ __('public.gallery.alt', ['number' => $loop->iteration]) }}"
+                                loading="lazy" decoding="async" class="aspect-[4/3] w-full rounded-2xl object-cover"></li>
+                        @endforeach
+                    </ul>
+                @endif
             </div>
         </section>
     @endif
@@ -459,51 +439,63 @@
         </section>
     @endif
 
-    <section id="contact" class="scroll-mt-20 pb-16 sm:pb-24" aria-labelledby="contact-title">
-        <div class="mx-auto grid max-w-7xl gap-8 rounded-3xl border border-zinc-200 bg-white p-6 sm:p-12 lg:grid-cols-2 dark:border-white/10 dark:bg-surface-elevated">
-            <div>
-                <h2 id="contact-title" class="{{ $sectionTitle }}">{{ __('public.cta.title') }}</h2>
-                <p class="{{ $sectionLead }}">{{ __('public.cta.subtitle') }}</p>
+    <section id="contact" class="-mx-4 scroll-mt-20 bg-[linear-gradient(165deg,#16222e_40%,#3a1f18)] px-4 py-16 text-white sm:py-24" aria-labelledby="contact-title">
+        <div class="{{ $container }} grid gap-10 lg:grid-cols-2 lg:gap-20">
+            <div id="program" class="scroll-mt-20">
+                <h2 id="contact-title" class="jf-display text-3xl font-extrabold tracking-tight sm:text-4xl">{{ __('public.cta.title') }}</h2>
+                <p class="mt-3 text-white/75">{{ __('public.schedule.subtitle') }}</p>
+                <dl class="mt-8">
+                    @foreach ($schedule as $row)
+                        <div class="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-white/15 py-4">
+                            <dt>
+                                <span class="font-semibold">{{ $row['days'] }}</span>
+                                @if ($loop->index === $todayRowIndex)
+                                    <span class="ml-2 rounded-full bg-brand-500 px-2 py-0.5 text-xs font-bold text-zinc-950">{{ __('public.site.today_tag') }}</span>
+                                @endif
+                                <span class="block text-sm text-white/65">{{ $row['note'] }}@if ($classNote($loop->index) !== '') · {{ __('public.site.classes') }}: {{ $classNote($loop->index) }}@endif</span>
+                            </dt>
+                            <dd class="jf-display text-xl font-extrabold tabular-nums">{{ $row['hours'] }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
                 <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                    <x-ui.button :href="$plansSectionHref" variant="primary" size="lg">
-                        {{ __('public.plans.cta_now') }}
-                    </x-ui.button>
+                    <a href="{{ $plansSectionHref }}" class="{{ $btnMain }}">{{ __('public.plans.cta_now') }}</a>
                     @if ($contact->phone)
-                        <x-ui.button :href="$contact->phoneUrl()" variant="secondary" size="lg">
-                            {{ __('public.cta.call_us') }}
-                        </x-ui.button>
+                        <a href="{{ $contact->phoneUrl() }}" class="{{ $btnCream }}">{{ __('public.cta.call_us') }}</a>
                     @endif
                 </div>
             </div>
             <div>
-                <h3 class="text-lg font-semibold text-zinc-900 dark:text-white">{{ __('public.site.contact_title') }}</h3>
+                <h3 class="text-lg font-semibold">{{ __('public.site.contact_title') }}</h3>
                 @if ($contact->isEmpty())
-                    <p class="mt-3 text-sm text-zinc-600 dark:text-white/65">{{ __('public.site.visit') }}</p>
-                    <a href="#program" class="mt-2 inline-block py-1.5 text-sm font-semibold text-brand-700 underline underline-offset-4 dark:text-brand-400">{{ __('public.schedule.title') }}</a>
+                    <p class="mt-3 text-white/75">{{ __('public.site.visit') }}</p>
                 @else
-                    <dl class="mt-4 space-y-4 text-sm">
+                    <dl class="mt-5 space-y-5">
                         @if ($contact->phone)
-                            <div>
-                                <dt class="text-zinc-500 dark:text-white/50">{{ __('public.site.phone') }}</dt>
-                                <dd><a href="{{ $contact->phoneUrl() }}" class="inline-block py-1 text-base font-semibold text-zinc-900 dark:text-white">{{ $contact->phone }}</a></dd>
-                            </div>
+                            <div><dt class="text-sm font-bold text-brand-300">{{ __('public.site.phone') }}</dt>
+                                <dd><a href="{{ $contact->phoneUrl() }}" class="inline-block py-1 text-lg font-semibold">{{ $contact->phone }}</a></dd></div>
                         @endif
                         @if ($contact->email)
-                            <div>
-                                <dt class="text-zinc-500 dark:text-white/50">{{ __('public.site.email') }}</dt>
-                                <dd><a href="mailto:{{ $contact->email }}" class="inline-block break-all py-1 text-base font-semibold text-zinc-900 dark:text-white">{{ $contact->email }}</a></dd>
-                            </div>
+                            <div><dt class="text-sm font-bold text-brand-300">{{ __('public.site.email') }}</dt>
+                                <dd><a href="mailto:{{ $contact->email }}" class="inline-block break-all py-1 text-lg font-semibold">{{ $contact->email }}</a></dd></div>
                         @endif
                         @if ($contact->address)
-                            <div>
-                                <dt class="text-zinc-500 dark:text-white/50">{{ __('public.site.address') }}</dt>
-                                <dd class="text-base font-semibold text-zinc-900 dark:text-white">{{ $contact->address }}</dd>
-                                <dd><a href="{{ $contact->mapUrl() }}" target="_blank" rel="noopener" class="inline-block py-1.5 font-semibold text-brand-700 underline underline-offset-4 dark:text-brand-400">{{ __('public.site.directions') }}</a></dd>
-                            </div>
+                            <div><dt class="text-sm font-bold text-brand-300">{{ __('public.site.address') }}</dt>
+                                <dd class="text-lg font-semibold">{{ $contact->address }}</dd>
+                                <dd><a href="{{ $contact->mapUrl() }}" target="_blank" rel="noopener" class="inline-block py-1.5 font-semibold text-brand-300 underline underline-offset-4">{{ __('public.site.directions') }}</a></dd></div>
                         @endif
                     </dl>
                 @endif
             </div>
         </div>
     </section>
+
+    <nav id="home-dock" class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-[1.4fr_1fr] gap-2 border-t border-white/10 bg-zinc-950/95 px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] lg:hidden" aria-label="{{ __('public.site.quick_actions') }}">
+        <a href="{{ $plansSectionHref }}" class="{{ $btnMain }} min-h-12! py-2! text-sm">{{ __('public.plans.title') }}</a>
+        @if ($contact->phone)
+            <a href="{{ $contact->phoneUrl() }}" class="{{ $btnCream }} min-h-12! py-2! text-sm">{{ __('public.cta.call_us') }}</a>
+        @else
+            <a href="#contact" class="{{ $btnCream }} min-h-12! py-2! text-sm">{{ __('public.nav.contact') }}</a>
+        @endif
+    </nav>
 </x-layouts.public>

@@ -36,17 +36,60 @@ return [
     ],
 
     'hero' => [
-        'eyebrow' => 'Julius Fitness Gym',
-        'title_train' => 'Antrenează.',
-        'title_transform' => 'Transformă.',
-        'subtitle' => 'Forță. Condiționare. Comunitate. Sala unde fiecare repetiție contează.',
-        'cta_start' => 'Începe abonamentul',
-        'cta_explore' => 'Vezi programul',
+        'title' => 'Începe de unde ești.',
+        'subtitle' => 'Forță, clase de grup și antrenament în ritmul tău. Nu trebuie să fii deja în formă ca să intri pe ușă.',
+        'cta_plans' => 'Vezi abonamentele',
+        'cta_first' => 'E prima mea dată la sală',
     ],
 
-    'stats' => [
-        'classes' => 'Clase pe săptămână',
-        'trainers' => 'Antrenori',
+    'board' => [
+        'where' => 'Unde',
+        'price' => 'Cât costă',
+        'price_from' => 'Abonamente de la :price.',
+        'compare' => 'Compară abonamentele',
+        'how' => 'Cum începi',
+        'how_text' => 'Cont online, confirmare pe email, plată la recepție.',
+        'steps' => 'Vezi pașii',
+    ],
+
+    'first' => [
+        'title' => 'Prima dată la sală?',
+        'lead' => 'Toată lumea a avut o primă zi. Nu trebuie să știi dinainte niciun exercițiu.',
+    ],
+
+    'goals' => [
+        'title' => 'Care e obiectivul tău?',
+        'strength' => [
+            'name' => 'Forță',
+            'text' => 'Începi cu tehnica, apoi crești greutatea în ritmul tău.',
+            'link' => 'Vezi activitățile',
+        ],
+        'tone' => [
+            'name' => 'Formă și tonus',
+            'text' => 'Un ritm constant, de câteva ori pe săptămână, contează cel mai mult.',
+            'link' => 'Vezi unde poți începe',
+        ],
+        'mobility' => [
+            'name' => 'Sănătate și mobilitate',
+            'text' => 'Mișcare controlată, la intensitatea care ți se potrivește.',
+            'link' => 'Vezi unde poți începe',
+        ],
+        'zero' => [
+            'name' => 'Pornesc de la zero',
+            'text' => 'E un punct bun de plecare. La recepție poți cere îndrumare.',
+            'link' => 'Vezi abonamentele',
+        ],
+    ],
+
+    'activities' => [
+        'title' => 'Alege cum îți place să te miști',
+        'lead' => 'Fiecare variantă e un punct bun de plecare.',
+    ],
+
+    'periods' => [
+        'morning' => 'Dimineața',
+        'noon' => 'La amiază',
+        'evening' => 'Seara',
     ],
 
     'gallery' => [
@@ -56,6 +99,7 @@ return [
     ],
 
     'trainers' => [
+        'lead' => 'Antrenorii și clasele pe care le predau.',
         'title' => 'Antrenorii noștri',
     ],
 
@@ -147,6 +191,7 @@ return [
 
     // Public website: navigation, today board, classes, joining and contact.
     'site' => [
+        'quick_actions' => 'Acțiuni rapide',
         'skip' => 'Sari la conținut',
         'classes' => 'Clase',
         'language' => 'Limba: :language',

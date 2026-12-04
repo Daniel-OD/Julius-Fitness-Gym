@@ -14,7 +14,7 @@ uses(RefreshDatabase::class);
 it('renders homepage in romanian by default', function (): void {
     get(route('home'))
         ->assertOk()
-        ->assertSee('Antrenează.')
+        ->assertSee(__('public.hero.title', [], 'ro'))
         ->assertSee('Servicii')
         ->assertSee('id="jf-critical"', false)
         ->assertSee('width="36" height="36"', false)
@@ -29,7 +29,7 @@ it('switches homepage language via locale route', function (): void {
 
     get(route('home'))
         ->assertOk()
-        ->assertSee('Train.')
+        ->assertSee(__('public.hero.title', [], 'en'))
         ->assertSee('Services');
 });
 
@@ -56,7 +56,7 @@ it('does not apply public locale on member portal routes', function (): void {
         ->get(route('member.plans'))
         ->assertOk()
         ->assertSee(__('app.member.plans.title', [], 'ro'))
-        ->assertDontSee(__('public.hero.title_train', [], 'it'));
+        ->assertDontSee(__('public.hero.title', [], 'it'));
 });
 
 it('rejects unsupported public locale', function (): void {

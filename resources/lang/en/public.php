@@ -36,17 +36,60 @@ return [
     ],
 
     'hero' => [
-        'eyebrow' => 'Julius Fitness Gym',
-        'title_train' => 'Train.',
-        'title_transform' => 'Transform.',
-        'subtitle' => 'Strength. Conditioning. Community. The gym where every rep counts.',
-        'cta_start' => 'Start membership',
-        'cta_explore' => 'See the schedule',
+        'title' => 'Start where you are.',
+        'subtitle' => 'Strength, group classes and training at your own pace. You do not need to be in shape to walk in.',
+        'cta_plans' => 'See the plans',
+        'cta_first' => 'It is my first time at a gym',
     ],
 
-    'stats' => [
-        'classes' => 'Classes per week',
-        'trainers' => 'Trainers',
+    'board' => [
+        'where' => 'Where',
+        'price' => 'What it costs',
+        'price_from' => 'Plans from :price.',
+        'compare' => 'Compare plans',
+        'how' => 'How to start',
+        'how_text' => 'Online account, email confirmation, payment at reception.',
+        'steps' => 'See the steps',
+    ],
+
+    'first' => [
+        'title' => 'First time at a gym?',
+        'lead' => 'Everyone had a first day. You do not need to know any exercise beforehand.',
+    ],
+
+    'goals' => [
+        'title' => 'What is your goal?',
+        'strength' => [
+            'name' => 'Strength',
+            'text' => 'Start with technique, then add weight at your own pace.',
+            'link' => 'See the activities',
+        ],
+        'tone' => [
+            'name' => 'Shape and tone',
+            'text' => 'A steady rhythm, a few times a week, matters most.',
+            'link' => 'See where to start',
+        ],
+        'mobility' => [
+            'name' => 'Health and mobility',
+            'text' => 'Controlled movement at the intensity that suits you.',
+            'link' => 'See where to start',
+        ],
+        'zero' => [
+            'name' => 'Starting from zero',
+            'text' => 'That is a good place to begin. Ask for guidance at reception.',
+            'link' => 'See the plans',
+        ],
+    ],
+
+    'activities' => [
+        'title' => 'Choose how you like to move',
+        'lead' => 'Each one is a good place to start.',
+    ],
+
+    'periods' => [
+        'morning' => 'Morning',
+        'noon' => 'Midday',
+        'evening' => 'Evening',
     ],
 
     'gallery' => [
@@ -56,6 +99,7 @@ return [
     ],
 
     'trainers' => [
+        'lead' => 'Our trainers and the classes they teach.',
         'title' => 'Our trainers',
     ],
 
@@ -147,6 +191,7 @@ return [
 
     // Public website: navigation, today board, classes, joining and contact.
     'site' => [
+        'quick_actions' => 'Quick actions',
         'skip' => 'Skip to content',
         'classes' => 'Classes',
         'language' => 'Language: :language',
