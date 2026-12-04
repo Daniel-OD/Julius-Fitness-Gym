@@ -21,12 +21,6 @@ class HomeController extends Controller
             ->orderBy('amount')
             ->get();
 
-        $highlightPlanId = null;
-
-        if ($plans->count() >= 2) {
-            $highlightPlanId = $plans->get((int) floor($plans->count() / 2))?->id;
-        }
-
         $services = Service::query()
             ->where('is_active', true)
             ->orderBy('sort_order')
@@ -49,7 +43,6 @@ class HomeController extends Controller
 
         return view('home', [
             'plans' => $plans,
-            'highlightPlanId' => $highlightPlanId,
             'services' => $services,
             'gymSchedule' => $gymSchedule,
         ]);

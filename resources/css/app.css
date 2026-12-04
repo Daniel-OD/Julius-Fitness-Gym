@@ -183,3 +183,10 @@
 }
 
 /* @studio daniel-od · Julius-Fitness-Gym · https://github.com/Daniel-OD */
+
+/* The fixed action bar on the home page must not cover the end of the footer. */
+@media (width < 64rem) {
+    body:has(#home-dock) {
+        padding-bottom: 5.25rem;
+    }
+}

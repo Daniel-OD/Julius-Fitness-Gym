@@ -13,6 +13,7 @@ use Carbon\Carbon;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
@@ -296,6 +297,47 @@ class Settings extends Page implements HasForms
                                     ->maxLength(40),
                                 array_keys(OpeningHours::DEFAULTS),
                             )),
+                    ])
+                    ->columnSpan(3),
+
+                Section::make(__('app.settings.sections.faq'))
+                    ->schema([
+                        Repeater::make('general.faq')
+                            ->schema([
+                                TextInput::make('question')
+                                    ->label(__('app.settings.fields.faq_question'))
+                                    ->required()
+                                    ->maxLength(200),
+                                Textarea::make('answer')
+                                    ->label(__('app.settings.fields.faq_answer'))
+                                    ->required()
+                                    ->maxLength(1000),
+                            ])
+                            ->default([])
+                            ->reorderable(),
+                    ])
+                    ->columnSpan(3),
+
+                Section::make(__('app.settings.sections.website_photos'))
+                    ->description(__('app.settings.website_photos_help'))
+                    ->schema([
+                        FileUpload::make('general.hero_image')
+                            ->label(__('app.settings.fields.hero_image'))
+                            ->disk('public')
+                            ->directory('website')
+                            ->visibility('public')
+                            ->image()
+                            ->maxSize(4096),
+                        FileUpload::make('general.gallery')
+                            ->label(__('app.settings.fields.gallery'))
+                            ->disk('public')
+                            ->directory('website')
+                            ->visibility('public')
+                            ->image()
+                            ->multiple()
+                            ->reorderable()
+                            ->maxFiles(15)
+                            ->maxSize(4096),
                     ])
                     ->columnSpan(3),
             ]);

@@ -33,19 +33,75 @@ return [
     ],
 
     'hero' => [
-        'eyebrow' => 'Julius Fitness Gym',
-        'title_train' => 'Edződj.',
-        'title_transform' => 'Változtass.',
-        'subtitle' => 'Erő. Állóképesség. Közösség. Az edzőterem, ahol minden ismétlés számít.',
-        'cta_start' => 'Bérlet indítása',
-        'cta_explore' => 'Felfedezés',
+        'title' => 'Kezdd onnan, ahol vagy.',
+        'subtitle' => 'Erőedzés, csoportos órák és edzés a saját tempódban. Nem kell formában lenned ahhoz, hogy belépj.',
+        'cta_plans' => 'Bérletek megtekintése',
+        'cta_first' => 'Először járok edzőteremben',
     ],
 
-    'stats' => [
-        'members' => ['value' => '1.200+', 'label' => 'Aktív tagok'],
-        'classes' => ['value' => '40+', 'label' => 'Óra / hét'],
-        'trainers' => ['value' => '15', 'label' => 'Edzők'],
-        'open' => ['value' => '7/7', 'label' => 'Mindennap nyitva'],
+    'board' => [
+        'where' => 'Hol',
+        'price' => 'Mennyibe kerül',
+        'price_from' => 'Bérletek ára ennyitől: :price.',
+        'compare' => 'Bérletek összehasonlítása',
+        'how' => 'Hogyan kezdj',
+        'how_text' => 'Online fiók, e-mail-megerősítés, fizetés a recepción.',
+        'steps' => 'Lépések megtekintése',
+    ],
+
+    'first' => [
+        'title' => 'Először vagy edzőteremben?',
+        'lead' => 'Mindenkinek volt első napja. Nem kell előre ismerned egyetlen gyakorlatot sem.',
+    ],
+
+    'goals' => [
+        'title' => 'Mi a célod?',
+        'strength' => [
+            'name' => 'Erő',
+            'text' => 'Kezdj a technikával, majd növeld a súlyt a saját tempódban.',
+            'link' => 'Tevékenységek megtekintése',
+        ],
+        'tone' => [
+            'name' => 'Forma és tónus',
+            'text' => 'A heti néhány alkalmas, egyenletes ritmus számít a legtöbbet.',
+            'link' => 'Hol kezdhetsz',
+        ],
+        'mobility' => [
+            'name' => 'Egészség és mobilitás',
+            'text' => 'Kontrollált mozgás a neked megfelelő intenzitással.',
+            'link' => 'Hol kezdhetsz',
+        ],
+        'zero' => [
+            'name' => 'Nulláról kezdem',
+            'text' => 'Ez jó kiindulópont. A recepción kérhetsz útmutatást.',
+            'link' => 'Bérletek megtekintése',
+        ],
+    ],
+
+    'activities' => [
+        'title' => 'Válaszd ki, hogyan szeretsz mozogni',
+        'lead' => 'Mindegyik jó kiindulópont.',
+    ],
+
+    'periods' => [
+        'morning' => 'Reggel',
+        'noon' => 'Napközben',
+        'evening' => 'Este',
+    ],
+
+    'gallery' => [
+        'title' => 'A terem',
+        'main_alt' => 'Fénykép az edzőteremről',
+        'alt' => ':number. fénykép az edzőteremről',
+    ],
+
+    'faq' => [
+        'title' => 'Gyakori kérdések',
+    ],
+
+    'trainers' => [
+        'title' => 'Edzőink',
+        'lead' => 'Edzőink és az általuk tartott órák.',
     ],
 
     'services' => [
@@ -77,20 +133,22 @@ return [
         'rows' => [
             [
                 'days' => 'Hétfő – Péntek',
-                'note' => 'Terem + reggeli és esti órák',
+                'note' => 'Belépés a terembe',
             ],
             [
                 'days' => 'Szombat',
-                'note' => 'Órák: 10:00 · 12:00 · 18:00',
+                'note' => 'Belépés a terembe',
             ],
             [
                 'days' => 'Vasárnap',
-                'note' => 'Terem hozzáférés · korlátozott órák',
+                'note' => 'Belépés a terembe',
             ],
         ],
     ],
 
     'plans' => [
+        'choose' => 'Választom',
+        'includes' => 'Mit tartalmaz',
         'title' => 'Bérletek',
         'subtitle' => 'Átlátható árak. Nincs meglepetés.',
         'no_plans' => 'Jelenleg nincs aktív bérlet.',
@@ -123,6 +181,7 @@ return [
 
     // Public website: navigation, today board, classes, joining and contact.
     'site' => [
+        'quick_actions' => 'Gyors műveletek',
         'skip' => 'Ugrás a tartalomra',
         'classes' => 'Órák',
         'language' => 'Nyelv: :language',
