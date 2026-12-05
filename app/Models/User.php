@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Status;
+use App\Filament\Auth\ForcePasswordChange;
 use App\Filament\Auth\Login;
 use Database\Factories\UserFactory;
 use Filament\Facades\Filament;
@@ -135,6 +136,12 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
             return true;
         }
 
+        // Portal clients only ever reach a panel to replace their temporary password:
+        // RequirePasswordChange sends every other panel page to that form.
+        if ($this->isClientOnly()) {
+            return (bool) $this->must_change_password;
+        }
+
         if ($this->isEmployeeOnly()) {
             return $panel->getId() === 'office';
         }
@@ -170,11 +177,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
 
     public function isClientOnly(): bool
     {
-        if ($this->isAdministrator() || $this->isEmployeeOnly()) {
-            return false;
-        }
-
-        return $this->hasRole('client');
+        return $this->hasRole('client') && $this->roles->where('name', '!=', 'client')->isEmpty();
     }
 
     /**
@@ -250,6 +253,10 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
             return 'office';
         }
 
+        if ($this->isClientOnly()) {
+            return 'admin';
+        }
+
         if ($loginPanelId === 'office') {
             return 'office';
         }
@@ -259,6 +266,12 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
 
     public function postLoginUrl(?string $loginPanelId = null): string
     {
+        if ($this->isClientOnly()) {
+            return $this->must_change_password
+                ? ForcePasswordChange::getUrl(panel: $this->postLoginPanelId($loginPanelId))
+                : route('client.dashboard');
+        }
+
         return Filament::getPanel($this->postLoginPanelId($loginPanelId))->getUrl();
     }
 }

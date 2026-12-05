@@ -2,6 +2,7 @@
 
 namespace App\Filament\Auth;
 
+use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\TextInput;
@@ -85,7 +86,7 @@ class ForcePasswordChange extends Page implements HasForms
             ->success()
             ->send();
 
-        $this->redirect(Filament::getUrl());
+        $this->redirect($user instanceof User ? $user->postLoginUrl(Filament::getCurrentPanel()?->getId()) : Filament::getUrl());
     }
 
     /** @return array<int, Action> */
