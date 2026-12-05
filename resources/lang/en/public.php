@@ -36,19 +36,75 @@ return [
     ],
 
     'hero' => [
-        'eyebrow' => 'Julius Fitness Gym',
-        'title_train' => 'Train.',
-        'title_transform' => 'Transform.',
-        'subtitle' => 'Strength. Conditioning. Community. The gym where every rep counts.',
-        'cta_start' => 'Start membership',
-        'cta_explore' => 'Explore',
+        'title' => 'Start where you are.',
+        'subtitle' => 'Strength, group classes and training at your own pace. You do not need to be in shape to walk in.',
+        'cta_plans' => 'See the plans',
+        'cta_first' => 'It is my first time at a gym',
     ],
 
-    'stats' => [
-        'members' => ['value' => '1,200+', 'label' => 'Active members'],
-        'classes' => ['value' => '40+', 'label' => 'Classes / week'],
-        'trainers' => ['value' => '15', 'label' => 'Trainers'],
-        'open' => ['value' => '7/7', 'label' => 'Open daily'],
+    'board' => [
+        'where' => 'Where',
+        'price' => 'What it costs',
+        'price_from' => 'Plans from :price.',
+        'compare' => 'Compare plans',
+        'how' => 'How to start',
+        'how_text' => 'Online account, email confirmation, payment at reception.',
+        'steps' => 'See the steps',
+    ],
+
+    'first' => [
+        'title' => 'First time at a gym?',
+        'lead' => 'Everyone had a first day. You do not need to know any exercise beforehand.',
+    ],
+
+    'goals' => [
+        'title' => 'What is your goal?',
+        'strength' => [
+            'name' => 'Strength',
+            'text' => 'Start with technique, then add weight at your own pace.',
+            'link' => 'See the activities',
+        ],
+        'tone' => [
+            'name' => 'Shape and tone',
+            'text' => 'A steady rhythm, a few times a week, matters most.',
+            'link' => 'See where to start',
+        ],
+        'mobility' => [
+            'name' => 'Health and mobility',
+            'text' => 'Controlled movement at the intensity that suits you.',
+            'link' => 'See where to start',
+        ],
+        'zero' => [
+            'name' => 'Starting from zero',
+            'text' => 'That is a good place to begin. Ask for guidance at reception.',
+            'link' => 'See the plans',
+        ],
+    ],
+
+    'activities' => [
+        'title' => 'Choose how you like to move',
+        'lead' => 'Each one is a good place to start.',
+    ],
+
+    'periods' => [
+        'morning' => 'Morning',
+        'noon' => 'Midday',
+        'evening' => 'Evening',
+    ],
+
+    'gallery' => [
+        'title' => 'The gym',
+        'main_alt' => 'Photo of the gym',
+        'alt' => 'Gym photo :number',
+    ],
+
+    'trainers' => [
+        'lead' => 'Our trainers and the classes they teach.',
+        'title' => 'Our trainers',
+    ],
+
+    'faq' => [
+        'title' => 'Frequently asked questions',
     ],
 
     'services' => [
@@ -81,20 +137,22 @@ return [
         'rows' => [
             [
                 'days' => 'Monday – Friday',
-                'note' => 'Gym + morning and evening classes',
+                'note' => 'Gym access',
             ],
             [
                 'days' => 'Saturday',
-                'note' => 'Classes: 10:00 · 12:00 · 18:00',
+                'note' => 'Gym access',
             ],
             [
                 'days' => 'Sunday',
-                'note' => 'Gym access · limited classes',
+                'note' => 'Gym access',
             ],
         ],
     ],
 
     'plans' => [
+        'choose' => 'Choose',
+        'includes' => 'What is included',
         'title' => 'Memberships',
         'subtitle' => 'Clear pricing. No surprises.',
         'no_plans' => 'No active plans available at the moment.',
@@ -133,6 +191,7 @@ return [
 
     // Public website: navigation, today board, classes, joining and contact.
     'site' => [
+        'quick_actions' => 'Quick actions',
         'skip' => 'Skip to content',
         'classes' => 'Classes',
         'language' => 'Language: :language',

@@ -20,6 +20,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $description
  * @property int|null $days
  * @property float|null $amount
+ * @property bool $is_featured
+ * @property list<string>|null $features
  * @property Status|null $status
  */
 #[Fillable([
@@ -29,6 +31,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'service_id',
     'amount',
     'days',
+    'is_featured',
+    'features',
     'status',
 ])]
 class Plan extends Model
@@ -37,6 +41,8 @@ class Plan extends Model
     use CascadesSoftDeletes, HasFactory, SoftDeletes;
 
     protected $casts = [
+        'is_featured' => 'boolean',
+        'features' => 'array',
         'status' => Status::class,
     ];
 

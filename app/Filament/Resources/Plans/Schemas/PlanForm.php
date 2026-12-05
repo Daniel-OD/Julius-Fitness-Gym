@@ -8,7 +8,9 @@ use App\Enums\Status;
 use App\Helpers\Helpers;
 use App\Support\Data;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
@@ -76,6 +78,13 @@ class PlanForm
                             ->placeholder(__('app.placeholders.plan_description'))
                             ->label(__('app.fields.description'))
                             ->columnSpanFull(),
+                        Toggle::make('is_featured')
+                            ->label(__('app.plans_public.is_featured'))
+                            ->helperText(__('app.plans_public.is_featured_help')),
+                        TagsInput::make('features')
+                            ->label(__('app.plans_public.features'))
+                            ->helperText(__('app.plans_public.features_help'))
+                            ->columnSpan(2),
                     ])->columns(3),
             ]);
     }

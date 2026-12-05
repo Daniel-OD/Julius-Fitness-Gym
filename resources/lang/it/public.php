@@ -33,19 +33,75 @@ return [
     ],
 
     'hero' => [
-        'eyebrow' => 'Julius Fitness Gym',
-        'title_train' => 'Allenati.',
-        'title_transform' => 'Trasformatevi.',
-        'subtitle' => 'Forza. Condizionamento. Community. La palestra dove ogni ripetizione conta.',
-        'cta_start' => 'Inizia l\'abbonamento',
-        'cta_explore' => 'Esplora',
+        'title' => 'Inizia da dove sei.',
+        'subtitle' => 'Forza, lezioni di gruppo e allenamento al tuo ritmo. Non serve essere già in forma per entrare.',
+        'cta_plans' => 'Vedi i piani',
+        'cta_first' => 'È la mia prima volta in palestra',
     ],
 
-    'stats' => [
-        'members' => ['value' => '1.200+', 'label' => 'Membri attivi'],
-        'classes' => ['value' => '40+', 'label' => 'Corsi / settimana'],
-        'trainers' => ['value' => '15', 'label' => 'Trainer'],
-        'open' => ['value' => '7/7', 'label' => 'Aperto ogni giorno'],
+    'board' => [
+        'where' => 'Dove',
+        'price' => 'Quanto costa',
+        'price_from' => 'Piani da :price.',
+        'compare' => 'Confronta i piani',
+        'how' => 'Come iniziare',
+        'how_text' => 'Account online, conferma via email, pagamento in reception.',
+        'steps' => 'Vedi i passi',
+    ],
+
+    'first' => [
+        'title' => 'Prima volta in palestra?',
+        'lead' => 'Tutti hanno avuto un primo giorno. Non serve conoscere in anticipo nessun esercizio.',
+    ],
+
+    'goals' => [
+        'title' => 'Qual è il tuo obiettivo?',
+        'strength' => [
+            'name' => 'Forza',
+            'text' => 'Inizia con la tecnica, poi aggiungi peso al tuo ritmo.',
+            'link' => 'Vedi le attività',
+        ],
+        'tone' => [
+            'name' => 'Forma e tono',
+            'text' => 'Un ritmo costante, qualche volta a settimana, è quello che conta.',
+            'link' => 'Vedi dove iniziare',
+        ],
+        'mobility' => [
+            'name' => 'Salute e mobilità',
+            'text' => 'Movimento controllato, all\'intensità adatta a te.',
+            'link' => 'Vedi dove iniziare',
+        ],
+        'zero' => [
+            'name' => 'Partendo da zero',
+            'text' => 'È un buon punto di partenza. Chiedi indicazioni in reception.',
+            'link' => 'Vedi i piani',
+        ],
+    ],
+
+    'activities' => [
+        'title' => 'Scegli come ti piace muoverti',
+        'lead' => 'Ognuna è un buon punto di partenza.',
+    ],
+
+    'periods' => [
+        'morning' => 'Mattina',
+        'noon' => 'Mezzogiorno',
+        'evening' => 'Sera',
+    ],
+
+    'gallery' => [
+        'title' => 'La palestra',
+        'main_alt' => 'Foto della palestra',
+        'alt' => 'Foto della palestra :number',
+    ],
+
+    'faq' => [
+        'title' => 'Domande frequenti',
+    ],
+
+    'trainers' => [
+        'lead' => 'I nostri istruttori e le lezioni che tengono.',
+        'title' => 'I nostri istruttori',
     ],
 
     'services' => [
@@ -77,20 +133,22 @@ return [
         'rows' => [
             [
                 'days' => 'Lunedì – Venerdì',
-                'note' => 'Palestra + corsi mattina e sera',
+                'note' => 'Accesso alla palestra',
             ],
             [
                 'days' => 'Sabato',
-                'note' => 'Corsi: 10:00 · 12:00 · 18:00',
+                'note' => 'Accesso alla palestra',
             ],
             [
                 'days' => 'Domenica',
-                'note' => 'Accesso palestra · corsi limitati',
+                'note' => 'Accesso alla palestra',
             ],
         ],
     ],
 
     'plans' => [
+        'choose' => 'Scegli',
+        'includes' => 'Cosa è incluso',
         'title' => 'Abbonamenti',
         'subtitle' => 'Prezzi chiari. Nessuna sorpresa.',
         'no_plans' => 'Nessun piano attivo al momento.',
@@ -123,6 +181,7 @@ return [
 
     // Public website: navigation, today board, classes, joining and contact.
     'site' => [
+        'quick_actions' => 'Azioni rapide',
         'skip' => 'Vai al contenuto',
         'classes' => 'Corsi',
         'language' => 'Lingua: :language',
