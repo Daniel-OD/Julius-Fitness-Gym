@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\Status;
 use App\Helpers\Helpers;
 use App\Observers\InvoiceObserver;
+use App\Services\Subscriptions\PendingSubscriptionActivator;
 use App\Support\AppConfig;
 use App\Support\Billing\InvoiceCalculator;
 use Carbon\Carbon;
@@ -137,6 +138,8 @@ class Invoice extends Model
             ]);
 
         $this->refresh();
+
+        app(PendingSubscriptionActivator::class)->activateIfSettled($this);
     }
 
     #[\Override]

@@ -23,6 +23,11 @@ class CheckInService
     private const int RATE_LIMIT_MINUTES = 30;
 
     /**
+     * Subscription statuses that never open the door, whatever their dates say.
+     */
+    private const array NO_ENTRY_STATUSES = ['cancelled', 'renewed', 'pending_payment'];
+
+    /**
      * Handle a QR scan end-to-end: resolve the member by token, decide the
      * outcome (success / grace entry / blocked) and persist the attempt.
      *
@@ -169,7 +174,7 @@ class CheckInService
             ->where('member_id', $memberId)
             ->whereDate('start_date', '<=', $today)
             ->whereDate('end_date', '>=', $today)
-            ->whereNotIn('status', ['cancelled', 'renewed'])
+            ->whereNotIn('status', self::NO_ENTRY_STATUSES)
             ->latest('end_date')
             ->first();
     }
@@ -178,7 +183,7 @@ class CheckInService
     {
         return Subscription::query()
             ->where('member_id', $memberId)
-            ->whereNotIn('status', ['cancelled', 'renewed'])
+            ->whereNotIn('status', self::NO_ENTRY_STATUSES)
             ->latest('end_date')
             ->first();
     }
