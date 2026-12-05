@@ -10,7 +10,31 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Deploy only runs when the test suite passes.
+  test:
+    name: Tests (PHP 8.4 / SQLite)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, sqlite3, mbstring, xml, ctype, json, bcmath, sockets
+          coverage: none
+
+      - run: cp .env.example .env && touch database/database.sqlite
+      - run: composer install --no-interaction --prefer-dist --optimize-autoloader
+      - run: php artisan key:generate
+      - run: cp storage/data/settingsData.json.example storage/data/settingsData.json
+      - run: php artisan migrate --force
+      - run: npm ci
+      - run: npm run build
+      - run: php artisan test --compact
+
   deploy:
+    needs: test
     runs-on: self-hosted
     timeout-minutes: 15
     steps:
