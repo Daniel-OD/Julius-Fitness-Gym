@@ -56,6 +56,15 @@ class Invoice extends Model
     /** @use HasFactory<InvoiceFactory> */
     use HasFactory, SoftDeletes;
 
+    /**
+     * Mirrors the database default, so the status is readable right after an invoice is created without one.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => 'issued',
+    ];
+
     protected $casts = [
         'date' => 'date',
         'due_date' => 'date',
