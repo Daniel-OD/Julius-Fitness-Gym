@@ -170,7 +170,7 @@ class MemberForm
                                     ->email()
                                     ->live()
                                     ->maxLength(255)
-                                    ->required()
+                                    ->required(fn (string $operation): bool => $operation === 'create')
                                     ->placeholder(__('app.placeholders.example_email'))
                                     ->unique('members', 'email', ignoreRecord: true),
                                 TextInput::make('contact')
@@ -200,7 +200,7 @@ class MemberForm
                                     ->selectablePlaceholder(false)
                                     ->required(),
                                 DatePicker::make('dob')
-                                    ->required()
+                                    ->required(fn (string $operation): bool => $operation === 'create')
                                     ->label(__('app.fields.dob'))
                                     ->placeholder(__('app.placeholders.date_example')),
                                 TextInput::make('health_issue')
@@ -232,7 +232,7 @@ class MemberForm
                     ->schema([
                         Textarea::make('address')
                             ->label(__('app.fields.address'))
-                            ->required()
+                            ->required(fn (string $operation): bool => $operation === 'create')
                             ->rows(5)
                             ->placeholder(__('app.placeholders.address_example')),
                         Group::make()
@@ -242,7 +242,7 @@ class MemberForm
                                     ->label(__('app.fields.country'))
                                     ->placeholder(__('app.placeholders.select_country'))
                                     ->options(Helpers::getCountries())
-                                    ->required()
+                                    ->required(fn (string $operation): bool => $operation === 'create')
                                     ->reactive()
                                     ->afterStateUpdated(fn ($state, callable $set): array => [
                                         $set('state', null),
@@ -261,7 +261,7 @@ class MemberForm
                                 TextInput::make('pincode')
                                     ->label(__('app.fields.pincode'))
                                     ->numeric()
-                                    ->required()
+                                    ->required(fn (string $operation): bool => $operation === 'create')
                                     ->placeholder(__('app.placeholders.pincode')),
                             ]),
                     ]),
