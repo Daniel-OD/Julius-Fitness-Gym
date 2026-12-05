@@ -23,7 +23,7 @@ class MemberImportColumnMapper
         MemberImportField::PlanAmount->value => ['cost', 'pret', 'preț', 'price', 'amount', 'suma', 'tarif', 'valoare', 'plata', 'plată'],
         MemberImportField::PlanDays->value => ['zile', 'durata', 'duration', 'days', 'plan days', 'durata zile'],
         MemberImportField::SubscriptionStart->value => ['data start', 'start date', 'inceput', 'început', 'de la', 'valabil de la', 'subscription start'],
-        MemberImportField::SubscriptionEnd->value => ['data expirare', 'expirare', 'end date', 'expira', 'expiră', 'pana la', 'până la', 'valabil pana', 'subscription end'],
+        MemberImportField::SubscriptionEnd->value => ['data expirare', 'expirare', 'end date', 'expira', 'expiră', 'pana la', 'până la', 'valabil pana', 'subscription end', 'data stop', 'stop', 'data sfarsit', 'data final'],
     ];
 
     /**

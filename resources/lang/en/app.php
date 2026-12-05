@@ -115,6 +115,7 @@ return [
             'mail' => 'Email delivery',
         ],
         'import' => [
+            'skipped_sheets' => 'Skipped sheets (header differs from the first sheet): :sheets',
             'steps_label' => 'Import steps',
             'step_upload' => 'Upload file',
             'step_mapping' => 'Map columns',
@@ -322,7 +323,39 @@ return [
         ],
     ],
 
+    'invoices' => [
+        'missing' => [
+            'invoice_number' => 'Invoice number',
+            'invoice_date' => 'Invoice date',
+            'subscription' => 'Subscription',
+            'member' => 'Member',
+            'total_amount' => 'Total amount',
+        ],
+        'error' => [
+            'title' => 'Invoice unavailable',
+            'heading' => 'The invoice cannot be generated',
+            'description' => 'Some required details are missing.',
+            'missing' => 'Missing details',
+        ],
+        'pdf' => [
+            'title' => 'Invoice :number',
+            'invoice_number' => 'Invoice no. :number',
+            'member_details' => 'Member details',
+            'billing_cycle' => 'Billing period',
+            'membership' => 'Membership',
+            'membership_description' => 'Gym membership',
+            'subtotal' => 'Subtotal',
+            'total_paid' => 'Total paid',
+            'total_due' => 'Total due',
+            'footer_tagline' => 'Thank you for training with us · :domain',
+        ],
+    ],
+
     'fields' => [
+        'photo' => 'Photo',
+        'role' => 'Role',
+        'password_confirmation' => 'Confirm password',
+        'duration' => 'Duration',
         'id' => 'ID',
         'code' => 'Code',
         'name' => 'Name',
@@ -410,6 +443,7 @@ return [
     ],
 
     'actions' => [
+        'back' => 'Back',
         'new' => 'New',
         'save' => 'Save',
         'save_add_another' => 'Save & add another',
@@ -525,6 +559,7 @@ return [
     ],
 
     'placeholders' => [
+        'upload_photo' => 'Upload a photo',
         'dash' => '—',
         'na' => 'N/A',
         'example_full_name' => 'e.g. John Smith',
@@ -593,6 +628,10 @@ return [
     ],
 
     'notifications' => [
+        'user_inactivated' => 'User deactivated',
+        'user_inactivated_body' => ':name can no longer sign in.',
+        'user_activated' => 'User activated',
+        'user_activated_body' => ':name can sign in again.',
         'language_updated' => 'Language updated',
         'success' => 'Success',
         'failed' => 'Error',
@@ -955,6 +994,7 @@ return [
     ],
 
     'emails' => [
+        'remaining_due' => 'Remaining due',
         'greeting' => 'Hi :name,',
         'there' => 'there',
         'reply_to_email' => 'If you have questions, reply to this email.',
