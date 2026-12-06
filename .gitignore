@@ -32,3 +32,5 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 .env.bak*
+/tests/Browser/Screenshots
+/tests/Browser/Traces

@@ -10,6 +10,8 @@ use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
+use function Pest\Laravel\actingAs;
+
 uses(RefreshDatabase::class);
 
 function subscriptionsAdmin(): User

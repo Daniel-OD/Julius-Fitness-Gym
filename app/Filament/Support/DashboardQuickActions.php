@@ -7,6 +7,7 @@ use App\Filament\Resources\Members\MemberResource;
 use App\Filament\Resources\Members\Schemas\MemberForm;
 use App\Filament\Resources\Subscriptions\Schemas\SubscriptionForm;
 use App\Models\CheckIn;
+use App\Models\Enquiry;
 use App\Models\Member;
 use App\Models\Subscription;
 use App\Services\CheckIns\CheckInService;
@@ -26,6 +27,7 @@ final class DashboardQuickActions
     {
         return [
             Action::make('new_member')
+                ->visible(fn (): bool => self::userCanCreate(Member::class))
                 ->label(__('app.dashboard.quick_actions.new_member'))
                 ->icon('heroicon-o-user-plus')
                 ->color('primary')
@@ -55,6 +57,7 @@ final class DashboardQuickActions
                 }),
 
             Action::make('manual_checkin')
+                ->visible(fn (): bool => self::userCanCreate(CheckIn::class))
                 ->label(__('app.dashboard.quick_actions.manual_checkin'))
                 ->icon('heroicon-o-qr-code')
                 ->color('success')
@@ -116,11 +119,23 @@ final class DashboardQuickActions
                 }),
 
             Action::make('new_lead')
+                ->visible(fn (): bool => self::userCanCreate(Enquiry::class))
                 ->label(__('app.dashboard.quick_actions.new_lead'))
                 ->icon('heroicon-o-chat-bubble-left')
                 ->color('gray')
                 ->link()
                 ->url(EnquiryResource::getUrl('create')),
         ];
+    }
+
+    /**
+     * The sidebar host is rendered at the end of every admin page, signed-out pages included,
+     * so each action has to check the permission itself.
+     *
+     * @param  class-string  $model
+     */
+    private static function userCanCreate(string $model): bool
+    {
+        return auth()->user()?->can('create', $model) ?? false;
     }
 }

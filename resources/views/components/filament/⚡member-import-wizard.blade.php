@@ -99,6 +99,14 @@ new class extends Component
             $headers = $this->spreadsheetReader()->headersFromFirstRow($dataset, $this->hasHeader);
             $this->columnMapping = $this->columnMapper()->suggest($headers);
             $this->autoDetected = $this->columnMapper()->autoDetectedFields($headers);
+
+            if ($dataset->skippedSheets !== []) {
+                Notification::make()
+                    ->title(__('app.settings.import.skipped_sheets', ['sheets' => implode(', ', $dataset->skippedSheets)]))
+                    ->warning()
+                    ->persistent()
+                    ->send();
+            }
         } catch (\Throwable $exception) {
             $this->clearStoredFile();
             $this->addError('importFile', $exception->getMessage());
@@ -697,12 +705,14 @@ new class extends Component
                     <x-filament::button color="gray" wire:click="backToStep2">
                         {{ __('app.settings.import.back') }}
                     </x-filament::button>
+                    {{-- The button leaves the page once the import starts, so the script keeps its own `$wire` handle. --}}
                     <x-filament::button
                         color="primary"
                         class="jf-import-btn-primary"
                         x-data
                         x-on:click="
-                            $wire.startImport().then((started) => {
+                            const wire = $wire;
+                            wire.startImport().then((started) => {
                                 if (! started) {
                                     return;
                                 }
@@ -710,26 +720,26 @@ new class extends Component
                                 setTimeout(() => {
                                     let offset = 0;
                                     const run = () => {
-                                        $wire.importChunk(offset)
+                                        wire.importChunk(offset)
                                             .then((result) => {
                                                 offset += {{ \App\Services\Members\MemberImportService::CHUNK_SIZE }};
                                                 if (result && ! result.done) {
                                                     run();
                                                 } else {
                                                     // Force a final render to show results
-                                                    $wire.$refresh();
+                                                    wire.$refresh();
                                                 }
                                             })
                                             .catch((err) => {
                                                 console.error('Import chunk error:', err);
-                                                $wire.cancelImport();
+                                                wire.cancelImport();
                                             });
                                     };
                                     run();
                                 }, 100);
                             }).catch((err) => {
                                 console.error('Start import error:', err);
-                                $wire.cancelImport();
+                                wire.cancelImport();
                             });
                         "
                     >

@@ -6,6 +6,8 @@ use App\Support\AdminGuide;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 
+use function Pest\Laravel\actingAs;
+
 uses(RefreshDatabase::class);
 
 it('resolves filament route names to guide keys', function (): void {

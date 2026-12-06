@@ -99,11 +99,9 @@ class SubscriptionForm
 
                                 $invoices = self::invoiceItems($get);
 
-                                foreach ($invoices as $index => $invoice) {
+                                foreach ($invoices as $itemKey => $invoice) {
                                     $discount = Data::float($invoice['discount_amount'] ?? 0);
                                     $paid = Data::float($invoice['paid_amount'] ?? 0);
-                                    $itemKey = (string) $index;
-
                                     $summary = InvoiceCalculator::summary(
                                         $fee,
                                         $taxRate,
@@ -806,7 +804,9 @@ class SubscriptionForm
     }
 
     /**
-     * @return array<int, array<string, mixed>>
+     * Invoice repeater items, keyed by their repeater item key so state can be written back to them.
+     *
+     * @return array<array-key, array<string, mixed>>
      */
     private static function invoiceItems(Get $get): array
     {
@@ -818,12 +818,12 @@ class SubscriptionForm
 
         $normalized = [];
 
-        foreach ($items as $item) {
+        foreach ($items as $key => $item) {
             if (! is_array($item)) {
                 continue;
             }
 
-            $normalized[] = Data::map($item);
+            $normalized[$key] = Data::map($item);
         }
 
         return $normalized;

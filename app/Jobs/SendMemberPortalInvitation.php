@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Contracts\SettingsRepository;
 use App\Mail\MemberPortalInvitationMail;
 use App\Models\Member;
+use App\Services\Members\MemberPasswordSetupLink;
 use App\Support\AppConfig;
 use App\Support\Data;
 use Illuminate\Bus\Queueable;
@@ -53,7 +54,7 @@ class SendMemberPortalInvitation implements ShouldQueue
         $gymContact = Data::string(data_get($settings, 'general.gym_contact', ''));
         $memberName = Data::string($member->name);
 
-        $setPasswordUrl = route('member.set-password', ['email' => $memberEmail]);
+        $setPasswordUrl = app(MemberPasswordSetupLink::class)->for($member);
 
         $mailable = new MemberPortalInvitationMail(
             subjectLine: Data::string(__('app.emails.portal_invitation_subject', ['gym' => $gymName ?: 'Julius Fitness Gym'])),

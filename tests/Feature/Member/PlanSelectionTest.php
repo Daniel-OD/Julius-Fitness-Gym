@@ -7,11 +7,7 @@ use App\Models\Member;
 use App\Models\Plan;
 use App\Models\Subscription;
 use Carbon\Carbon;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
-use Tests\TestCase;
-
-uses(TestCase::class, RefreshDatabase::class);
 
 function verifiedMemberWithoutSubscription(): Member
 {
@@ -93,4 +89,22 @@ it('dispatches SendNewMemberNotification after plan selection', function (): voi
         ->assertRedirect(route('member.dashboard'));
 
     Queue::assertPushed(SendNewMemberNotification::class, fn ($job): bool => $job->memberId === $member->id && $job->planId === $plan->id);
+});
+
+it('does not bill twice when the same pending plan is selected again', function (): void {
+    Queue::fake();
+
+    $member = verifiedMemberWithoutSubscription();
+    $plan = Plan::factory()->create(['status' => Status::Active]);
+
+    foreach (range(1, 2) as $attempt) {
+        $this->actingAs($member, 'member')
+            ->post(route('member.plans.select', $plan))
+            ->assertRedirect(route('member.dashboard'));
+    }
+
+    expect(Subscription::where('member_id', $member->id)->count())->toBe(1)
+        ->and(Invoice::count())->toBe(1);
+
+    Queue::assertPushed(SendNewMemberNotification::class, 1);
 });

@@ -9,6 +9,7 @@ use App\Support\Members\MemberImportAnalysis;
 use App\Support\Members\MemberImportDataset;
 use App\Support\Members\MemberImportResult;
 use App\Support\Members\MemberImportValueParser;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use League\Csv\Writer;
@@ -37,9 +38,13 @@ class MemberImportService
         $rows = $this->reader->dataRows($dataset, $hasHeader);
         $mapped = [];
 
+        $spansSheets = count(array_unique(array_column($dataset->origins, 'sheet'))) > 1;
+
         foreach ($rows as $offset => $row) {
+            $origin = $dataset->origins[$hasHeader ? $offset + 1 : $offset] ?? null;
             $record = [
-                'row_number' => $hasHeader ? $offset + 2 : $offset + 1,
+                'row_number' => $origin['row'] ?? ($hasHeader ? $offset + 2 : $offset + 1),
+                'sheet' => $spansSheets ? ($origin['sheet'] ?? null) : null,
                 'first_name' => null,
                 'last_name' => null,
                 'name' => null,
@@ -136,19 +141,19 @@ class MemberImportService
             $member = null;
             $memberHandled = false;
 
-            if (filled($email)) {
-                $existing = Member::query()->where('email', $email)->first();
+            $existing = filled($email)
+                ? Member::query()->where('email', $email)->first()
+                : $this->findByName($attributes);
 
-                if ($existing !== null) {
-                    $member = $existing;
-                    $memberHandled = true;
+            if ($existing !== null) {
+                $member = $existing;
+                $memberHandled = true;
 
-                    if ($duplicateAction === 'update') {
-                        $existing->update($attributes);
-                        $updated++;
-                    } else {
-                        $skippedDuplicates++;
-                    }
+                if ($duplicateAction === 'update') {
+                    $existing->update($attributes);
+                    $updated++;
+                } else {
+                    $skippedDuplicates++;
                 }
             }
 
@@ -223,6 +228,30 @@ class MemberImportService
     }
 
     /**
+     * Rows without an email are matched by name, so that one person listed on
+     * several rows keeps a single member record with its subscription history.
+     * Different phone numbers mean different people.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    private function findByName(array $attributes): ?Member
+    {
+        if (! filled($attributes['name'] ?? null)) {
+            return null;
+        }
+
+        $contact = $attributes['contact'] ?? null;
+
+        return Member::query()
+            ->whereRaw('lower(name) = lower(?)', [$attributes['name']])
+            ->when(filled($contact), fn (Builder $query): Builder => $query->where(
+                fn (Builder $query): Builder => $query->whereNull('contact')->orWhere('contact', $contact),
+            ))
+            ->oldest('id')
+            ->first();
+    }
+
+    /**
      * @param  array<string, mixed>  $row
      * @return array<string, mixed>
      */
@@ -242,13 +271,14 @@ class MemberImportService
             'goal' => 'fitness',
         ], fn (mixed $value): bool => $value !== null && $value !== '');
     }
+
     /**
      * @param  array<string, mixed>  $row
      */
     private function resolveName(array $row): ?string
     {
         if (filled($row['name'] ?? null)) {
-            return trim((string) $row['name']);
+            return Str::squish((string) $row['name']);
         }
 
         $parts = array_filter([
@@ -260,7 +290,7 @@ class MemberImportService
             return null;
         }
 
-        return trim(implode(' ', $parts));
+        return Str::squish(implode(' ', $parts));
     }
 
     /**
@@ -283,7 +313,7 @@ class MemberImportService
         if (! $error && $this->subscriptionProvisioner->hasSubscriptionData($row)) {
             $planName = $this->normalizePlanName($row);
             $amount = $this->valueParser->parseAmount($row['plan_amount'] ?? null);
-            $error = $this->checkPlanIdentifier($planName, $amount);
+            $error = $this->checkPlanData($row, $planName, $amount);
         }
 
         return $error;
@@ -332,7 +362,10 @@ class MemberImportService
             : null;
     }
 
-    private function checkPlanIdentifier(?string $planName, $amount): ?string
+    /**
+     * @param  array<string, mixed>  $row
+     */
+    private function checkPlanData(array $row, ?string $planName, ?float $amount): ?string
     {
         if ($planName === null && $amount === null) {
             return __('app.settings.import.errors.missing_plan_identifier');
@@ -379,7 +412,7 @@ class MemberImportService
     {
         return [
             'row_number' => (int) $row['row_number'],
-            'message' => $message,
+            'message' => filled($row['sheet'] ?? null) ? "[{$row['sheet']}] {$message}" : $message,
             'email' => filled($row['email'] ?? null) ? (string) $row['email'] : null,
             'name' => $this->resolveName($row),
         ];

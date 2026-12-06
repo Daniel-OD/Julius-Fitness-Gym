@@ -2,63 +2,44 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\Invoice;
+use App\Support\Invoices\InvoiceDocument;
+use App\Support\Invoices\InvoiceDocumentNotRenderable;
+use App\Support\Invoices\InvoicePdfRenderer;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Http\Response;
 
 class InvoiceController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index(): void
+    use AuthorizesRequests;
+
+    public function preview(Invoice $invoice, InvoicePdfRenderer $renderer): Response
     {
-        //
+        $this->authorize('view', $invoice);
+
+        return $this->renderPdf($invoice, $renderer, 'inline');
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create(): void
+    public function download(Invoice $invoice, InvoicePdfRenderer $renderer): Response
     {
-        //
+        $this->authorize('view', $invoice);
+
+        return $this->renderPdf($invoice, $renderer, 'attachment');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request): void
+    private function renderPdf(Invoice $invoice, InvoicePdfRenderer $renderer, string $disposition): Response
     {
-        //
-    }
+        $invoice = InvoiceDocument::loadForRendering($invoice);
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id): void
-    {
-        //
-    }
+        try {
+            $pdfBytes = $renderer->render($invoice);
+        } catch (InvoiceDocumentNotRenderable) {
+            abort(422);
+        }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id): void
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id): void
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id): void
-    {
-        //
+        return response($pdfBytes, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => $disposition.'; filename="'.InvoiceDocument::pdfFilename($invoice).'"',
+        ]);
     }
 }

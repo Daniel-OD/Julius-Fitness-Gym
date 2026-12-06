@@ -2,6 +2,8 @@
 
 namespace App\Policies;
 
+use App\Models\User;
+use App\Services\Users\RoleAssignmentGuard;
 use Illuminate\Auth\Access\HandlesAuthorization;
 use Illuminate\Foundation\Auth\User as AuthUser;
 
@@ -24,14 +26,14 @@ class UserPolicy
         return $authUser->can('Create:User');
     }
 
-    public function update(AuthUser $authUser): bool
+    public function update(AuthUser $authUser, ?AuthUser $target = null): bool
     {
-        return $authUser->can('Update:User');
+        return $authUser->can('Update:User') && $this->manages($authUser, $target);
     }
 
-    public function delete(AuthUser $authUser): bool
+    public function delete(AuthUser $authUser, ?AuthUser $target = null): bool
     {
-        return $authUser->can('Delete:User');
+        return $authUser->can('Delete:User') && $this->manages($authUser, $target);
     }
 
     public function deleteAny(AuthUser $authUser): bool
@@ -39,14 +41,14 @@ class UserPolicy
         return $authUser->can('DeleteAny:User');
     }
 
-    public function restore(AuthUser $authUser): bool
+    public function restore(AuthUser $authUser, ?AuthUser $target = null): bool
     {
-        return $authUser->can('Restore:User');
+        return $authUser->can('Restore:User') && $this->manages($authUser, $target);
     }
 
-    public function forceDelete(AuthUser $authUser): bool
+    public function forceDelete(AuthUser $authUser, ?AuthUser $target = null): bool
     {
-        return $authUser->can('ForceDelete:User');
+        return $authUser->can('ForceDelete:User') && $this->manages($authUser, $target);
     }
 
     public function forceDeleteAny(AuthUser $authUser): bool
@@ -67,5 +69,14 @@ class UserPolicy
     public function reorder(AuthUser $authUser): bool
     {
         return $authUser->can('Reorder:User');
+    }
+
+    private function manages(AuthUser $authUser, ?AuthUser $target): bool
+    {
+        if (! $target instanceof User || ! $authUser instanceof User) {
+            return true;
+        }
+
+        return app(RoleAssignmentGuard::class)->canManage($authUser, $target);
     }
 }

@@ -6,7 +6,6 @@ use App\Models\Member;
 use App\Services\CheckIns\CheckInResult;
 use App\Services\CheckIns\CheckInService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
@@ -28,17 +27,16 @@ class CheckInController extends Controller
 
     /**
      * Record checkout for a member's latest open check-in.
+     *
+     * Browsers get the result page directly: redirecting back would reopen the
+     * scan link and check the member in again.
      */
-    public function checkout(Request $request, string $qrToken): JsonResponse|RedirectResponse
+    public function checkout(Request $request, string $qrToken): JsonResponse|Response
     {
         $member = Member::where('checkin_token', $qrToken)->first();
 
         if (! $member) {
-            if ($request->expectsJson()) {
-                return response()->json(['status' => 'error', 'message' => __('app.checkin.invalid_token')], 404);
-            }
-
-            return redirect()->back()->withErrors(['token' => __('app.checkin.invalid_token')]);
+            return $this->checkoutResponse($request, 'error', __('app.checkin.invalid_token'), 404);
         }
 
         $checkIn = $this->checkIns->openSessionQuery($member->id)
@@ -46,24 +44,43 @@ class CheckInController extends Controller
             ->first();
 
         if (! $checkIn) {
-            if ($request->expectsJson()) {
-                return response()->json(['status' => 'error', 'message' => __('app.checkin.no_open_checkin')], 404);
-            }
-
-            return redirect()->back()->withErrors(['checkin' => __('app.checkin.no_open_checkin')]);
+            return $this->checkoutResponse($request, 'error', __('app.checkin.no_open_checkin'), 404, $member);
         }
 
         $checkIn->update(['checked_out_at' => now()]);
 
+        return $this->checkoutResponse(
+            $request,
+            'success',
+            __('app.checkin.checkout_success', ['name' => $member->name]),
+            200,
+            $member,
+            $checkIn->durationMinutes(),
+        );
+    }
+
+    private function checkoutResponse(
+        Request $request,
+        string $status,
+        string $message,
+        int $httpStatus,
+        ?Member $member = null,
+        ?int $duration = null,
+    ): JsonResponse|Response {
         if ($request->expectsJson()) {
-            return response()->json([
-                'status' => 'success',
-                'message' => __('app.checkin.checkout_success', ['name' => $member->name]),
-                'duration' => $checkIn->durationMinutes(),
-            ]);
+            return response()->json(
+                ['status' => $status, 'message' => $message] + ($status === 'success' ? ['duration' => $duration] : []),
+                $httpStatus,
+            );
         }
 
-        return redirect()->back()->with('success', __('app.checkin.checkout_success', ['name' => $member->name]));
+        return response()->view('checkin.scan', [
+            'status' => $status,
+            'message' => $message,
+            'member' => $member,
+            'subscription' => null,
+            'checkIn' => null,
+        ], $httpStatus);
     }
 
     /**

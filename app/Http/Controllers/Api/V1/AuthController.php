@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\Status;
 use App\Http\Requests\Api\V1\Auth\LoginRequest;
 use App\Http\Resources\V1\UserResource;
 use App\Models\User;
@@ -31,6 +32,12 @@ class AuthController extends ApiController
         if (! $user || ! Hash::check(Data::string($request->input('password')), Data::string($user->password))) {
             throw ValidationException::withMessages([
                 'email' => ['These credentials do not match our records.'],
+            ]);
+        }
+
+        if ($user->status === Status::Inactive) {
+            throw ValidationException::withMessages([
+                'email' => ['This account is deactivated.'],
             ]);
         }
 

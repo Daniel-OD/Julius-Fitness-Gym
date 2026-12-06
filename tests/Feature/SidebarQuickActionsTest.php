@@ -5,6 +5,8 @@ use Database\Seeders\EmployeeRoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
 
+use function Pest\Laravel\actingAs;
+
 uses(RefreshDatabase::class);
 
 function sidebarQuickActionsAdmin(): User

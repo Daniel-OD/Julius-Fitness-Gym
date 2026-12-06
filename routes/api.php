@@ -18,19 +18,20 @@ use App\Http\Controllers\Api\V1\ServicesController;
 use App\Http\Controllers\Api\V1\SettingsController;
 use App\Http\Controllers\Api\V1\SubscriptionsController;
 use App\Http\Controllers\Api\V1\UsersController;
+use App\Http\Middleware\EnsureApiUserIsActive;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
-})->middleware('auth:sanctum')->name('api.user');
+})->middleware(['auth:sanctum', EnsureApiUserIsActive::class])->name('api.user');
 
 Route::prefix('v1')
     ->group(function (): void {
         Route::post('/auth/login', [AuthController::class, 'login'])
             ->middleware('throttle:api-login');
 
-        Route::middleware(['auth:sanctum', 'throttle:api'])
+        Route::middleware(['auth:sanctum', EnsureApiUserIsActive::class, 'throttle:api'])
             ->group(function (): void {
                 Route::get('/me', [AuthController::class, 'me']);
                 Route::post('/auth/logout', [AuthController::class, 'logout']);

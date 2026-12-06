@@ -1,5 +1,7 @@
 <?php
 
+use function Pest\Laravel\get;
+
 test('office login page loads', function (): void {
     $response = get('/office/login');
 
