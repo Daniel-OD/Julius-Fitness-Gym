@@ -91,8 +91,9 @@ class AdminPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
-            // Only this one may be persistent: re-running EncryptCookies and StartSession
-            // on Livewire updates rotates the session ID and signs the user out.
+            // Only middleware that is safe to run again on Livewire updates may be
+            // persistent. Replaying the cookie and session middleware there issues a
+            // new session id and signs the user out.
             ->middleware([EnforceFilamentPanelSession::class], isPersistent: true)
             ->authMiddleware([
                 Authenticate::class,
