@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\File;
 
+use function Pest\Laravel\artisan;
+
 it('warms application caches', function (): void {
     artisan('app:cache', ['--no-interaction' => true])
         ->assertSuccessful();

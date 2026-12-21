@@ -162,7 +162,7 @@ class UserTable
                                     ->body(__('app.notifications.user_inactivated_body', ['name' => $record->name]))
                                     ->send();
                             }))
-                            ->visible(fn ($record): bool => $record->status->value === 'active'),
+                            ->visible(fn (User $record): bool => $record->status?->value === 'active' && (auth()->user()?->can('update', $record) ?? false)),
                         Action::make('active')
                             ->label(__('app.actions.mark_as_active'))
                             ->color('success')
@@ -176,7 +176,7 @@ class UserTable
                                     ->body(__('app.notifications.user_activated_body', ['name' => $record->name]))
                                     ->send();
                             }))
-                            ->visible(fn ($record): bool => $record->status->value === 'inactive'),
+                            ->visible(fn (User $record): bool => $record->status?->value === 'inactive' && (auth()->user()?->can('update', $record) ?? false)),
                     ])->dropdown(false),
                     ActionGroup::make([
                         Action::make('heading_actions')
@@ -193,7 +193,8 @@ class UserTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()
+                        ->authorizeIndividualRecords('delete'),
                 ]),
             ]);
     }

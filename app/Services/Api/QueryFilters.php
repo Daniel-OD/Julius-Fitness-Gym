@@ -65,10 +65,11 @@ final class QueryFilters
         self::validateTrashedParameter($request, $errors);
         self::validateCommaSeparatedStringParameter($request, 'include', 'Include must be a comma-separated string.', $errors);
         self::validateCommaSeparatedStringParameter($request, 'sort', 'Sort must be a comma-separated string.', $errors);
+        self::validateFilterParameter($request, $resourceKey, $errors);
 
-        if (! empty($errors)) {
+        if ($errors !== []) {
             throw new HttpResponseException(response()->json([
-                'message' => 'Invalid query parameters.',
+                'message' => __('app.api.invalid_query'),
                 'errors' => $errors,
             ], 400));
         }
@@ -99,7 +100,13 @@ final class QueryFilters
         if (! is_string($value)) {
             $errors[$param][] = $message;
         }
+    }
 
+    /**
+     * @param  array<string, list<string>>  $errors
+     */
+    private static function validateFilterParameter(Request $request, string $resourceKey, array &$errors): void
+    {
         $rules = ResourceQueryRules::filters($resourceKey);
         $filter = $request->query('filter');
         if ($filter !== null) {
@@ -134,13 +141,6 @@ final class QueryFilters
                     }
                 }
             }
-        }
-
-        if ($errors !== []) {
-            throw new HttpResponseException(response()->json([
-                'message' => __('app.api.invalid_query'),
-                'errors' => $errors,
-            ], 400));
         }
     }
 

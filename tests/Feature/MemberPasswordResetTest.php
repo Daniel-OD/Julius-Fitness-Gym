@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 
+use function Pest\Laravel\get;
+use function Pest\Laravel\post;
+
 it('renders member forgot password page', function (): void {
     get(route('member.password.request'))
         ->assertSuccessful()

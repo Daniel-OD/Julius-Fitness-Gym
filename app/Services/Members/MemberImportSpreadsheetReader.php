@@ -3,11 +3,14 @@
 namespace App\Services\Members;
 
 use App\Support\Members\MemberImportDataset;
+use DateTimeInterface;
 use InvalidArgumentException;
+use OpenSpout\Common\Entity\Cell;
 use OpenSpout\Reader\CSV\Options as CsvOptions;
 use OpenSpout\Reader\CSV\Reader as CsvReader;
 use OpenSpout\Reader\ReaderInterface;
 use OpenSpout\Reader\XLSX\Reader as XlsxReader;
+use OpenSpout\Reader\XLSX\Sheet as XlsxSheet;
 
 class MemberImportSpreadsheetReader
 {
@@ -40,20 +43,44 @@ class MemberImportSpreadsheetReader
 
         try {
             $rawRows = [];
+            $origins = [];
+            $skippedSheets = [];
+            $firstRow = null;
 
             foreach ($reader->getSheetIterator() as $sheet) {
+                $rowNumber = 0;
+                $isFirstSheetRow = true;
+
                 foreach ($sheet->getRowIterator() as $row) {
-                    $cells = [];
-                    foreach ($row->getCells() as $cell) {
-                        $value = $cell->getValue();
-                        $cells[] = is_string($value) || is_numeric($value)
-                            ? trim((string) $value)
-                            : '';
+                    $rowNumber++;
+                    $cells = array_map(
+                        fn (Cell $cell): string => $this->cellValue($cell),
+                        array_values($row->getCells()),
+                    );
+
+                    if (! $this->rowHasContent($cells)) {
+                        continue;
                     }
 
-                    if ($this->rowHasContent($cells)) {
-                        $rawRows[] = $cells;
+                    if ($isFirstSheetRow) {
+                        $isFirstSheetRow = false;
+
+                        if ($firstRow === null) {
+                            $firstRow = $this->headerKey($cells);
+                        } elseif ($this->headerKey($cells) === $firstRow) {
+                            continue;
+                        } else {
+                            $skippedSheets[] = $sheet->getName();
+
+                            break;
+                        }
                     }
+
+                    $rawRows[] = $cells;
+                    $origins[] = [
+                        'sheet' => $sheet instanceof XlsxSheet ? $sheet->getName() : '',
+                        'row' => $rowNumber,
+                    ];
 
                     if (count($rawRows) > self::MAX_ROWS) {
                         throw new InvalidArgumentException(__('app.settings.import.errors.too_many_rows', [
@@ -61,8 +88,6 @@ class MemberImportSpreadsheetReader
                         ]));
                     }
                 }
-
-                break;
             }
         } finally {
             $reader->close();
@@ -79,7 +104,7 @@ class MemberImportSpreadsheetReader
             $headers[] = __('app.settings.import.default_column', ['number' => $index + 1]);
         }
 
-        return new MemberImportDataset($headers, $rawRows);
+        return new MemberImportDataset($headers, $rawRows, $origins, $skippedSheets);
     }
 
     /**
@@ -113,6 +138,27 @@ class MemberImportSpreadsheetReader
         }
 
         return array_slice($dataset->rows, 1);
+    }
+
+    private function cellValue(Cell $cell): string
+    {
+        $value = $cell->getValue();
+
+        if ($value instanceof DateTimeInterface) {
+            return $value->format('Y-m-d');
+        }
+
+        return is_string($value) || is_numeric($value) ? trim((string) $value) : '';
+    }
+
+    /**
+     * Comparable form of a header row, ignoring case and trailing empty cells.
+     *
+     * @param  list<string>  $cells
+     */
+    private function headerKey(array $cells): string
+    {
+        return rtrim(implode('|', array_map(mb_strtolower(...), $cells)), '|');
     }
 
     private function createReader(string $extension): ReaderInterface

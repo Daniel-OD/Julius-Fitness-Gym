@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\Status;
 use App\Helpers\Helpers;
 use App\Observers\InvoiceObserver;
+use App\Services\Subscriptions\PendingSubscriptionActivator;
 use App\Support\AppConfig;
 use App\Support\Billing\InvoiceCalculator;
 use Carbon\Carbon;
@@ -55,6 +56,15 @@ class Invoice extends Model
 {
     /** @use HasFactory<InvoiceFactory> */
     use HasFactory, SoftDeletes;
+
+    /**
+     * Mirrors the database default, so the status is readable right after an invoice is created without one.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => 'issued',
+    ];
 
     protected $casts = [
         'date' => 'date',
@@ -128,6 +138,8 @@ class Invoice extends Model
             ]);
 
         $this->refresh();
+
+        app(PendingSubscriptionActivator::class)->activateIfSettled($this);
     }
 
     #[\Override]

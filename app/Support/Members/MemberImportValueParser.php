@@ -9,7 +9,7 @@ final class MemberImportValueParser
 {
     public function parseDate(?string $value): ?string
     {
-        if (! filled($value)) {
+        if (! filled($value) || preg_match('/\d/', $value) !== 1) {
             return null;
         }
 

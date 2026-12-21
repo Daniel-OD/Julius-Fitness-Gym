@@ -232,7 +232,9 @@ return [
     |
     */
 
-    'custom_permissions' => [],
+    'custom_permissions' => [
+        'Update:Settings',
+    ],
 
     /*
     |--------------------------------------------------------------------------

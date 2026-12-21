@@ -12,6 +12,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
+use function Pest\Laravel\getJson;
+use function Pest\Laravel\postJson;
+
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {

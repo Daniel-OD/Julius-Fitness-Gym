@@ -1,5 +1,9 @@
 <?php
 
+use function Pest\Laravel\assertGuest;
+use function Pest\Laravel\get;
+use function Pest\Laravel\post;
+
 test('public registration is disabled', function (): void {
     get('/register')->assertNotFound();
 });

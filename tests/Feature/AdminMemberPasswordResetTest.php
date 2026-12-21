@@ -6,6 +6,8 @@ use App\Models\Member;
 use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 
+use function Pest\Laravel\actingAs;
+
 it('admin can reset a member password from edit page', function (): void {
     Queue::fake();
 

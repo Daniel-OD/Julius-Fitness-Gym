@@ -32,7 +32,7 @@ class MarkSubscriptionsStatus extends Command
         if ($runAll || $runExpiredOnly) {
             $expiredCount = Subscription::query()
                 ->whereDate('end_date', '<', $today)
-                ->whereNotIn('status', ['expired', 'renewed'])
+                ->whereNotIn('status', ['expired', 'renewed', 'pending_payment'])
                 ->whereDoesntHave('renewals')
                 ->update(['status' => 'expired']);
 
@@ -42,7 +42,7 @@ class MarkSubscriptionsStatus extends Command
 
             $renewedCount = Subscription::query()
                 ->whereDate('end_date', '<', $today)
-                ->where('status', '!=', 'renewed')
+                ->whereNotIn('status', ['renewed', 'pending_payment'])
                 ->whereHas('renewals')
                 ->update(['status' => 'renewed']);
 
@@ -54,7 +54,7 @@ class MarkSubscriptionsStatus extends Command
         if ($runAll) {
             $upcomingCount = Subscription::query()
                 ->whereDate('start_date', '>', $today)
-                ->whereNotIn('status', ['renewed', 'upcoming'])
+                ->whereNotIn('status', ['renewed', 'upcoming', 'pending_payment'])
                 ->update(['status' => 'upcoming']);
 
             if ($upcomingCount > 0) {
@@ -66,7 +66,7 @@ class MarkSubscriptionsStatus extends Command
             $expiringCount = Subscription::query()
                 ->whereDate('start_date', '<=', $today)
                 ->whereBetween('end_date', [$today->toDateString(), $expiringThreshold->toDateString()])
-                ->whereNotIn('status', ['renewed', 'expiring', 'expired'])
+                ->whereNotIn('status', ['renewed', 'expiring', 'expired', 'pending_payment'])
                 ->update(['status' => 'expiring']);
 
             if ($expiringCount > 0) {
@@ -78,7 +78,7 @@ class MarkSubscriptionsStatus extends Command
             $ongoingCount = Subscription::query()
                 ->whereDate('start_date', '<=', $today)
                 ->whereDate('end_date', '>', $expiringThreshold)
-                ->whereNotIn('status', ['ongoing', 'expired', 'renewed'])
+                ->whereNotIn('status', ['ongoing', 'expired', 'renewed', 'pending_payment'])
                 ->update(['status' => 'ongoing']);
 
             if ($ongoingCount > 0) {

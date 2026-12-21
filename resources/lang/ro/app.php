@@ -115,6 +115,7 @@ return [
             'mail' => 'Trimitere email',
         ],
         'import' => [
+            'skipped_sheets' => 'Foi ignorate (antet diferit de prima foaie): :sheets',
             'steps_label' => 'Pași import',
             'step_upload' => 'Încarcă fișier',
             'step_mapping' => 'Mapare coloane',
@@ -322,7 +323,39 @@ return [
         ],
     ],
 
+    'invoices' => [
+        'missing' => [
+            'invoice_number' => 'Număr factură',
+            'invoice_date' => 'Data facturii',
+            'subscription' => 'Abonament',
+            'member' => 'Membru',
+            'total_amount' => 'Valoare totală',
+        ],
+        'error' => [
+            'title' => 'Factură indisponibilă',
+            'heading' => 'Factura nu poate fi generată',
+            'description' => 'Lipsesc unele date obligatorii.',
+            'missing' => 'Date lipsă',
+        ],
+        'pdf' => [
+            'title' => 'Factura :number',
+            'invoice_number' => 'Factura nr. :number',
+            'member_details' => 'Date membru',
+            'billing_cycle' => 'Perioada facturată',
+            'membership' => 'Abonament',
+            'membership_description' => 'Abonament la sală',
+            'subtotal' => 'Subtotal',
+            'total_paid' => 'Total achitat',
+            'total_due' => 'Total de plată',
+            'footer_tagline' => 'Îți mulțumim că te antrenezi cu noi · :domain',
+        ],
+    ],
+
     'fields' => [
+        'photo' => 'Fotografie',
+        'role' => 'Rol',
+        'password_confirmation' => 'Confirmă parola',
+        'duration' => 'Durată',
         'id' => 'ID',
         'code' => 'Cod',
         'name' => 'Nume',
@@ -410,6 +443,7 @@ return [
     ],
 
     'actions' => [
+        'back' => 'Înapoi',
         'new' => 'Nou',
         'save' => 'Salvează',
         'save_add_another' => 'Salvează și adaugă altul',
@@ -476,6 +510,9 @@ return [
         'set_password_intro' => 'Bine ai venit! Setează o parolă pentru contul tău.',
         'password_confirmation' => 'Confirmă parola',
         'set_password_button' => 'Setează parola și autentifică-te',
+        'set_password_request_intro' => 'Introdu adresa de email și îți trimitem un link pentru setarea parolei.',
+        'set_password_request_button' => 'Trimite-mi linkul',
+        'set_password_link_sent' => 'Dacă acest cont nu are încă parolă, am trimis un link de configurare pe email.',
         'back_to_login' => 'Înapoi la autentificare',
         'back_to_dashboard' => 'Înapoi',
         'show_qr' => 'Prezintă QR la intrare',
@@ -522,6 +559,7 @@ return [
     ],
 
     'placeholders' => [
+        'upload_photo' => 'Încarcă o fotografie',
         'dash' => '—',
         'na' => 'N/A',
         'example_full_name' => 'ex. Ion Popescu',
@@ -590,6 +628,10 @@ return [
     ],
 
     'notifications' => [
+        'user_inactivated' => 'Utilizator dezactivat',
+        'user_inactivated_body' => ':name nu se mai poate autentifica.',
+        'user_activated' => 'Utilizator activat',
+        'user_activated_body' => ':name se poate autentifica din nou.',
         'language_updated' => 'Limbă actualizată',
         'success' => 'Succes',
         'failed' => 'Eroare',
@@ -909,6 +951,7 @@ return [
             'register' => 'Creare cont',
             'register_subtitle' => 'Alătură-te Julius Fitness Gym.',
             'register_verify_hint' => 'După înregistrare vei primi un email de confirmare înainte de a accesa portalul.',
+            'contact_label' => 'Nr. Telefon',
             'create_account' => 'Crează cont',
             'already_registered' => 'Ai deja un cont?',
             'no_account' => 'Nu ai cont încă?',
@@ -951,6 +994,7 @@ return [
     ],
 
     'emails' => [
+        'remaining_due' => 'Rest de plată',
         'greeting' => 'Salut :name,',
         'there' => 'acolo',
         'reply_to_email' => 'Dacă ai întrebări, răspunde la acest email.',

@@ -94,30 +94,26 @@ class MemberImportSubscriptionProvisioner
     {
         $baseName = $planName ?? __('app.settings.import.default_plan_name', ['amount' => $amount]);
 
-        $existing = Plan::query()
-            ->where('name', $baseName)
-            ->where('amount', $amount)
-            ->where('days', $days)
-            ->first();
+        $candidates = [$baseName, "{$baseName} ({$amount})", "{$baseName} ({$amount}/{$days}d)"];
 
-        if ($existing !== null) {
-            return $existing;
-        }
+        for ($attempt = 0; ; $attempt++) {
+            $name = $candidates[$attempt] ?? "{$candidates[2]} #".($attempt - 1);
+            $existing = Plan::withTrashed()->where('name', $name)->first();
 
-        $name = $baseName;
-        if (Plan::query()->where('name', $name)->exists()) {
-            $name = "{$baseName} ({$amount})";
-        }
+            if ($existing === null) {
+                break;
+            }
 
-        if (Plan::query()->where('name', $name)->exists()) {
-            $name = "{$baseName} ({$amount}/{$days}d)";
+            if (! $existing->trashed() && (float) $existing->amount === $amount && (int) $existing->days === $days) {
+                return $existing;
+            }
         }
 
         $codeBase = Str::upper(Str::slug($name, '_'));
         $code = $codeBase;
         $suffix = 1;
 
-        while (Plan::query()->where('code', $code)->exists()) {
+        while (Plan::withTrashed()->where('code', $code)->exists()) {
             $code = "{$codeBase}_{$suffix}";
             $suffix++;
         }

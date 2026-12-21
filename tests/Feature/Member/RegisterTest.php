@@ -6,6 +6,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\assertAuthenticatedAs;
+use function Pest\Laravel\assertDatabaseHas;
+use function Pest\Laravel\get;
+use function Pest\Laravel\post;
+
 uses(RefreshDatabase::class);
 
 it('shows the register page', function (): void {
@@ -26,6 +32,26 @@ it('registers a new member with valid data', function (): void {
 
     assertDatabaseHas('members', ['email' => 'test@example.com']);
     assertAuthenticatedAs(Member::where('email', 'test@example.com')->first(), 'member');
+});
+
+it('shows the phone number label on the register page', function (): void {
+    get(route('member.register'))
+        ->assertOk()
+        ->assertSee(__('app.member.auth.contact_label'));
+});
+
+it('flashes a status message after registration that is displayed on the verify-email page', function (): void {
+    post(route('member.register'), [
+        'name' => 'Test Member',
+        'email' => 'test@example.com',
+        'contact' => '0712345678',
+        'password' => 'password123',
+        'password_confirmation' => 'password123',
+    ])->assertSessionHas('status', __('app.member.auth.verify_before_continue'));
+
+    get(route('member.verify-email'))
+        ->assertOk()
+        ->assertSee(__('app.member.auth.verify_before_continue'));
 });
 
 it('rejects duplicate email on registration', function (): void {
@@ -78,6 +104,28 @@ it('verifies account via signed link', function (): void {
         now()->addMinutes(60),
         ['id' => $member->id, 'hash' => sha1((string) $member->email)]
     );
+
+    actingAs($member, 'member')
+        ->get($url)
+        ->assertRedirect(route('member.dashboard'));
+
+    expect($member->fresh()->hasVerifiedEmail())->toBeTrue();
+});
+
+it('verifies account via the link sent in the notification', function (): void {
+    Notification::fake();
+
+    $member = Member::factory()->create([
+        'password' => 'password',
+        'email_verified_at' => null,
+    ]);
+
+    $member->sendEmailVerificationNotification();
+
+    $url = Notification::sent($member, MemberVerifyEmailNotification::class)
+        ->first()
+        ->toMail($member)
+        ->actionUrl;
 
     actingAs($member, 'member')
         ->get($url)

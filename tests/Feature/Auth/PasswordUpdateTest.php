@@ -3,6 +3,8 @@
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
+use function Pest\Laravel\actingAs;
+
 test('password can be updated', function (): void {
     $user = User::factory()->create();
 

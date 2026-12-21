@@ -4,12 +4,14 @@ use App\Http\Controllers\Auth\GithubAuthController;
 use App\Http\Controllers\CheckinController;
 use App\Http\Controllers\ClientPortalController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\Member\AuthController as MemberAuthController;
 use App\Http\Controllers\Member\DashboardController as MemberDashboardController;
 use App\Http\Controllers\Member\ForgotPasswordController;
 use App\Http\Controllers\Member\InvoiceController as MemberInvoiceController;
 use App\Http\Controllers\Member\PasswordController as MemberPasswordController;
 use App\Http\Controllers\Member\QrController as MemberQrController;
+use App\Http\Controllers\Member\SetPasswordController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\MemberImportDownloadController;
 use App\Http\Controllers\ProfileController;
@@ -54,8 +56,14 @@ Route::prefix('member')->group(function (): void {
         Route::get('login', [MemberAuthController::class, 'showLogin'])->name('member.login');
         Route::post('login', [MemberAuthController::class, 'login']);
 
-        Route::get('set-password', [MemberAuthController::class, 'showSetPassword'])->name('member.set-password');
-        Route::post('set-password', [MemberAuthController::class, 'setPassword'])->name('member.set-password.store');
+        Route::get('set-password', [SetPasswordController::class, 'create'])->name('member.set-password');
+        Route::post('set-password', [SetPasswordController::class, 'send'])
+            ->middleware('throttle:6,1')
+            ->name('member.set-password.send');
+        Route::middleware(['signed', 'throttle:12,1'])->group(function (): void {
+            Route::get('set-password/{member}', [SetPasswordController::class, 'edit'])->name('member.set-password.confirm');
+            Route::post('set-password/{member}', [SetPasswordController::class, 'store'])->name('member.set-password.store');
+        });
 
         Route::get('forgot-password', [ForgotPasswordController::class, 'create'])->name('member.password.request');
         Route::post('forgot-password', [ForgotPasswordController::class, 'store'])
@@ -99,8 +107,11 @@ Route::middleware('auth')->group(function () {
     Route::get('members/import/errors/{token}', [MemberImportDownloadController::class, 'errorReport'])
         ->name('members.import.errors');
 
-    Route::get('members/{member}/qr', [MemberController::class, 'qr'])->name('web.members.qr');
-    Route::get('members/{member}/qr/download', [MemberController::class, 'qrDownload'])->name('web.members.qr.download');
+    Route::get('members/{member}/qr', [MemberController::class, 'qr'])->can('view', 'member')->name('web.members.qr');
+    Route::get('members/{member}/qr/download', [MemberController::class, 'qrDownload'])->can('view', 'member')->name('web.members.qr.download');
+
+    Route::get('invoices/{invoice}/preview', [InvoiceController::class, 'preview'])->name('invoices.preview');
+    Route::get('invoices/{invoice}/download', [InvoiceController::class, 'download'])->name('invoices.download');
 });
 
 require __DIR__.'/auth.php';

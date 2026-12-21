@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
+use function Pest\Laravel\getJson;
+
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {

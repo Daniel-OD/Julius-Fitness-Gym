@@ -2,6 +2,9 @@
 
 use App\Models\User;
 
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\assertGuest;
+
 test('profile page is displayed', function (): void {
     $user = User::factory()->create();
 
@@ -26,9 +29,9 @@ test('profile information can be updated', function (): void {
 
     $user->refresh();
 
-    assertSame('Test User', $user->name);
-    assertSame('test@example.com', $user->email);
-    assertNull($user->email_verified_at);
+    expect($user->name)->toBe('Test User');
+    expect($user->email)->toBe('test@example.com');
+    expect($user->email_verified_at)->toBeNull();
 });
 
 test('email verification status is unchanged when the email address is unchanged', function (): void {
@@ -44,7 +47,7 @@ test('email verification status is unchanged when the email address is unchanged
         ->assertSessionHasNoErrors()
         ->assertRedirect('/profile');
 
-    assertNotNull($user->refresh()->email_verified_at);
+    expect($user->refresh()->email_verified_at)->not->toBeNull();
 });
 
 test('user can delete their account', function (): void {
@@ -60,7 +63,7 @@ test('user can delete their account', function (): void {
         ->assertRedirect('/');
 
     assertGuest();
-    assertNotNull($user->fresh()->deleted_at);
+    expect($user->fresh()->deleted_at)->not->toBeNull();
 });
 
 test('correct password must be provided to delete account', function (): void {
@@ -76,5 +79,5 @@ test('correct password must be provided to delete account', function (): void {
         ->assertSessionHasErrorsIn('userDeletion', 'password')
         ->assertRedirect('/profile');
 
-    assertNotNull($user->fresh());
+    expect($user->fresh())->not->toBeNull();
 });

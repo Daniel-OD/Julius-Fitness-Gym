@@ -4,6 +4,10 @@ use App\Filament\Auth\Login;
 use App\Models\User;
 use Livewire\Livewire;
 
+use function Pest\Laravel\assertGuest;
+use function Pest\Laravel\get;
+use function Pest\Laravel\post;
+
 test('staff login page is available at staff login', function (): void {
     get('/staff/login')->assertSuccessful();
 });

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Status;
+use App\Filament\Auth\ForcePasswordChange;
 use App\Filament\Auth\Login;
 use Database\Factories\UserFactory;
 use Filament\Facades\Filament;
@@ -123,12 +124,22 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
 
     public function canAccessPanel(Panel $panel): bool
     {
+        if ($this->isDeactivated()) {
+            return false;
+        }
+
         if (request()->attributes->get(Login::RELAXED_PANEL_ACCESS_ATTRIBUTE)) {
             return $this->canAccessAnyFilamentPanel();
         }
 
         if ($this->hasRole('super_admin') || $this->hasRole('owner')) {
             return true;
+        }
+
+        // Portal clients only ever reach a panel to replace their temporary password:
+        // RequirePasswordChange sends every other panel page to that form.
+        if ($this->isClientOnly()) {
+            return (bool) $this->must_change_password;
         }
 
         if ($this->isEmployeeOnly()) {
@@ -140,7 +151,12 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
 
     public function canAccessAnyFilamentPanel(): bool
     {
-        return $this->roles()->exists();
+        return ! $this->isDeactivated() && $this->roles()->exists();
+    }
+
+    public function isDeactivated(): bool
+    {
+        return $this->status === Status::Inactive;
     }
 
     public function isEmployeeOnly(): bool
@@ -161,11 +177,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
 
     public function isClientOnly(): bool
     {
-        if ($this->isAdministrator() || $this->isEmployeeOnly()) {
-            return false;
-        }
-
-        return $this->hasRole('client');
+        return $this->hasRole('client') && $this->roles->where('name', '!=', 'client')->isEmpty();
     }
 
     /**
@@ -241,6 +253,10 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
             return 'office';
         }
 
+        if ($this->isClientOnly()) {
+            return 'admin';
+        }
+
         if ($loginPanelId === 'office') {
             return 'office';
         }
@@ -250,6 +266,12 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
 
     public function postLoginUrl(?string $loginPanelId = null): string
     {
+        if ($this->isClientOnly()) {
+            return $this->must_change_password
+                ? ForcePasswordChange::getUrl(panel: $this->postLoginPanelId($loginPanelId))
+                : route('client.dashboard');
+        }
+
         return Filament::getPanel($this->postLoginPanelId($loginPanelId))->getUrl();
     }
 }

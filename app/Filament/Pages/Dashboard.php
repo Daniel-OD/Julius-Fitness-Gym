@@ -31,11 +31,23 @@ use Illuminate\Contracts\View\View;
  */
 class Dashboard extends \Filament\Pages\Dashboard
 {
-    use HasFilters;
+    use HasFilters {
+        mountHasFilters as mountPageFilters;
+    }
 
     protected static string $routePath = 'dashboard';
 
     protected static ?string $title = null;
+
+    /**
+     * Set the default range during mount: the header select binds to
+     * `filters.period` on first render, so it has to exist by then.
+     */
+    public function mountHasFilters(): void
+    {
+        $this->mountPageFilters();
+        $this->ensureDefaultFilters();
+    }
 
     /**
      * Get the dashboard page title.
@@ -196,9 +208,6 @@ class Dashboard extends \Filament\Pages\Dashboard
 
     /**
      * Initialize the filters for first-time visits where there is no persisted state.
-     *
-     * This is called from the header view using `wire:init`, so the select field
-     * always has a valid value without relying on mount-ordering details.
      */
     public function ensureDefaultFilters(): void
     {

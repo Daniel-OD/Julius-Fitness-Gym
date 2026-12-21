@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\Users\Schemas;
 
 use App\Helpers\Helpers;
+use App\Models\User;
+use App\Services\Users\RoleAssignmentGuard;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
@@ -12,6 +14,7 @@ use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 
 class UserForm
@@ -82,7 +85,12 @@ class UserForm
                                     ->label(__('app.fields.dob')),
                                 Select::make('role')
                                     ->label(__('app.fields.role'))
-                                    ->relationship('roles', 'name')
+                                    ->relationship(
+                                        'roles',
+                                        'name',
+                                        fn (Builder $query): Builder => $query->whereKey(self::assignableRoleIds()),
+                                    )
+                                    ->in(fn (): array => self::assignableRoleIds())
                                     ->getOptionLabelFromRecordUsing(
                                         fn ($record): string => Str::headline($record->name)
                                     ),
@@ -142,5 +150,15 @@ class UserForm
                             ])->columns(4),
                     ]),
             ]);
+    }
+
+    /**
+     * @return list<int>
+     */
+    private static function assignableRoleIds(): array
+    {
+        $actor = auth()->user();
+
+        return $actor instanceof User ? app(RoleAssignmentGuard::class)->assignableRoleIds($actor) : [];
     }
 }
