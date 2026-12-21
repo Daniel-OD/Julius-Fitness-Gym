@@ -41,15 +41,17 @@ jobs:
       - name: Deploy pe juliusgym-test
         env:
           SSH_KEY: ${{ secrets.JULIUSGYM_TEST_DEPLOY_KEY }}
+          # CT 111 moved from 192.168.1.110 to .116 (checked 2026-12-21).
+          TEST_HOST: 192.168.1.116
         run: |
           mkdir -p ~/.ssh
           echo "$SSH_KEY" > ~/.ssh/prod_deploy_key
           chmod 600 ~/.ssh/prod_deploy_key
-          ssh-keyscan -H 192.168.1.110 >> ~/.ssh/known_hosts 2>/dev/null
+          ssh-keyscan -H "$TEST_HOST" >> ~/.ssh/known_hosts 2>/dev/null
 
           set +e
           ssh -o BatchMode=yes -o ConnectTimeout=10 \
-            -i ~/.ssh/prod_deploy_key deploy@192.168.1.110 'deploy' \
+            -i ~/.ssh/prod_deploy_key deploy@"$TEST_HOST" 'deploy' \
             | tee deploy_output.log
           EXIT_CODE=${PIPESTATUS[0]}
           set -e
