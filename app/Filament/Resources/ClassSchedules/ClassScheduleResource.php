@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ClassSchedules;
 
+use App\Filament\Concerns\BelongsToModule;
 use App\Filament\Resources\ClassSchedules\Pages\ListClassSchedules;
 use App\Filament\Resources\ClassSchedules\RelationManagers\ClassBookingsRelationManager;
 use App\Filament\Resources\ClassSchedules\Tables\ClassScheduleTable;
@@ -15,6 +16,13 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 /** @extends resource<ClassSchedule> */
 class ClassScheduleResource extends Resource
 {
+    use BelongsToModule;
+
+    public static function module(): string
+    {
+        return 'classes';
+    }
+
     protected static ?string $model = ClassSchedule::class;
 
     #[\Override]

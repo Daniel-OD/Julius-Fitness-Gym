@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ClassBookings;
 
+use App\Filament\Concerns\BelongsToModule;
 use App\Filament\Resources\ClassBookings\Pages\ListClassBookings;
 use App\Filament\Resources\ClassBookings\Tables\ClassBookingTable;
 use App\Models\ClassBooking;
@@ -14,6 +15,13 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 /** @extends resource<ClassBooking> */
 class ClassBookingResource extends Resource
 {
+    use BelongsToModule;
+
+    public static function module(): string
+    {
+        return 'classes';
+    }
+
     protected static ?string $model = ClassBooking::class;
 
     #[\Override]

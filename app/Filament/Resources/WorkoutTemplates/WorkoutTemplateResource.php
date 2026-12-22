@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\WorkoutTemplates;
 
+use App\Filament\Concerns\BelongsToModule;
 use App\Filament\Resources\WorkoutTemplates\Pages\CreateWorkoutTemplate;
 use App\Filament\Resources\WorkoutTemplates\Pages\EditWorkoutTemplate;
 use App\Filament\Resources\WorkoutTemplates\Pages\ListWorkoutTemplates;
@@ -15,6 +16,13 @@ use Filament\Tables\Table;
 
 class WorkoutTemplateResource extends Resource
 {
+    use BelongsToModule;
+
+    public static function module(): string
+    {
+        return 'fitness';
+    }
+
     protected static ?string $model = WorkoutTemplate::class;
 
     protected static ?string $recordTitleAttribute = 'name';

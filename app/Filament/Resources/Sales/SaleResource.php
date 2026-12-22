@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Sales;
 
+use App\Filament\Concerns\BelongsToModule;
 use App\Filament\Resources\Sales\Pages\CreateSale;
 use App\Filament\Resources\Sales\Pages\ListSales;
 use App\Filament\Resources\Sales\Schemas\SaleForm;
@@ -16,6 +17,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class SaleResource extends Resource
 {
+    use BelongsToModule;
+
+    public static function module(): string
+    {
+        return 'shop';
+    }
+
     protected static ?string $model = Sale::class;
 
     protected static ?string $recordTitleAttribute = 'id';

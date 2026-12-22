@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\MemberWorkoutPlans;
 
+use App\Filament\Concerns\BelongsToModule;
 use App\Filament\Resources\MemberWorkoutPlans\Pages\CreateMemberWorkoutPlan;
 use App\Filament\Resources\MemberWorkoutPlans\Pages\ListMemberWorkoutPlans;
 use App\Filament\Resources\MemberWorkoutPlans\Schemas\MemberWorkoutPlanForm;
@@ -16,6 +17,13 @@ use Illuminate\Database\Eloquent\Builder;
 
 class MemberWorkoutPlanResource extends Resource
 {
+    use BelongsToModule;
+
+    public static function module(): string
+    {
+        return 'fitness';
+    }
+
     protected static ?string $model = MemberWorkoutPlan::class;
 
     protected static ?string $recordTitleAttribute = 'name';

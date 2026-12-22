@@ -9,12 +9,14 @@ use App\Services\JsonSequenceRepository;
 use App\Services\JsonSettingsRepository;
 use App\Support\FilamentSession;
 use App\Support\MailConfigurator;
+use App\Support\Modules;
 use App\Support\Studio;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse as LoginResponseContract;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Console\AboutCommand;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
@@ -34,6 +36,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Blade::if('module', fn (string $key): bool => Modules::enabled($key));
+
         if (! $this->app->environment('local', 'testing')
             && str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceHttps();

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\GymClasses;
 
+use App\Filament\Concerns\BelongsToModule;
 use App\Filament\Resources\GymClasses\Pages\CreateGymClass;
 use App\Filament\Resources\GymClasses\Pages\EditGymClass;
 use App\Filament\Resources\GymClasses\Pages\ListGymClasses;
@@ -18,6 +19,13 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 /** @extends resource<GymClass> */
 class GymClassResource extends Resource
 {
+    use BelongsToModule;
+
+    public static function module(): string
+    {
+        return 'classes';
+    }
+
     protected static ?string $model = GymClass::class;
 
     protected static ?string $recordTitleAttribute = 'name';

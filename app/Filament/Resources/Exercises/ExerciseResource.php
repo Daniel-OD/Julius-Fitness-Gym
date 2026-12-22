@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Exercises;
 
+use App\Filament\Concerns\BelongsToModule;
 use App\Filament\Resources\Exercises\Pages\ListExercises;
 use App\Filament\Resources\Exercises\Schemas\ExerciseForm;
 use App\Filament\Resources\Exercises\Tables\ExerciseTable;
@@ -14,6 +15,13 @@ use Filament\Tables\Table;
 
 class ExerciseResource extends Resource
 {
+    use BelongsToModule;
+
+    public static function module(): string
+    {
+        return 'fitness';
+    }
+
     protected static ?string $model = Exercise::class;
 
     protected static ?string $recordTitleAttribute = 'name';

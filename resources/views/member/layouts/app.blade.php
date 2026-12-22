@@ -9,18 +9,22 @@
 
     $navItems = [
         ['route' => 'member.dashboard', 'active' => 'member.dashboard', 'icon' => 'home', 'label' => __('app.member_ui.nav.home')],
-        ['route' => 'member.classes.index', 'active' => 'member.classes.*', 'icon' => 'calendar', 'label' => __('app.member_ui.nav.classes')],
+        ['module' => 'classes', 'route' => 'member.classes.index', 'active' => 'member.classes.*', 'icon' => 'calendar', 'label' => __('app.member_ui.nav.classes')],
         ['route' => 'member.qr.show', 'active' => 'member.qr.*', 'icon' => 'qr', 'label' => __('app.member_ui.nav.qr')],
-        ['route' => 'member.shop.index', 'active' => 'member.shop.*', 'icon' => 'bag', 'label' => __('app.shop.member_shop_title')],
-        ['route' => 'member.fitness.workout-plan', 'active' => 'member.fitness.*', 'icon' => 'dumbbell', 'label' => __('app.member_ui.nav.fitness')],
+        ['module' => 'shop', 'route' => 'member.shop.index', 'active' => 'member.shop.*', 'icon' => 'bag', 'label' => __('app.shop.member_shop_title')],
+        ['module' => 'fitness', 'route' => 'member.fitness.workout-plan', 'active' => 'member.fitness.*', 'icon' => 'dumbbell', 'label' => __('app.member_ui.nav.fitness')],
     ];
 
     $menuItems = [
         ['href' => route('member.dashboard').'#invoices', 'icon' => 'receipt', 'label' => __('app.resources.invoices.plural')],
-        ['href' => route('member.shop.orders'), 'icon' => 'bag', 'label' => __('app.member_ui.shop.my_orders')],
+        ['module' => 'shop', 'href' => route('member.shop.orders'), 'icon' => 'bag', 'label' => __('app.member_ui.shop.my_orders')],
         ['href' => route('member.plans'), 'icon' => 'ticket', 'label' => __('app.member_ui.nav.plans')],
         ['href' => route('member.password.edit'), 'icon' => 'lock', 'label' => __('app.member_portal.change_password_link')],
     ];
+
+    $isOn = fn (array $item): bool => ! isset($item['module']) || \App\Support\Modules::enabled($item['module']);
+    $navItems = array_values(array_filter($navItems, $isOn));
+    $menuItems = array_values(array_filter($menuItems, $isOn));
 @endphp
 
 <!DOCTYPE html>

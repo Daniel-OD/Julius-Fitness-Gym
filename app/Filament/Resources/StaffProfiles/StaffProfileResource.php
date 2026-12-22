@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\StaffProfiles;
 
+use App\Filament\Concerns\BelongsToModule;
 use App\Filament\Resources\StaffProfiles\Pages\EditStaffProfile;
 use App\Filament\Resources\StaffProfiles\Pages\ListStaffProfiles;
 use App\Filament\Resources\StaffProfiles\Pages\ViewStaffProfile;
@@ -16,6 +17,13 @@ use Filament\Tables\Table;
 
 class StaffProfileResource extends Resource
 {
+    use BelongsToModule;
+
+    public static function module(): string
+    {
+        return 'hr';
+    }
+
     protected static ?string $model = StaffProfile::class;
 
     protected static ?string $recordTitleAttribute = 'employee_code';

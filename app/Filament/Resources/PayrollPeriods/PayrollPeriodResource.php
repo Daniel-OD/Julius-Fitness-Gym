@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\PayrollPeriods;
 
+use App\Filament\Concerns\BelongsToModule;
 use App\Filament\Resources\PayrollPeriods\Pages\ListPayrollPeriods;
 use App\Filament\Resources\PayrollPeriods\Pages\ViewPayrollPeriod;
 use App\Filament\Resources\PayrollPeriods\RelationManagers\PayrollItemsRelationManager;
@@ -14,6 +15,13 @@ use Filament\Tables\Table;
 
 class PayrollPeriodResource extends Resource
 {
+    use BelongsToModule;
+
+    public static function module(): string
+    {
+        return 'hr';
+    }
+
     protected static ?string $model = PayrollPeriod::class;
 
     protected static ?string $recordTitleAttribute = 'id';

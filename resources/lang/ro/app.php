@@ -258,6 +258,30 @@ return [
             'backup' => 'Backup',
             'mail' => 'Trimitere email',
             'whatsapp' => 'WhatsApp',
+            'modules' => 'Module',
+        ],
+        'modules' => [
+            'intro' => 'Pornește doar ce folosește sala. Un modul oprit dispare din meniu; datele lui rămân.',
+            'hr' => [
+                'label' => 'Angajați și salarizare',
+                'help' => 'Ture, pontaj, concedii, state de plată.',
+            ],
+            'shop' => [
+                'label' => 'Magazin și stoc',
+                'help' => 'Produse, vânzări, mișcări de stoc.',
+            ],
+            'fitness' => [
+                'label' => 'Antrenamente și nutriție',
+                'help' => 'Exerciții, planuri de antrenament și alimentare.',
+            ],
+            'classes' => [
+                'label' => 'Clase de grup',
+                'help' => 'Orar și rezervări.',
+            ],
+            'leads' => [
+                'label' => 'Solicitări',
+                'help' => 'Persoane interesate și follow-up.',
+            ],
         ],
         'import' => [
             'steps_label' => 'Pași import',

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\StockMovements;
 
+use App\Filament\Concerns\BelongsToModule;
 use App\Filament\Resources\StockMovements\Pages\ListStockMovements;
 use App\Filament\Resources\StockMovements\Tables\StockMovementTable;
 use App\Models\StockMovement;
@@ -11,6 +12,13 @@ use Filament\Tables\Table;
 
 class StockMovementResource extends Resource
 {
+    use BelongsToModule;
+
+    public static function module(): string
+    {
+        return 'shop';
+    }
+
     protected static ?string $model = StockMovement::class;
 
     protected static ?string $recordTitleAttribute = 'id';

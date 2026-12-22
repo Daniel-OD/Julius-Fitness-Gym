@@ -8,6 +8,7 @@ use App\Mail\TestMailConfigurationMail;
 use App\Models\User;
 use App\Services\WhatsAppService;
 use App\Support\MailConfigurator;
+use App\Support\Modules;
 use App\Support\OpeningHours;
 use Carbon\Carbon;
 use Filament\Actions\Action;
@@ -31,6 +32,7 @@ use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Artisan;
@@ -108,6 +110,7 @@ class Settings extends Page implements HasForms
         $mail['resend_api_key'] = '';
         $mail['smtp_password'] = '';
         $settings['mail'] = $mail;
+        $settings['modules'] = Modules::all();
 
         return $settings;
     }
@@ -144,6 +147,7 @@ class Settings extends Page implements HasForms
                     $this->expensesTab(),
                     $this->subscriptionsTab(),
                     $this->importTab(),
+                    $this->modulesTab(),
                     $this->backupTab(),
                 ]),
         ];
@@ -665,6 +669,24 @@ class Settings extends Page implements HasForms
                                 ->maxLength(10),
                         ]),
                 ]);
+    }
+
+    /**
+     * Modules Tab Schema: switches for the optional gym modules.
+     */
+    private function modulesTab(): Tab
+    {
+        return Tab::make(__('app.settings.tabs.modules'))->icon('heroicon-m-squares-plus')
+            ->id('modules')
+            ->schema([
+                Text::make(__('app.settings.modules.intro')),
+                ...array_map(
+                    fn (string $key): Toggle => Toggle::make("modules.{$key}")
+                        ->label(__("app.settings.modules.{$key}.label"))
+                        ->helperText(__("app.settings.modules.{$key}.help")),
+                    Modules::KEYS,
+                ),
+            ]);
     }
 
     /**

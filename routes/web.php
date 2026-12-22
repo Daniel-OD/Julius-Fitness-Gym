@@ -45,7 +45,7 @@ Route::post('/checkin/{qrToken}/checkout', [CheckinController::class, 'checkout'
     ->middleware('throttle:60,1');
 
 // Staff attendance QR: the owner must be signed in, and only a POST records.
-Route::middleware(['auth', 'throttle:60,1'])->group(function (): void {
+Route::middleware(['auth', 'module:hr', 'throttle:60,1'])->group(function (): void {
     Route::get('/staff/checkin/{token}', [StaffCheckinController::class, 'show'])
         ->name('staff.checkin.scan');
     Route::post('/staff/checkin/{token}', [StaffCheckinController::class, 'store'])
@@ -98,20 +98,26 @@ Route::prefix('member')->group(function (): void {
         Route::get('qr', [MemberQrController::class, 'show'])->name('member.qr.show');
         Route::get('qr/download', [MemberQrController::class, 'download'])->name('member.qr.download');
         Route::get('invoices/{invoice}/pdf', [MemberInvoiceController::class, 'pdf'])->name('member.invoices.pdf');
-        Route::get('shop', [MemberShopController::class, 'index'])->name('member.shop.index');
-        Route::post('shop/cart', [MemberShopController::class, 'addToCart'])->name('member.shop.cart.add');
-        Route::delete('shop/cart/{productId}', [MemberShopController::class, 'removeFromCart'])->name('member.shop.cart.remove');
-        Route::post('shop/checkout', [MemberShopController::class, 'checkout'])->name('member.shop.checkout');
-        Route::get('shop/orders', [MemberShopController::class, 'orders'])->name('member.shop.orders');
-        Route::get('classes', [MemberClassController::class, 'index'])->name('member.classes.index');
-        Route::post('classes/book', [MemberClassController::class, 'book'])->name('member.classes.book');
-        Route::delete('classes/bookings/{booking}', [MemberClassController::class, 'cancel'])->name('member.classes.cancel');
-        Route::get('classes/my-bookings', [MemberClassController::class, 'myBookings'])->name('member.classes.my-bookings');
-        Route::get('fitness/workout', [MemberFitnessController::class, 'workoutPlan'])->name('member.fitness.workout-plan');
-        Route::post('fitness/workout/log', [MemberFitnessController::class, 'logWorkout'])->name('member.fitness.workout.log');
-        Route::get('fitness/nutrition', [MemberFitnessController::class, 'nutritionPlan'])->name('member.fitness.nutrition-plan');
-        Route::get('fitness/food-log', [MemberFitnessController::class, 'foodLog'])->name('member.fitness.food-log');
-        Route::post('fitness/food-log', [MemberFitnessController::class, 'storeFoodLog'])->name('member.fitness.food-log.store');
+        Route::middleware('module:shop')->group(function (): void {
+            Route::get('shop', [MemberShopController::class, 'index'])->name('member.shop.index');
+            Route::post('shop/cart', [MemberShopController::class, 'addToCart'])->name('member.shop.cart.add');
+            Route::delete('shop/cart/{productId}', [MemberShopController::class, 'removeFromCart'])->name('member.shop.cart.remove');
+            Route::post('shop/checkout', [MemberShopController::class, 'checkout'])->name('member.shop.checkout');
+            Route::get('shop/orders', [MemberShopController::class, 'orders'])->name('member.shop.orders');
+        });
+        Route::middleware('module:classes')->group(function (): void {
+            Route::get('classes', [MemberClassController::class, 'index'])->name('member.classes.index');
+            Route::post('classes/book', [MemberClassController::class, 'book'])->name('member.classes.book');
+            Route::delete('classes/bookings/{booking}', [MemberClassController::class, 'cancel'])->name('member.classes.cancel');
+            Route::get('classes/my-bookings', [MemberClassController::class, 'myBookings'])->name('member.classes.my-bookings');
+        });
+        Route::middleware('module:fitness')->group(function (): void {
+            Route::get('fitness/workout', [MemberFitnessController::class, 'workoutPlan'])->name('member.fitness.workout-plan');
+            Route::post('fitness/workout/log', [MemberFitnessController::class, 'logWorkout'])->name('member.fitness.workout.log');
+            Route::get('fitness/nutrition', [MemberFitnessController::class, 'nutritionPlan'])->name('member.fitness.nutrition-plan');
+            Route::get('fitness/food-log', [MemberFitnessController::class, 'foodLog'])->name('member.fitness.food-log');
+            Route::post('fitness/food-log', [MemberFitnessController::class, 'storeFoodLog'])->name('member.fitness.food-log.store');
+        });
         Route::get('password', [MemberPasswordController::class, 'edit'])->name('member.password.edit');
         Route::put('password', [MemberPasswordController::class, 'update'])->name('member.password.update');
     });
