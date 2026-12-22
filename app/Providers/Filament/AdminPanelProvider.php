@@ -242,13 +242,6 @@ class AdminPanelProvider extends PanelProvider
         ];
 
         $groups = array_values(array_filter([
-            $panel === 'admin'
-                ? $this->makeNavigationGroup(
-                    __('app.navigation.quick_actions'),
-                    'heroicon-o-bolt',
-                    $this->quickActionsNavigationItems(),
-                )
-                : null,
             $this->makeNavigationGroup(
                 __('app.navigation.quick_actions'),
                 'heroicon-o-bolt',

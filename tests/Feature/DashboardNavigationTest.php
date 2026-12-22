@@ -120,3 +120,14 @@ it('client role seeder is idempotent', function (): void {
 
     expect(Role::where('name', 'client')->count())->toBe(1);
 });
+
+it('shows the quick actions group only once in the admin navigation', function (): void {
+    $user = dashboardNavUser('super_admin');
+
+    $html = actingAs($user)
+        ->get(route('filament.admin.pages.dashboard'))
+        ->assertSuccessful()
+        ->getContent();
+
+    expect(substr_count($html, 'data-group-label="'.__('app.navigation.quick_actions').'"'))->toBe(1);
+});
