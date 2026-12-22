@@ -5,6 +5,7 @@ namespace App\Filament\Widgets\Shop;
 use App\Filament\Resources\Products\ProductResource;
 use App\Helpers\Helpers;
 use App\Models\Product;
+use App\Support\Modules;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
@@ -12,6 +13,11 @@ use Illuminate\Database\Eloquent\Builder;
 
 class LowStockProductsWidget extends TableWidget
 {
+    public static function canView(): bool
+    {
+        return Modules::enabled('shop');
+    }
+
     protected static ?int $sort = -33;
 
     protected static ?string $heading = null;

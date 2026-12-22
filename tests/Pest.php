@@ -1,5 +1,6 @@
 <?php
 
+use App\Helpers\Helpers;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Assert;
@@ -222,4 +223,17 @@ if (! function_exists('withSession')) {
     {
         return Pest\Laravel\withSession(...$args);
     }
+}
+
+/**
+ * Merge module switches into the in-memory test settings.
+ *
+ * @param  array<string, mixed>  $states
+ */
+function setModules(array $states): void
+{
+    $settings = Helpers::getSettings();
+    $settings['modules'] = $states;
+
+    Helpers::setTestSettingsOverride($settings);
 }

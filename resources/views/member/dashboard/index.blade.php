@@ -25,11 +25,13 @@
     $showRenew = $activeSubscription === null || $daysRemaining <= 7;
 
     $shortcuts = [
-        ['href' => route('member.classes.index'), 'icon' => 'calendar', 'label' => __('app.member_ui.dashboard.book_class')],
-        ['href' => route('member.fitness.workout-plan'), 'icon' => 'dumbbell', 'label' => __('app.fitness.my_workout_plan')],
-        ['href' => route('member.shop.index'), 'icon' => 'bag', 'label' => __('app.shop.member_shop_title')],
+        ['module' => 'classes', 'href' => route('member.classes.index'), 'icon' => 'calendar', 'label' => __('app.member_ui.dashboard.book_class')],
+        ['module' => 'fitness', 'href' => route('member.fitness.workout-plan'), 'icon' => 'dumbbell', 'label' => __('app.fitness.my_workout_plan')],
+        ['module' => 'shop', 'href' => route('member.shop.index'), 'icon' => 'bag', 'label' => __('app.shop.member_shop_title')],
         ['href' => route('member.password.edit'), 'icon' => 'lock', 'label' => __('app.member_portal.change_password_link')],
     ];
+
+    $shortcuts = array_values(array_filter($shortcuts, fn (array $item): bool => ! isset($item['module']) || \App\Support\Modules::enabled($item['module'])));
 @endphp
 
 @extends('member.layouts.app')
@@ -126,6 +128,7 @@
         </div>
 
         <div class="space-y-4 lg:col-span-2 lg:space-y-6">
+            @module('classes')
             <x-member.card :title="__('app.member_ui.dashboard.next_class')">
                 @if ($nextBooking)
                     <p class="font-[Archivo] text-lg font-extrabold">{{ $nextBooking->schedule->gymClass->name }}</p>
@@ -145,6 +148,7 @@
                     </x-member.button>
                 @endif
             </x-member.card>
+            @endmodule
 
             <nav aria-label="{{ __('app.member_ui.dashboard.shortcuts') }}" class="hidden lg:block">
                 @include('member.dashboard.shortcuts')

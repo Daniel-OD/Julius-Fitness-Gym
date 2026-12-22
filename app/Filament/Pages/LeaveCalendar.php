@@ -3,14 +3,23 @@
 namespace App\Filament\Pages;
 
 use App\Enums\LeaveStatus;
+use App\Filament\Concerns\BelongsToModule;
 use App\Models\Leave;
 use App\Models\User;
 use App\Support\AppConfig;
+use App\Support\Modules;
 use Filament\Pages\Page;
 use Illuminate\Support\Carbon;
 
 class LeaveCalendar extends Page
 {
+    use BelongsToModule;
+
+    public static function module(): string
+    {
+        return 'hr';
+    }
+
     protected static ?string $slug = 'leave-calendar';
 
     protected static ?int $navigationSort = 55;
@@ -41,6 +50,10 @@ class LeaveCalendar extends Page
 
     public static function canAccess(): bool
     {
+        if (! Modules::enabled(static::module())) {
+            return false;
+        }
+
         $user = auth()->user();
 
         return $user instanceof User && ($user->isAdministrator() || $user->can('viewAny', Leave::class));

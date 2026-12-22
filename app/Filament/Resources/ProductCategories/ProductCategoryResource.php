@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ProductCategories;
 
+use App\Filament\Concerns\BelongsToModule;
 use App\Filament\Resources\ProductCategories\Pages\ListProductCategories;
 use App\Filament\Resources\ProductCategories\Schemas\ProductCategoryForm;
 use App\Filament\Resources\ProductCategories\Tables\ProductCategoryTable;
@@ -12,6 +13,13 @@ use Filament\Tables\Table;
 
 class ProductCategoryResource extends Resource
 {
+    use BelongsToModule;
+
+    public static function module(): string
+    {
+        return 'shop';
+    }
+
     protected static ?string $model = ProductCategory::class;
 
     protected static ?string $recordTitleAttribute = 'name';

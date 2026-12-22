@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Shifts;
 
+use App\Filament\Concerns\BelongsToModule;
 use App\Filament\Resources\Shifts\Pages\EditShift;
 use App\Filament\Resources\Shifts\Pages\ListShifts;
 use App\Filament\Resources\Shifts\Pages\ViewShift;
@@ -16,6 +17,13 @@ use Filament\Tables\Table;
 
 class ShiftResource extends Resource
 {
+    use BelongsToModule;
+
+    public static function module(): string
+    {
+        return 'hr';
+    }
+
     protected static ?string $model = Shift::class;
 
     protected static ?string $recordTitleAttribute = 'name';

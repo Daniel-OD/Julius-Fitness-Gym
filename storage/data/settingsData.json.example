@@ -72,5 +72,12 @@
         "smtp_username": "",
         "smtp_password": "",
         "smtp_encryption": "tls"
+    },
+    "modules": {
+        "hr": false,
+        "shop": false,
+        "fitness": false,
+        "classes": false,
+        "leads": false
     }
 }

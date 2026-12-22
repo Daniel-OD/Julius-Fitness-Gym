@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Middleware\AppendStudioSignature;
 use App\Http\Middleware\EnsureDashboardAccess;
 use App\Http\Middleware\EnsureMemberIsAuthenticated;
+use App\Http\Middleware\EnsureModuleEnabled;
 use App\Http\Middleware\ForceJsonResponse;
 use App\Http\Middleware\Member\EnsureEmailIsVerified;
 use App\Http\Middleware\SetAppLocale;
@@ -30,6 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'dashboard.access' => EnsureDashboardAccess::class,
+            'module' => EnsureModuleEnabled::class,
             'member.auth' => EnsureMemberIsAuthenticated::class,
             'member.verified' => EnsureEmailIsVerified::class,
         ]);

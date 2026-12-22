@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\FollowUps;
 
+use App\Filament\Concerns\BelongsToModule;
 use App\Filament\Resources\FollowUps\Pages\ListFollowUps;
 use App\Filament\Resources\FollowUps\Schemas\FollowUpForm;
 use App\Filament\Resources\FollowUps\Schemas\FollowUpInfolist;
@@ -16,6 +17,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class FollowUpResource extends Resource
 {
+    use BelongsToModule;
+
+    public static function module(): string
+    {
+        return 'leads';
+    }
+
     protected static ?string $model = FollowUp::class;
 
     #[\Override]

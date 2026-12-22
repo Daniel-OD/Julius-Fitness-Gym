@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Enquiries;
 
+use App\Filament\Concerns\BelongsToModule;
 use App\Filament\Resources\Enquiries\Pages\CreateEnquiry;
 use App\Filament\Resources\Enquiries\Pages\EditEnquiry;
 use App\Filament\Resources\Enquiries\Pages\ListEnquiries;
@@ -22,6 +23,13 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 /** @extends resource<Enquiry> */
 class EnquiryResource extends Resource
 {
+    use BelongsToModule;
+
+    public static function module(): string
+    {
+        return 'leads';
+    }
+
     protected static ?string $model = Enquiry::class;
 
     protected static ?string $recordTitleAttribute = 'name';

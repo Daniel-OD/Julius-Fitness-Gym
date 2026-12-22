@@ -41,6 +41,7 @@ use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\SetAppLocale;
 use App\Providers\Filament\Concerns\RegistersAdminStaffLoginRoute;
 use App\Support\AppLocale;
+use App\Support\Modules;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Enums\ThemeMode;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -320,8 +321,10 @@ class AdminPanelProvider extends PanelProvider
             $this->quickActionModalNavigationItem(__('app.dashboard.quick_actions.manual_checkin'), 'manual_checkin'),
             NavigationItem::make(__('app.dashboard.quick_actions.new_lead'))
                 ->url(fn (): string => EnquiryResource::getUrl('create'))
-                ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.enquiries.create')),
-            $this->quickActionModalNavigationItem(__('app.dashboard.quick_actions.new_sale'), 'new_sale'),
+                ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.enquiries.create'))
+                ->visible(fn (): bool => Modules::enabled('leads')),
+            $this->quickActionModalNavigationItem(__('app.dashboard.quick_actions.new_sale'), 'new_sale')
+                ->visible(fn (): bool => Modules::enabled('shop')),
         ];
     }
 

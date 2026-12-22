@@ -4,7 +4,9 @@ namespace App\Filament\Office\Pages;
 
 use App\Enums\LeaveStatus;
 use App\Enums\LeaveType;
+use App\Filament\Concerns\BelongsToModule;
 use App\Models\Leave;
+use App\Support\Modules;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -22,6 +24,13 @@ use Illuminate\Support\Carbon;
  */
 class RequestLeave extends Page implements HasForms
 {
+    use BelongsToModule;
+
+    public static function module(): string
+    {
+        return 'hr';
+    }
+
     use InteractsWithForms;
 
     protected static ?string $panel = 'office';
@@ -49,6 +58,10 @@ class RequestLeave extends Page implements HasForms
 
     public static function canAccess(): bool
     {
+        if (! Modules::enabled(static::module())) {
+            return false;
+        }
+
         return auth()->user()?->hasStaffProfile() ?? false;
     }
 

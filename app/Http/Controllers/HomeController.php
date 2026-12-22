@@ -8,6 +8,7 @@ use App\Models\ClassBooking;
 use App\Models\ClassSchedule;
 use App\Models\Plan;
 use App\Models\Service;
+use App\Support\Modules;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
@@ -29,7 +30,7 @@ class HomeController extends Controller
         $weekStart = Carbon::now()->startOfWeek(Carbon::SUNDAY);
         $weekEnd = $weekStart->copy()->addDays(6);
 
-        $gymSchedule = ClassSchedule::query()
+        $gymSchedule = ! Modules::enabled('classes') ? collect() : ClassSchedule::query()
             ->with(['gymClass.instructor'])
             ->where('is_active', true)
             ->whereHas('gymClass', fn ($q) => $q->where('is_active', true))

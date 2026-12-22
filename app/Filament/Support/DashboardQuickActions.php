@@ -17,6 +17,7 @@ use App\Services\CheckIns\CheckInService;
 use App\Services\Members\MemberOnboardingService;
 use App\Services\Shop\SaleService;
 use App\Support\Billing\PaymentMethod;
+use App\Support\Modules;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -125,7 +126,7 @@ final class DashboardQuickActions
                 }),
 
             Action::make('new_lead')
-                ->authorize(fn (): bool => auth()->user()?->can('create', Enquiry::class) ?? false)
+                ->authorize(fn (): bool => Modules::enabled('leads') && (auth()->user()?->can('create', Enquiry::class) ?? false))
                 ->label(__('app.dashboard.quick_actions.new_lead'))
                 ->icon('heroicon-o-chat-bubble-left')
                 ->color('gray')
@@ -133,7 +134,7 @@ final class DashboardQuickActions
                 ->url(EnquiryResource::getUrl('create')),
 
             Action::make('new_sale')
-                ->authorize(fn (): bool => auth()->user()?->can('create', Sale::class) ?? false)
+                ->authorize(fn (): bool => Modules::enabled('shop') && (auth()->user()?->can('create', Sale::class) ?? false))
                 ->label(__('app.dashboard.quick_actions.new_sale'))
                 ->icon('heroicon-o-shopping-bag')
                 ->color('warning')

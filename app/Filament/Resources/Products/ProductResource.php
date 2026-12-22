@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Products;
 
+use App\Filament\Concerns\BelongsToModule;
 use App\Filament\Resources\Products\Pages\ListProducts;
 use App\Filament\Resources\Products\Schemas\ProductForm;
 use App\Filament\Resources\Products\Schemas\ProductInfolist;
@@ -16,6 +17,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class ProductResource extends Resource
 {
+    use BelongsToModule;
+
+    public static function module(): string
+    {
+        return 'shop';
+    }
+
     protected static ?string $model = Product::class;
 
     protected static ?string $recordTitleAttribute = 'name';

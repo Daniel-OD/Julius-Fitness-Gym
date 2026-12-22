@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\NutritionPlans;
 
+use App\Filament\Concerns\BelongsToModule;
 use App\Filament\Resources\NutritionPlans\Pages\CreateNutritionPlan;
 use App\Filament\Resources\NutritionPlans\Pages\EditNutritionPlan;
 use App\Filament\Resources\NutritionPlans\Pages\ListNutritionPlans;
@@ -17,6 +18,13 @@ use Illuminate\Database\Eloquent\Builder;
 
 class NutritionPlanResource extends Resource
 {
+    use BelongsToModule;
+
+    public static function module(): string
+    {
+        return 'fitness';
+    }
+
     protected static ?string $model = NutritionPlan::class;
 
     protected static ?string $recordTitleAttribute = 'name';

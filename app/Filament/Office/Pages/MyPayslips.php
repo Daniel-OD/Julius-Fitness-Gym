@@ -4,8 +4,10 @@ namespace App\Filament\Office\Pages;
 
 use App\Enums\PayrollItemStatus;
 use App\Enums\PayrollPeriodStatus;
+use App\Filament\Concerns\BelongsToModule;
 use App\Models\PayrollItem;
 use App\Support\Hr\PayslipPdfRenderer;
+use App\Support\Modules;
 use Filament\Actions\Action;
 use Filament\Pages\Page;
 use Filament\Tables\Columns\TextColumn;
@@ -17,6 +19,13 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MyPayslips extends Page implements HasTable
 {
+    use BelongsToModule;
+
+    public static function module(): string
+    {
+        return 'hr';
+    }
+
     use InteractsWithTable;
 
     protected static ?string $panel = 'office';
@@ -41,6 +50,10 @@ class MyPayslips extends Page implements HasTable
 
     public static function canAccess(): bool
     {
+        if (! Modules::enabled(static::module())) {
+            return false;
+        }
+
         return auth()->user()?->hasStaffProfile() ?? false;
     }
 

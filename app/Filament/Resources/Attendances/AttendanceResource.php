@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Attendances;
 
+use App\Filament\Concerns\BelongsToModule;
 use App\Filament\Resources\Attendances\Pages\ListAttendances;
 use App\Filament\Resources\Attendances\Schemas\AttendanceForm;
 use App\Filament\Resources\Attendances\Tables\AttendanceTable;
@@ -12,6 +13,13 @@ use Filament\Tables\Table;
 
 class AttendanceResource extends Resource
 {
+    use BelongsToModule;
+
+    public static function module(): string
+    {
+        return 'hr';
+    }
+
     protected static ?string $model = Attendance::class;
 
     protected static ?string $recordTitleAttribute = 'id';

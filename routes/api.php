@@ -88,34 +88,42 @@ Route::prefix('v1')
 
                 Route::apiResource('expenses', ExpensesController::class);
 
-                Route::get('/exercises', [FitnessController::class, 'exercises']);
-                Route::get('/members/{member}/workout-plan', [FitnessController::class, 'memberWorkoutPlan']);
-                Route::get('/members/{member}/nutrition-plan', [FitnessController::class, 'memberNutritionPlan']);
-                Route::post('/workout-logs', [FitnessController::class, 'storeWorkoutLog']);
-                Route::post('/food-logs', [FitnessController::class, 'storeFoodLog']);
+                Route::middleware('module:fitness')->group(function (): void {
+                    Route::get('/exercises', [FitnessController::class, 'exercises']);
+                    Route::get('/members/{member}/workout-plan', [FitnessController::class, 'memberWorkoutPlan']);
+                    Route::get('/members/{member}/nutrition-plan', [FitnessController::class, 'memberNutritionPlan']);
+                    Route::post('/workout-logs', [FitnessController::class, 'storeWorkoutLog']);
+                    Route::post('/food-logs', [FitnessController::class, 'storeFoodLog']);
+                });
 
-                Route::get('/products', [ProductsController::class, 'index']);
-                Route::get('/products/{product}', [ProductsController::class, 'show']);
-                Route::get('/sales', [SalesController::class, 'index']);
-                Route::post('/sales', [SalesController::class, 'store']);
-                Route::get('/sales/{sale}', [SalesController::class, 'show']);
+                Route::middleware('module:shop')->group(function (): void {
+                    Route::get('/products', [ProductsController::class, 'index']);
+                    Route::get('/products/{product}', [ProductsController::class, 'show']);
+                    Route::get('/sales', [SalesController::class, 'index']);
+                    Route::post('/sales', [SalesController::class, 'store']);
+                    Route::get('/sales/{sale}', [SalesController::class, 'show']);
+                });
 
-                Route::get('/classes', [GymClassesController::class, 'index']);
-                Route::get('/classes/schedule', [GymClassesController::class, 'schedule']);
-                Route::post('/bookings', [GymClassesController::class, 'book']);
-                Route::get('/bookings', [GymClassesController::class, 'myBookings']);
-                Route::delete('/bookings/{booking}', [GymClassesController::class, 'cancelBooking']);
+                Route::middleware('module:classes')->group(function (): void {
+                    Route::get('/classes', [GymClassesController::class, 'index']);
+                    Route::get('/classes/schedule', [GymClassesController::class, 'schedule']);
+                    Route::post('/bookings', [GymClassesController::class, 'book']);
+                    Route::get('/bookings', [GymClassesController::class, 'myBookings']);
+                    Route::delete('/bookings/{booking}', [GymClassesController::class, 'cancelBooking']);
+                });
 
-                Route::apiResource('enquiries', EnquiriesController::class);
-                Route::post('/enquiries/{enquiry}/restore', [EnquiriesController::class, 'restore']);
-                Route::delete('/enquiries/{enquiry}/force', [EnquiriesController::class, 'forceDelete']);
+                Route::middleware('module:leads')->group(function (): void {
+                    Route::apiResource('enquiries', EnquiriesController::class);
+                    Route::post('/enquiries/{enquiry}/restore', [EnquiriesController::class, 'restore']);
+                    Route::delete('/enquiries/{enquiry}/force', [EnquiriesController::class, 'forceDelete']);
 
-                Route::get('/enquiries/{enquiry}/follow-ups', [EnquiryFollowUpsController::class, 'index']);
-                Route::post('/enquiries/{enquiry}/follow-ups', [EnquiryFollowUpsController::class, 'store']);
+                    Route::get('/enquiries/{enquiry}/follow-ups', [EnquiryFollowUpsController::class, 'index']);
+                    Route::post('/enquiries/{enquiry}/follow-ups', [EnquiryFollowUpsController::class, 'store']);
 
-                Route::apiResource('follow-ups', FollowUpsController::class)
-                    ->parameters(['follow-ups' => 'followUp']);
-                Route::post('/follow-ups/{followUp}/restore', [FollowUpsController::class, 'restore']);
-                Route::delete('/follow-ups/{followUp}/force', [FollowUpsController::class, 'forceDelete']);
+                    Route::apiResource('follow-ups', FollowUpsController::class)
+                        ->parameters(['follow-ups' => 'followUp']);
+                    Route::post('/follow-ups/{followUp}/restore', [FollowUpsController::class, 'restore']);
+                    Route::delete('/follow-ups/{followUp}/force', [FollowUpsController::class, 'forceDelete']);
+                });
             });
     });

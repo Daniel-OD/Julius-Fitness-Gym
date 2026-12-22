@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Leaves;
 
+use App\Filament\Concerns\BelongsToModule;
 use App\Filament\Resources\Leaves\Pages\ListLeaves;
 use App\Filament\Resources\Leaves\Schemas\LeaveForm;
 use App\Filament\Resources\Leaves\Tables\LeaveTable;
@@ -12,6 +13,13 @@ use Filament\Tables\Table;
 
 class LeaveResource extends Resource
 {
+    use BelongsToModule;
+
+    public static function module(): string
+    {
+        return 'hr';
+    }
+
     protected static ?string $model = Leave::class;
 
     protected static ?string $recordTitleAttribute = 'id';

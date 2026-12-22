@@ -2,7 +2,9 @@
 
 namespace App\Filament\Office\Pages;
 
+use App\Filament\Concerns\BelongsToModule;
 use App\Models\Attendance;
+use App\Support\Modules;
 use Filament\Pages\Page;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
@@ -12,6 +14,13 @@ use Illuminate\Database\Eloquent\Builder;
 
 class MyAttendance extends Page implements HasTable
 {
+    use BelongsToModule;
+
+    public static function module(): string
+    {
+        return 'hr';
+    }
+
     use InteractsWithTable;
 
     protected static ?string $panel = 'office';
@@ -36,6 +45,10 @@ class MyAttendance extends Page implements HasTable
 
     public static function canAccess(): bool
     {
+        if (! Modules::enabled(static::module())) {
+            return false;
+        }
+
         return auth()->user()?->hasStaffProfile() ?? false;
     }
 

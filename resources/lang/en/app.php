@@ -258,6 +258,30 @@ return [
             'backup' => 'Backup',
             'mail' => 'Email delivery',
             'whatsapp' => 'WhatsApp',
+            'modules' => 'Modules',
+        ],
+        'modules' => [
+            'intro' => 'Turn on only what the gym uses. A module that is off disappears from the menu; its data is kept.',
+            'hr' => [
+                'label' => 'Staff & payroll',
+                'help' => 'Shifts, attendance, leave, payroll.',
+            ],
+            'shop' => [
+                'label' => 'Shop & stock',
+                'help' => 'Products, sales, stock movements.',
+            ],
+            'fitness' => [
+                'label' => 'Workouts & nutrition',
+                'help' => 'Exercises, workout and nutrition plans.',
+            ],
+            'classes' => [
+                'label' => 'Group classes',
+                'help' => 'Schedule and bookings.',
+            ],
+            'leads' => [
+                'label' => 'Leads',
+                'help' => 'Enquiries and follow-ups.',
+            ],
         ],
         'import' => [
             'steps_label' => 'Import steps',
