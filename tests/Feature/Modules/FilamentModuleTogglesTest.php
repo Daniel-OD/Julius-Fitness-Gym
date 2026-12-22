@@ -125,10 +125,37 @@ it('renders the admin dashboard without module links when everything is off', fu
         ->assertOk()
         ->assertDontSee(__('app.dashboard.quick_actions.new_sale'))
         ->assertDontSee(__('app.dashboard.quick_actions.new_lead'))
-        ->assertDontSee(__('app.navigation.groups.hr'))
-        ->assertDontSee(__('app.navigation.groups.classes'))
+        ->assertDontSee('data-group-label="'.__('app.navigation.groups.hr').'"', false)
+        ->assertDontSee('data-group-label="'.__('app.navigation.groups.classes').'"', false)
         ->assertDontSee(ExerciseResource::getUrl('index'))
         ->assertDontSee(SaleResource::getUrl('index'))
         ->assertDontSee(StaffProfileResource::getUrl('index'))
-        ->assertSee(__('app.navigation.groups.memberships'));
+        ->assertSee('data-group-label="'.__('app.navigation.groups.memberships').'"', false);
+});
+
+it('blocks a page that was already open when its module is switched off', function (): void {
+    setModules(['shop' => true]);
+    actingAs(adminPanelUser());
+
+    $html = get(SaleResource::getUrl('index'))->assertOk()->getContent();
+
+    preg_match('/wire:snapshot="([^"]+)"[^>]*wire:effects="[^"]*"[^>]*wire:id="[^"]+"[^>]*>\s*(?:<!--.*?-->\s*)*<div[^>]*class="[^"]*fi-page/s', $html, $match);
+    $snapshot = html_entity_decode($match[1] ?? '', ENT_QUOTES);
+    expect(data_get(json_decode($snapshot, true), 'memo.name'))->toContain('ListSales');
+
+    $refresh = fn () => $this->postJson(app('livewire')->getUpdateUri(), [
+        'components' => [[
+            'snapshot' => $snapshot,
+            'updates' => (object) [],
+            'calls' => [['path' => '', 'method' => '$refresh', 'params' => []]],
+        ]],
+    ], ['X-Livewire' => '1']);
+
+    $refresh()->assertOk();
+
+    setModules(['shop' => false]);
+
+    // Filament re-checks canAccess() on every Livewire request, so a tab left
+    // open before the switch cannot keep working.
+    $refresh()->assertForbidden();
 });
