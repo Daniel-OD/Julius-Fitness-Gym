@@ -52,21 +52,21 @@ return [
         'title' => 'Szolgáltatások',
         'subtitle' => 'Minden, amire szükséged van — egy helyen.',
         'items' => [
-            'strength' => [
-                'title' => 'Erőterem',
-                'desc' => 'Állványok, platformok és szabadsúlyok komoly edzésekhez.',
+            'personal' => [
+                'title' => '1-1 edzés',
+                'desc' => 'Egyénileg dolgozol az edzővel, a saját tempódban.',
             ],
             'groups' => [
-                'title' => 'Csoportos órák',
-                'desc' => 'HIIT, spinning, jóga és funkcionális — minősített edzők, naponta.',
+                'title' => 'Csoportos edzés',
+                'desc' => 'Másokkal együtt edzel, edző irányításával.',
             ],
-            'personal' => [
-                'title' => 'Személyi edzés',
-                'desc' => '1-a-1 programok, egyértelmű célok, mérhető fejlődés.',
+            'circuit' => [
+                'title' => 'Köredzés',
+                'desc' => 'Állomásról állomásra haladva az egész tested megdolgoztatod.',
             ],
-            'recovery' => [
-                'title' => 'Regeneráció',
-                'desc' => 'Tágas öltözők, zuhanyzók és nyújtó zóna edzés után.',
+            'strength' => [
+                'title' => 'Erőedzés',
+                'desc' => 'Súlyzós gyakorlatok a nagyobb erőért.',
             ],
         ],
     ],
