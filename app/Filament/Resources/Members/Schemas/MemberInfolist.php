@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Members\Schemas;
 
 use App\Models\Member;
 use App\Services\Subscriptions\SubscriptionExpiringEmailService;
+use App\Support\InitialsAvatar;
 use Filament\Actions\Action;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -48,7 +49,9 @@ class MemberInfolist
                     ->schema([
                         ImageEntry::make('photo')
                             ->hiddenLabel()
-                            ->defaultImageUrl(fn (Member $record): string => 'https://ui-avatars.com/api/?background=000&color=fff&name='.$record->name)
+                            ->disk('member_photos')
+                            ->visibility('private')
+                            ->defaultImageUrl(fn (Member $record): string => InitialsAvatar::url($record->name))
                             ->size(180)
                             ->circular()
                             ->columnSpan(1),

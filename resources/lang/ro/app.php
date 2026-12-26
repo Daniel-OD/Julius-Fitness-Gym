@@ -157,7 +157,6 @@ return [
                 'contact' => 'Telefon',
                 'dob' => 'Data nașterii',
                 'status' => 'Status',
-                'notes' => 'Note',
                 'plan_name' => 'Abonament / plan',
                 'plan_amount' => 'Cost / preț',
                 'plan_days' => 'Durată (zile)',

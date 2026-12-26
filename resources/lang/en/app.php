@@ -157,7 +157,6 @@ return [
                 'contact' => 'Phone',
                 'dob' => 'Date of birth',
                 'status' => 'Status',
-                'notes' => 'Notes',
                 'plan_name' => 'Plan / subscription name',
                 'plan_amount' => 'Cost / price',
                 'plan_days' => 'Duration (days)',

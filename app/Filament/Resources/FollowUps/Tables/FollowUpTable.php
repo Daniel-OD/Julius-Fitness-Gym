@@ -7,6 +7,7 @@ use App\Models\Enquiry;
 use App\Models\FollowUp;
 use App\Models\User;
 use App\Support\Data;
+use App\Support\InitialsAvatar;
 use Carbon\Carbon;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -228,7 +229,7 @@ class FollowUpTable
                                 ->placeholder(__('app.placeholders.select_handler'))
                                 ->getOptionLabelFromRecordUsing(function (User $record): string {
                                     $name = html_entity_decode($record->name, ENT_QUOTES, 'UTF-8');
-                                    $url = ! empty($record->photo) ? e($record->photo) : "https://ui-avatars.com/api/?background=000&color=fff&name={$name}";
+                                    $url = $record->getFilamentAvatarUrl() ?? InitialsAvatar::url($name);
 
                                     return Blade::render(
                                         '<div class="flex items-center gap-2 h-9">

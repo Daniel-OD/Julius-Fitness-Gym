@@ -47,6 +47,15 @@ return [
             'report' => false,
         ],
 
+        // Member photos are personal data: reachable only through short-lived signed URLs.
+        'member_photos' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/member-photos'),
+            'visibility' => 'private',
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

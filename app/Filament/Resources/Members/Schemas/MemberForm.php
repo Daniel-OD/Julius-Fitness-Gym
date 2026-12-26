@@ -131,9 +131,9 @@ class MemberForm
                     ->schema([
                         FileUpload::make('photo')
                             ->imageEditor()
-                            ->preserveFilenames()
                             ->maxSize(1024 * 1024 * 10)
-                            ->disk('public')
+                            ->disk('member_photos')
+                            ->visibility('private')
                             ->directory('images')
                             ->image()
                             ->placeholder(__('app.placeholders.upload_logo'))
