@@ -47,6 +47,10 @@ it('moves existing member photos off the public disk and keeps shared files publ
     Storage::disk('public')->assertMissing('images/member.jpg');
     Storage::disk('public')->assertExists('images/shared.jpg');
 
+    $photos = Storage::disk('member_photos');
+    expect(fileperms($photos->path('images')) & 0070)->toBe(0070)
+        ->and(fileperms($photos->path('images/member.jpg')) & 0060)->toBe(0060);
+
     $migration->down();
 
     Storage::disk('public')->assertExists('images/member.jpg');

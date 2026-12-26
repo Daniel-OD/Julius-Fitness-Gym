@@ -52,6 +52,11 @@ return [
             'driver' => 'local',
             'root' => storage_path('app/private/member-photos'),
             'visibility' => 'private',
+            // Group access, because a deploy user and PHP-FPM may both write here. The folder is not web served.
+            'permissions' => [
+                'file' => ['public' => 0664, 'private' => 0664],
+                'dir' => ['public' => 0775, 'private' => 0775],
+            ],
             'throw' => false,
             'report' => false,
         ],
