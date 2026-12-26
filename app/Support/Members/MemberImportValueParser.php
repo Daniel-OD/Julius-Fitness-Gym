@@ -54,7 +54,7 @@ final class MemberImportValueParser
         }
 
         $normalized = Str::of($value)
-            ->replaceMatches('/[^\d.,\-]/', '')
+            ->replaceMatches('/[A-Za-z]+\.?|[^\d.,\-]/', '')
             ->rtrim('.,')
             ->toString();
 

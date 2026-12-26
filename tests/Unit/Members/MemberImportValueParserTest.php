@@ -19,6 +19,7 @@ it('reads amounts with thousands and decimal separators', function (?string $val
     'one decimal' => ['200,5', 200.5],
     'currency' => ['200 lei', 200.0],
     'currency with a full stop' => ['200 lei.', 200.0],
+    'currency with a full stop in front' => ['Lei. 200', 200.0],
     'negative' => ['-50', -50.0],
     'less than one' => ['0.500', 0.5],
     'empty' => ['', null],
