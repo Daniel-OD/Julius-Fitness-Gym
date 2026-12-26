@@ -42,6 +42,8 @@ return new class extends Migration
                 throw new RuntimeException("Could not copy member photo: {$path}");
             }
 
+            @chmod($target->path($path), 0664);
+
             // A staff photo or the gym logo may share the file name: that copy stays public.
             if ($from !== 'public' || ! in_array($path, $stillPublic, true)) {
                 if (! $source->delete($path)) {
