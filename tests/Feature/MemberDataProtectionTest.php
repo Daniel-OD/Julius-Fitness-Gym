@@ -11,6 +11,7 @@ use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Storage;
 
 use function Pest\Laravel\get;
+use function Pest\Laravel\travel;
 
 it('serves a member photo only through a valid signed link', function (): void {
     Storage::disk('member_photos')->put('images/test-photo.jpg', 'photo-bytes');
@@ -21,7 +22,7 @@ it('serves a member photo only through a valid signed link', function (): void {
     get('/member-photo?path=images/test-photo.jpg')->assertForbidden();
     get($url.'x')->assertForbidden();
 
-    $this->travel(6)->minutes();
+    travel(6)->minutes();
     get($url)->assertForbidden();
 
     Storage::disk('member_photos')->delete('images/test-photo.jpg');
