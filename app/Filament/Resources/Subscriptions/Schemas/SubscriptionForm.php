@@ -307,10 +307,14 @@ class SubscriptionForm
      * Schema components for the Enquiry → Member onboarding wizard subscription step.
      * Flat layout (no nested Repeater) suitable for Action modal context.
      *
+     * With $optional, the plan may be left empty and the other fields appear once one is picked.
+     *
      * @return array<int, Component>
      */
-    public static function onboardingSubscriptionStep(): array
+    public static function onboardingSubscriptionStep(bool $optional = false): array
     {
+        $hasPlan = fn (Get $get): bool => ! $optional || filled($get('plan_id'));
+
         $today = Carbon::today(AppConfig::timezone())->toDateString();
 
         return [
@@ -342,9 +346,11 @@ class SubscriptionForm
 
                             self::recalculateRenewInvoiceSummary($get, $set);
                         })
-                        ->required()
+                        ->required(! $optional)
+                        ->helperText($optional ? __('app.help.member_plan_optional') : null)
                         ->columnSpan(3),
                     DatePicker::make('start_date')
+                        ->visible($hasPlan)
                         ->label(__('app.fields.start_date'))
                         ->native(false)
                         ->suffixIcon('heroicon-m-calendar-days')
@@ -360,6 +366,7 @@ class SubscriptionForm
                         })
                         ->required(),
                     DatePicker::make('end_date')
+                        ->visible($hasPlan)
                         ->label(__('app.fields.end_date'))
                         ->native(false)
                         ->suffixIcon('heroicon-m-calendar-days')
@@ -372,6 +379,7 @@ class SubscriptionForm
                         ->required(),
                 ]),
             Section::make(__('app.resources.invoices.singular'))
+                ->visible($hasPlan)
                 ->columns(7)
                 ->schema([
                     Group::make()

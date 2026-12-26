@@ -36,7 +36,7 @@ it('puts the plan price on the existing invoice when a subscription is created',
 it('puts the plan price on the existing invoice on the new member page', function (): void {
     $plan = Plan::factory()->create(['amount' => 200, 'days' => 30]);
 
-    $page = Livewire::test(CreateMember::class);
+    $page = Livewire::test(CreateMember::class)->set('data.add_subscription', true);
     $subscriptionKey = array_key_first($page->get('data.subscriptions'));
 
     $page->set("data.subscriptions.{$subscriptionKey}.plan_id", $plan->id);
@@ -45,4 +45,22 @@ it('puts the plan price on the existing invoice on the new member page', functio
 
     expect($invoices)->toHaveCount(1)
         ->and((float) array_values($invoices)[0]['total_amount'])->toBe(200.0);
+});
+
+it('saves the subscription switched on from the new member page', function (): void {
+    $plan = Plan::factory()->create(['amount' => 200, 'days' => 30]);
+
+    $page = Livewire::test(CreateMember::class)
+        ->fillForm(['name' => 'New Person', 'contact' => '0722000444'])
+        ->set('data.add_subscription', true);
+    $subscriptionKey = array_key_first($page->get('data.subscriptions'));
+
+    $page->set("data.subscriptions.{$subscriptionKey}.plan_id", $plan->id)
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $member = Member::query()->where('name', 'New Person')->firstOrFail();
+
+    expect($member->subscriptions()->count())->toBe(1)
+        ->and((float) Invoice::query()->value('total_amount'))->toBe(200.0);
 });

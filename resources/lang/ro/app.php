@@ -351,6 +351,7 @@ return [
     ],
 
     'fields' => [
+        'add_subscription_now' => 'Adaugă și un abonament acum',
         'photo' => 'Fotografie',
         'role' => 'Rol',
         'password_confirmation' => 'Confirmă parola',
@@ -720,6 +721,8 @@ return [
     ],
 
     'help' => [
+        'member_email_optional' => 'Necesar doar pentru contul de membru și chitanțele pe e-mail.',
+        'member_plan_optional' => 'Lasă gol dacă vinzi abonamentul mai târziu.',
         'phone_format' => 'Include prefixul țării, ex. +40 700 000 000',
         'due_amount' => 'Sumă rămasă: :amount',
         'refundable_amount' => 'Max rambursabil: :amount',
@@ -772,7 +775,7 @@ return [
         'follow_details' => 'Detalii follow-up',
         'location' => 'Locație',
         'optional_details' => 'Detalii suplimentare (opțional)',
-        'optional_details_hint' => 'Gen, adresă, obiectiv — poți completa mai târziu din profilul membrului.',
+        'optional_details_hint' => 'Contact de urgență, gen, data nașterii, adresă, obiectiv — poți completa mai târziu din profilul membrului.',
         'preferences' => 'Preferințe',
         'toggle_theme' => 'Comută luminos / întunecat',
         'light_mode' => 'Luminos',

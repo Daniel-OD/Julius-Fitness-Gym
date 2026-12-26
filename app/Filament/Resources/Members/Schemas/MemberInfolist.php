@@ -60,13 +60,13 @@ class MemberInfolist
                                 TextEntry::make('code')
                                     ->label(__('app.fields.member_code')),
                                 TextEntry::make('name')->label(__('app.fields.name')),
-                                TextEntry::make('gender')->label(__('app.fields.gender')),
-                                TextEntry::make('email')->label(__('app.fields.email')),
+                                TextEntry::make('gender')->label(__('app.fields.gender'))->placeholder(__('app.placeholders.na')),
+                                TextEntry::make('email')->label(__('app.fields.email'))->placeholder(__('app.placeholders.na')),
                                 TextEntry::make('contact')->label(__('app.fields.contact')),
                                 TextEntry::make('emergency_contact')->label(__('app.fields.emergency_contact'))->placeholder(__('app.placeholders.na')),
                                 TextEntry::make('dob')
                                     ->label(__('app.fields.dob'))
-                                    ->date('d-m-Y'),
+                                    ->date('d-m-Y')->placeholder(__('app.placeholders.na')),
                                 TextEntry::make('source')
                                     ->label(__('app.fields.source'))
                                     ->placeholder(__('app.placeholders.na')),
@@ -81,17 +81,17 @@ class MemberInfolist
                 Section::make(__('app.ui.location'))
                     ->columns(3)
                     ->schema([
-                        TextEntry::make('address')->label(__('app.fields.address')),
+                        TextEntry::make('address')->label(__('app.fields.address'))->placeholder(__('app.placeholders.na')),
                         Group::make()
                             ->schema([
-                                TextEntry::make('country')->label(__('app.fields.country')),
+                                TextEntry::make('country')->label(__('app.fields.country'))->placeholder(__('app.placeholders.na')),
                                 TextEntry::make('state')
                                     ->label(__('app.fields.state'))
                                     ->placeholder(__('app.placeholders.na')),
                                 TextEntry::make('city')
                                     ->label(__('app.fields.city'))
                                     ->placeholder(__('app.placeholders.na')),
-                                TextEntry::make('pincode')->label(__('app.fields.pincode')),
+                                TextEntry::make('pincode')->label(__('app.fields.pincode'))->placeholder(__('app.placeholders.na')),
                             ])
                             ->columnSpan(2)
                             ->columns(4),

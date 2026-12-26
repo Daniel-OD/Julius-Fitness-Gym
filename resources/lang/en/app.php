@@ -351,6 +351,7 @@ return [
     ],
 
     'fields' => [
+        'add_subscription_now' => 'Also add a subscription now',
         'photo' => 'Photo',
         'role' => 'Role',
         'password_confirmation' => 'Confirm password',
@@ -720,6 +721,8 @@ return [
     ],
 
     'help' => [
+        'member_email_optional' => 'Only needed for the member account and e-mail receipts.',
+        'member_plan_optional' => 'Leave empty to sell the subscription later.',
         'phone_format' => 'Include country code, e.g. +1 555 000 0000',
         'due_amount' => 'Amount due: :amount',
         'refundable_amount' => 'Max refundable: :amount',
@@ -772,7 +775,7 @@ return [
         'follow_details' => 'Follow-up details',
         'location' => 'Location',
         'optional_details' => 'Additional details (optional)',
-        'optional_details_hint' => 'Gender, address, goals — you can fill these in later from the member profile.',
+        'optional_details_hint' => 'Emergency contact, gender, date of birth, address, goal — you can fill these in later from the member profile.',
         'preferences' => 'Preferences',
         'toggle_theme' => 'Toggle light / dark',
         'light_mode' => 'Light',

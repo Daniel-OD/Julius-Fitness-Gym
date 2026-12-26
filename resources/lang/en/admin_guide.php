@@ -153,10 +153,10 @@ return [
             'steps' => [
                 [
                     'title' => 'Fill in the details',
-                    'body' => 'Only name is required, but the more you add now, the less you need to chase later.',
+                    'body' => 'Only name and phone are required. Fill in the rest later.',
                     'fields' => [
                         ['name' => 'Name', 'hint' => 'Full name as the member uses it.'],
-                        ['name' => 'Email', 'hint' => 'Recommended — used for invoice emails and duplicate detection on import.'],
+                        ['name' => 'Email', 'hint' => 'Optional — for the member account and e-mailed invoices.'],
                         ['name' => 'Contact', 'hint' => 'Phone number for renewal reminders and follow-ups.'],
                     ],
                 ],
@@ -164,7 +164,7 @@ return [
                     'title' => 'Check the member code',
                     'body' => 'The code is generated automatically from the prefix in Settings → Member.',
                     'fields' => [
-                        ['name' => 'Member code', 'hint' => 'Edit only if you need a specific code (e.g. migrating from another system).'],
+                        ['name' => 'Member code', 'hint' => 'Filled in automatically and shown on the member profile.'],
                     ],
                 ],
                 [
