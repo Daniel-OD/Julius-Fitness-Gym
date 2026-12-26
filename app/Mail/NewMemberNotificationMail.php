@@ -21,12 +21,14 @@ class NewMemberNotificationMail extends Mailable
         public readonly string $memberPhone,
         public readonly string $planName,
         public readonly string $gymName,
+        public readonly string $gymEmail,
+        public readonly string $gymContact,
     ) {}
 
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "Înregistrare nouă — {$this->gymName}",
+            subject: __('app.emails.new_member_subject', ['gym' => $this->gymName]),
         );
     }
 

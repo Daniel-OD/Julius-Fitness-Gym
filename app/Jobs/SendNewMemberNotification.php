@@ -7,6 +7,7 @@ use App\Mail\NewMemberNotificationMail;
 use App\Models\Member;
 use App\Models\Plan;
 use App\Support\AppConfig;
+use App\Support\AppLocale;
 use App\Support\Data;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -53,12 +54,14 @@ class SendNewMemberNotification implements ShouldQueue
 
         $gymName = Data::string(data_get($settings, 'general.gym_name', AppConfig::string('app.name')));
 
-        Mail::to($adminEmail)->send(new NewMemberNotificationMail(
+        Mail::to($adminEmail)->locale(AppLocale::fromSettings($settings))->send(new NewMemberNotificationMail(
             memberName: Data::string($member->name),
             memberEmail: Data::string($member->email),
             memberPhone: Data::string($member->contact),
             planName: Data::string($plan->name),
             gymName: $gymName ?: 'Julius Fitness Gym',
+            gymEmail: Data::string(data_get($settings, 'general.gym_email')),
+            gymContact: Data::string(data_get($settings, 'general.gym_contact')),
         ));
     }
 }
