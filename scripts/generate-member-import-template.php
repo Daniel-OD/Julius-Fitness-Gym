@@ -27,7 +27,6 @@ $writer->addRow(Row::fromValues([
     'Cost',
     'Data start',
     'Data expirare',
-    'Note',
 ]));
 
 $writer->addRow(Row::fromValues([
@@ -40,7 +39,6 @@ $writer->addRow(Row::fromValues([
     '150',
     '01/06/2026',
     '01/07/2026',
-    'Abonament anual',
 ]));
 
 $writer->addRow(Row::fromValues([
@@ -53,7 +51,6 @@ $writer->addRow(Row::fromValues([
     '400',
     '01/06/2026',
     '01/09/2026',
-    '',
 ]));
 
 $writer->addRow(Row::fromValues([
@@ -66,7 +63,6 @@ $writer->addRow(Row::fromValues([
     '150',
     '',
     '',
-    'Preferă antrenament dimineața',
 ]));
 
 $writer->close();

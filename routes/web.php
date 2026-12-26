@@ -14,6 +14,7 @@ use App\Http\Controllers\Member\QrController as MemberQrController;
 use App\Http\Controllers\Member\SetPasswordController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\MemberImportDownloadController;
+use App\Http\Controllers\MemberPhotoController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicLocaleController;
 use App\Http\Controllers\Reception\ReceptionScanController;
@@ -31,6 +32,11 @@ Route::middleware('throttle:10,1')->group(function (): void {
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('/locale/{locale}', PublicLocaleController::class)->name('public.locale');
+
+// Signed, expiring links to member photos (no extension in the path, so PHP serves them).
+Route::get('/member-photo', MemberPhotoController::class)
+    ->name('member-photos.show')
+    ->middleware('signed:relative');
 
 // Public check-in routes (no auth — used by QR scanners and member phones)
 Route::get('/checkin/{qrToken}', [CheckinController::class, 'scan'])

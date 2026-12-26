@@ -21,6 +21,7 @@ use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\SetAppLocale;
 use App\Providers\Filament\Concerns\RegistersAdminStaffLoginRoute;
 use App\Support\AppLocale;
+use App\Support\Filament\InitialsAvatarProvider;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use BezhanSalleh\FilamentShield\Resources\Roles\RoleResource;
 use Filament\Enums\ThemeMode;
@@ -73,6 +74,7 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->passwordReset()
             ->brandName('Julius Fitness Gym')
+            ->defaultAvatarProvider(InitialsAvatarProvider::class)
             ->unsavedChangesAlerts()
             ->colors($this->colors())
             ->darkMode(true)

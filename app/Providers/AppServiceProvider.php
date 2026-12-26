@@ -10,6 +10,7 @@ use App\Services\JsonSettingsRepository;
 use App\Support\FilamentSession;
 use App\Support\MailConfigurator;
 use App\Support\Studio;
+use DateTimeInterface;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse as LoginResponseContract;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -17,6 +18,7 @@ use Illuminate\Foundation\Console\AboutCommand;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -42,6 +44,7 @@ class AppServiceProvider extends ServiceProvider
         }
 
         $this->ensureStorageDirectoriesExist();
+        $this->configureMemberPhotoUrls();
         $this->configureLocalExecutionTimeLimit();
         $this->configureMailFromSettings();
 
@@ -60,6 +63,21 @@ class AppServiceProvider extends ServiceProvider
             'Repository' => Studio::repository(),
             'Reference' => (string) config('studio.ref'),
         ]);
+    }
+
+    /**
+     * The signature covers the path only, so links keep working behind a TLS proxy.
+     */
+    private function configureMemberPhotoUrls(): void
+    {
+        Storage::disk('member_photos')->buildTemporaryUrlsUsing(
+            fn (string $path, DateTimeInterface $expiration): string => URL::temporarySignedRoute(
+                'member-photos.show',
+                $expiration,
+                ['path' => $path],
+                absolute: false,
+            ),
+        );
     }
 
     private function ensureStorageDirectoriesExist(): void

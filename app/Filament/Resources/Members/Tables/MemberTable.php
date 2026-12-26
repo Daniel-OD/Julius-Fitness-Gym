@@ -6,6 +6,7 @@ use App\Enums\Status;
 use App\Filament\Resources\Members\Actions\ResetMemberPasswordAction;
 use App\Models\Member;
 use App\Services\Email\MemberPortalEmailService;
+use App\Support\InitialsAvatar;
 use Carbon\Carbon;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -38,8 +39,9 @@ class MemberTable
             ->columns([
                 ImageColumn::make('photo')
                     ->label('')
-                    ->disk('public')
-                    ->defaultImageUrl(fn (Member $record): string => 'https://ui-avatars.com/api/?background=ff5a1f&color=fff&name='.urlencode($record->name ?? ''))
+                    ->disk('member_photos')
+                    ->visibility('private')
+                    ->defaultImageUrl(fn (Member $record): string => InitialsAvatar::url($record->name, '#ff5a1f'))
                     ->circular()
                     ->size(40)
                     ->grow(false),

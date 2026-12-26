@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Enquiries\Schemas;
 use App\Helpers\Helpers;
 use App\Models\Service;
 use App\Models\User;
+use App\Support\InitialsAvatar;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Repeater;
@@ -69,7 +70,7 @@ class EnquiryForm
                             ->required()
                             ->getOptionLabelFromRecordUsing(function (User $record): string {
                                 $name = html_entity_decode($record->name, ENT_QUOTES, 'UTF-8');
-                                $url = ! empty($record->photo) ? e($record->photo) : "https://ui-avatars.com/api/?background=000&color=fff&name={$name}";
+                                $url = $record->getFilamentAvatarUrl() ?? InitialsAvatar::url($name);
 
                                 return Blade::render(
                                     '<div class="flex items-center gap-2 h-9">
