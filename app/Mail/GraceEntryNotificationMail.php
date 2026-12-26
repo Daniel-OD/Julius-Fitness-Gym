@@ -22,12 +22,14 @@ class GraceEntryNotificationMail extends Mailable
         public readonly string $expiredOn,
         public readonly string $scannedAt,
         public readonly string $gymName,
+        public readonly string $gymEmail,
+        public readonly string $gymContact,
     ) {}
 
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "Intrare cu abonament expirat — {$this->gymName}",
+            subject: __('app.emails.grace_entry_subject', ['gym' => $this->gymName]),
         );
     }
 
