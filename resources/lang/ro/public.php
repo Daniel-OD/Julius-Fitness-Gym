@@ -52,21 +52,21 @@ return [
         'title' => 'Servicii',
         'subtitle' => 'Tot ce ai nevoie — un singur loc.',
         'items' => [
-            'strength' => [
-                'title' => 'Sală de forță',
-                'desc' => 'Rack-uri, platforme și greutăți libere pentru antrenamente serioase.',
+            'personal' => [
+                'title' => 'Antrenament 1 la 1',
+                'desc' => 'Lucrezi individual cu antrenorul, în ritmul tău.',
             ],
             'groups' => [
-                'title' => 'Clase de grup',
-                'desc' => 'HIIT, spinning, yoga și funcțional — antrenori certificați, zilnic.',
+                'title' => 'Antrenament de grup',
+                'desc' => 'Te antrenezi alături de alții, îndrumat de antrenor.',
             ],
-            'personal' => [
-                'title' => 'Antrenament personal',
-                'desc' => 'Programe 1-la-1, obiective clare, progres măsurabil.',
+            'circuit' => [
+                'title' => 'Clasă de circuit',
+                'desc' => 'Stații de exerciții parcurse pe rând, pentru tot corpul.',
             ],
-            'recovery' => [
-                'title' => 'Recuperare',
-                'desc' => 'Vestiare spațioase, dușuri și zonă de stretching post-workout.',
+            'strength' => [
+                'title' => 'Antrenament de forță',
+                'desc' => 'Exerciții cu greutăți pentru mai multă putere.',
             ],
         ],
     ],

@@ -52,21 +52,21 @@ return [
         'title' => 'Servizi',
         'subtitle' => 'Tutto ciò che ti serve — in un unico posto.',
         'items' => [
-            'strength' => [
-                'title' => 'Sala pesi',
-                'desc' => 'Rack, piattaforme e pesi liberi per allenamenti seri.',
+            'personal' => [
+                'title' => 'Allenamento 1 a 1',
+                'desc' => 'Lavori individualmente con il coach, al tuo ritmo.',
             ],
             'groups' => [
-                'title' => 'Corsi di gruppo',
-                'desc' => 'HIIT, spinning, yoga e functional — coach certificati, ogni giorno.',
+                'title' => 'Allenamento di gruppo',
+                'desc' => 'Ti alleni insieme ad altri, guidato da un coach.',
             ],
-            'personal' => [
-                'title' => 'Personal training',
-                'desc' => 'Programmi 1-a-1, obiettivi chiari, progressi misurabili.',
+            'circuit' => [
+                'title' => 'Lezione a circuito',
+                'desc' => 'Passi da una stazione all’altra per allenare tutto il corpo.',
             ],
-            'recovery' => [
-                'title' => 'Recupero',
-                'desc' => 'Spogliatoi spaziosi, docce e area stretching post-workout.',
+            'strength' => [
+                'title' => 'Allenamento di forza',
+                'desc' => 'Esercizi con i pesi per aumentare la forza.',
             ],
         ],
     ],

@@ -52,21 +52,21 @@ return [
         'title' => 'Services',
         'subtitle' => 'Everything you need — in one place.',
         'items' => [
-            'strength' => [
-                'title' => 'Strength gym',
-                'desc' => 'Racks, platforms, and free weights for serious training.',
+            'personal' => [
+                'title' => '1-on-1 training',
+                'desc' => 'Work individually with your coach, at your own pace.',
             ],
             'groups' => [
-                'title' => 'Group classes',
-                'desc' => 'HIIT, spinning, yoga, and functional — certified coaches, daily.',
+                'title' => 'Group training',
+                'desc' => 'Train alongside others, guided by a coach.',
             ],
-            'personal' => [
-                'title' => 'Personal training',
-                'desc' => '1-on-1 programs, clear goals, measurable progress.',
+            'circuit' => [
+                'title' => 'Circuit class',
+                'desc' => 'Move through exercise stations for a full-body workout.',
             ],
-            'recovery' => [
-                'title' => 'Recovery',
-                'desc' => 'Spacious locker rooms, showers, and a post-workout stretch area.',
+            'strength' => [
+                'title' => 'Strength training',
+                'desc' => 'Weight exercises to build strength.',
             ],
         ],
     ],

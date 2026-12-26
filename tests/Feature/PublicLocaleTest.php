@@ -87,3 +87,16 @@ it('carries a supported public locale choice over to member portal routes', func
         ->assertSee(__('app.member.plans.title', [], 'en'))
         ->assertDontSee(__('app.member.plans.title', [], 'ro'));
 });
+
+it('lists the four services offered by the gym', function (string $locale, array $titles): void {
+    withSession([PublicLocale::SESSION_KEY => $locale])
+        ->get(route('home'))
+        ->assertOk()
+        ->assertSeeInOrder($titles)
+        ->assertDontSee('spinning');
+})->with([
+    'ro' => ['ro', ['Antrenament 1 la 1', 'Antrenament de grup', 'Clasă de circuit', 'Antrenament de forță']],
+    'en' => ['en', ['1-on-1 training', 'Group training', 'Circuit class', 'Strength training']],
+    'it' => ['it', ['Allenamento 1 a 1', 'Allenamento di gruppo', 'Lezione a circuito', 'Allenamento di forza']],
+    'hu' => ['hu', ['1-1 edzés', 'Csoportos edzés', 'Köredzés', 'Erőedzés']],
+]);
