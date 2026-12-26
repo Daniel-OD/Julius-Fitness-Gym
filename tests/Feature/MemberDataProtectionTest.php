@@ -62,11 +62,9 @@ it('builds avatars on the server without calling an outside service', function (
 });
 
 it('never writes an imported notes column into health data', function (): void {
-    $dataset = new MemberImportDataset(
-        [['Nume complet', 'Email', 'Note'], ['Ana Pop', 'ana@example.test', 'Abonament anual']],
-        [],
-    );
-    $mapping = app(MemberImportColumnMapper::class)->suggest($dataset->rows[0]);
+    $headers = ['Nume complet', 'Email', 'Note'];
+    $dataset = new MemberImportDataset($headers, [$headers, ['Ana Pop', 'ana@example.test', 'Abonament anual']]);
+    $mapping = app(MemberImportColumnMapper::class)->suggest($headers);
     $service = app(MemberImportService::class);
 
     $service->importChunk($service->buildMappedRows($dataset, true, $mapping), 0, 'skip');
