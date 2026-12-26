@@ -24,7 +24,7 @@
             </a>
 
             <button type="button" data-public-nav-toggle
-                class="jf-touch-target ml-auto inline-flex items-center justify-center rounded-full border border-zinc-200 p-2 text-zinc-700 dark:border-white/15 dark:text-white md:hidden"
+                class="jf-touch-target ml-auto inline-flex items-center justify-center rounded-full border border-zinc-200 p-2 text-zinc-700 dark:border-white/15 dark:text-white lg:hidden"
                 aria-expanded="false" aria-controls="public-mobile-nav" aria-label="{{ __('public.nav.menu') }}">
                 <svg class="h-5 w-5" data-public-nav-icon-open viewBox="0 0 24 24" fill="none" stroke="currentColor"
                     stroke-width="2" stroke-linecap="round">
@@ -36,7 +36,7 @@
                 </svg>
             </button>
 
-            <nav class="ml-2 hidden flex-1 items-center gap-1 md:flex">
+            <nav class="ml-2 hidden flex-1 items-center gap-1 lg:flex">
                 <a href="#servicii"
                     class="rounded-full px-3 py-2 text-sm font-medium text-zinc-600 transition-colors duration-200 hover:bg-zinc-100 hover:text-zinc-900 dark:text-white/60 dark:hover:bg-white/5 dark:hover:text-white">{{ __('public.nav.services') }}</a>
                 <a href="#program"
@@ -47,7 +47,7 @@
                     class="rounded-full px-3 py-2 text-sm font-medium text-zinc-600 transition-colors duration-200 hover:bg-zinc-100 hover:text-zinc-900 dark:text-white/60 dark:hover:bg-white/5 dark:hover:text-white">{{ __('public.nav.contact') }}</a>
             </nav>
 
-            <div class="ml-auto hidden items-center gap-2 md:flex">
+            <div class="ml-auto hidden items-center gap-2 lg:flex">
                 <x-public.locale-switcher />
                 <button type="button" data-theme-toggle
                     class="rounded-full border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-100 dark:border-white/15 dark:text-white/70 dark:hover:bg-white/5"
@@ -73,7 +73,7 @@
         </div>
 
         <nav id="public-mobile-nav" data-public-nav-panel
-            class="jf-mobile-nav-panel jf-safe-x border-t border-zinc-200 bg-white/95 backdrop-blur-xl dark:border-white/10 dark:bg-black/90 md:hidden">
+            class="jf-mobile-nav-panel jf-safe-x border-t border-zinc-200 bg-white/95 backdrop-blur-xl dark:border-white/10 dark:bg-black/90 lg:hidden">
             <div class="flex flex-col gap-1 px-4 py-4">
                 <a href="#servicii"
                     class="jf-touch-target rounded-xl px-4 py-3 text-base font-medium text-zinc-700 dark:text-white/80">{{ __('public.nav.services') }}</a>
@@ -106,7 +106,7 @@
         </nav>
     </header>
 
-    <main class="jf-safe-x">
+    <main class="pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
         {{ $slot }}
     </main>
 
@@ -118,12 +118,12 @@
                         <x-application-mark class="h-8 w-8 shrink-0" />
                         <span class="font-semibold tracking-tight text-zinc-900 dark:text-white">Julius Fitness</span>
                     </div>
-                    <p class="mt-4 max-w-xs text-sm leading-relaxed text-zinc-600 dark:text-white/45">
+                    <p class="mt-4 max-w-xs text-sm leading-relaxed text-zinc-600 dark:text-white/55">
                         {{ __('public.footer.tagline') }}
                     </p>
                 </div>
                 <div>
-                    <h4 class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-white/35">{{ __('public.footer.gym') }}</h4>
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-white/55">{{ __('public.footer.gym') }}</h4>
                     <ul class="mt-4 space-y-2 text-sm text-zinc-600 dark:text-white/55">
                         <li><a href="#servicii" class="transition-colors hover:text-zinc-900 dark:hover:text-white">{{ __('public.nav.services') }}</a></li>
                         <li><a href="#program" class="transition-colors hover:text-zinc-900 dark:hover:text-white">{{ __('public.nav.schedule') }}</a></li>
@@ -131,13 +131,13 @@
                     </ul>
                 </div>
                 <div>
-                    <h4 class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-white/35">{{ __('public.footer.support') }}</h4>
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-white/55">{{ __('public.footer.support') }}</h4>
                     <ul class="mt-4 space-y-2 text-sm text-zinc-600 dark:text-white/55">
                         <li><a href="#contact" class="transition-colors hover:text-zinc-900 dark:hover:text-white">{{ __('public.nav.contact') }}</a></li>
                     </ul>
                 </div>
                 <div>
-                    <h4 class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-white/35">{{ __('public.footer.hours_title') }}</h4>
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-white/55">{{ __('public.footer.hours_title') }}</h4>
                     <ul class="mt-4 space-y-2 text-sm text-zinc-600 dark:text-white/55">
                         <li>{{ __('public.footer.hours.weekdays') }}</li>
                         <li>{{ __('public.footer.hours.saturday') }}</li>
@@ -146,7 +146,7 @@
                 </div>
             </div>
             <div class="mt-10 flex flex-col gap-3 border-t border-zinc-200 pt-8 sm:flex-row sm:items-center sm:justify-between dark:border-white/8 sm:mt-12">
-                <p class="text-sm text-zinc-500 dark:text-white/30">
+                <p class="text-sm text-zinc-600 dark:text-white/55">
                     &copy; {{ date('Y') }} Julius Fitness Gym
                 </p>
             </div>
@@ -177,22 +177,31 @@
         const iconOpen = document.querySelector('[data-public-nav-icon-open]');
         const iconClose = document.querySelector('[data-public-nav-icon-close]');
 
-        navToggle?.addEventListener('click', () => {
-            const open = navPanel?.classList.toggle('is-open');
-            navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        const setNavOpen = (open) => {
+            navPanel?.classList.toggle('is-open', open);
+            navToggle?.setAttribute('aria-expanded', open ? 'true' : 'false');
             iconOpen?.classList.toggle('hidden', open);
             iconClose?.classList.toggle('hidden', !open);
             document.body.classList.toggle('overflow-hidden', open);
-        });
+        };
+
+        navToggle?.addEventListener('click', () => setNavOpen(!navPanel?.classList.contains('is-open')));
 
         navPanel?.querySelectorAll('a').forEach((link) => {
-            link.addEventListener('click', () => {
-                navPanel.classList.remove('is-open');
-                navToggle?.setAttribute('aria-expanded', 'false');
-                iconOpen?.classList.remove('hidden');
-                iconClose?.classList.add('hidden');
-                document.body.classList.remove('overflow-hidden');
-            });
+            link.addEventListener('click', () => setNavOpen(false));
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && navPanel?.classList.contains('is-open')) {
+                setNavOpen(false);
+                navToggle?.focus();
+            }
+        });
+
+        window.matchMedia('(min-width: 1024px)').addEventListener('change', (event) => {
+            if (event.matches) {
+                setNavOpen(false);
+            }
         });
     </script>
 </body>

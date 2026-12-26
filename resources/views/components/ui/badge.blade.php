@@ -5,7 +5,7 @@
 @php
     $colors = [
         'gray' => 'border border-white/10 bg-white/8 text-white/70',
-        'brand' => 'border border-brand-500/30 bg-brand-500/15 text-brand-300',
+        'brand' => 'border border-brand-500/30 bg-brand-500/15 text-brand-800 dark:text-brand-300',
         'green' => 'border border-emerald-500/25 bg-emerald-500/12 text-emerald-300',
         'amber' => 'border border-amber-500/25 bg-amber-500/12 text-amber-300',
         'red' => 'border border-red-500/25 bg-red-500/12 text-red-300',

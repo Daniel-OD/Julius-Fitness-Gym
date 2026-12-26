@@ -42,10 +42,10 @@
         <div class="jf-hero-vignette absolute inset-0"></div>
 
         <div class="relative z-10 mx-auto max-w-5xl px-4 pb-24 pt-[max(5rem,calc(env(safe-area-inset-top,0px)+4rem))] text-center sm:px-6 sm:pb-32 sm:pt-28">
-            <p class="text-xs font-semibold uppercase tracking-[0.35em] text-zinc-500 dark:text-white/40">{{ __('public.hero.eyebrow') }}</p>
+            <p class="text-xs font-semibold uppercase tracking-[0.35em] text-zinc-600 dark:text-white/55">{{ __('public.hero.eyebrow') }}</p>
             <h1 class="text-balance mt-6 text-4xl font-extrabold leading-[1.05] tracking-tight text-zinc-900 sm:text-6xl lg:text-8xl dark:text-white">
                 {{ __('public.hero.title_train') }}<br>
-                <span class="text-brand-500 dark:text-brand-400">{{ __('public.hero.title_transform') }}</span>
+                <span class="text-brand-600 dark:text-brand-400">{{ __('public.hero.title_transform') }}</span>
             </h1>
             <p class="mx-auto mt-8 max-w-xl text-lg leading-relaxed text-zinc-600 sm:text-xl dark:text-white/55">
                 {{ __('public.hero.subtitle') }}
@@ -61,9 +61,9 @@
         </div>
 
         <a href="#servicii"
-            class="absolute bottom-10 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 text-zinc-400 transition-colors duration-200 hover:text-zinc-600 dark:text-white/30 dark:hover:text-white/60"
+            class="absolute bottom-10 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 text-zinc-600 transition-colors duration-200 hover:text-zinc-900 dark:text-white/55 dark:hover:text-white"
             aria-label="{{ __('public.ui.scroll') }}">
-            <span class="text-[10px] font-medium uppercase tracking-[0.25em]">{{ __('public.ui.scroll') }}</span>
+            <span class="text-[11px] font-medium uppercase tracking-[0.25em]">{{ __('public.ui.scroll') }}</span>
             <svg class="h-5 w-5 animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="m6 9 6 6 6-6" />
             </svg>
@@ -75,7 +75,7 @@
             @foreach ($stats as $stat)
                 <div class="jf-reveal text-center" style="transition-delay: {{ $loop->index * 60 }}ms">
                     <dt class="text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl dark:text-white">{{ $stat['value'] }}</dt>
-                    <dd class="mt-2 text-sm text-zinc-500 dark:text-white/40">{{ $stat['label'] }}</dd>
+                    <dd class="mt-2 text-sm text-zinc-600 dark:text-white/55">{{ $stat['label'] }}</dd>
                 </div>
             @endforeach
         </dl>
@@ -97,7 +97,7 @@
                         </svg>
                     </span>
                     <h3 class="mt-5 text-base font-semibold text-zinc-900 dark:text-white">{{ $service['title'] }}</h3>
-                    <p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-white/45">{{ $service['desc'] }}</p>
+                    <p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-white/55">{{ $service['desc'] }}</p>
                 </x-ui.card>
             @endforeach
         </div>
@@ -115,9 +115,9 @@
                     <div class="flex flex-col gap-2 border-b border-zinc-100 px-6 py-6 last:border-b-0 sm:flex-row sm:items-center sm:justify-between dark:border-white/6">
                         <div>
                             <p class="font-semibold text-zinc-900 dark:text-white">{{ $row['days'] }}</p>
-                            <p class="mt-1 text-sm text-zinc-500 dark:text-white/40">{{ $row['note'] }}</p>
+                            <p class="mt-1 text-sm text-zinc-600 dark:text-white/55">{{ $row['note'] }}</p>
                         </div>
-                        <p class="text-xl font-bold tabular-nums tracking-tight text-brand-500 dark:text-brand-400">{{ $row['hours'] }}</p>
+                        <p class="text-xl font-bold tabular-nums tracking-tight text-brand-700 dark:text-brand-400">{{ $row['hours'] }}</p>
                     </div>
                 @endforeach
             </div>
@@ -155,7 +155,7 @@
                             <span class="text-5xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
                                 {{ number_format((float) $plan->amount, 0, ',', '.') }}
                             </span>
-                            <span class="text-sm font-medium text-zinc-500 dark:text-white/40">{{ __('public.ui.currency') }} {{ $planPeriod($plan) }}</span>
+                            <span class="text-sm font-medium text-zinc-600 dark:text-white/55">{{ __('public.ui.currency') }} {{ $planPeriod($plan) }}</span>
                         </div>
                         <ul class="mt-8 flex-1 space-y-3 text-sm text-zinc-600 dark:text-white/55">
                             @if (filled($plan->description))
