@@ -38,15 +38,15 @@
 
                 <p class="mt-3 flex justify-between text-2xl font-semibold">
                     <span>{{ __('app.products.total') }}</span>
-                    <span class="tabular-nums">{{ \App\Helpers\Helpers::formatCurrency($total) }}</span>
+                    <span class="tabular-nums">{{ \App\Helpers\Helpers::formatCurrency($paymentMethod === 'free' ? 0 : $total) }}</span>
                 </p>
 
-                <div class="mt-3 grid grid-cols-2 gap-2" role="radiogroup" aria-label="{{ __('app.desk.method') }}">
-                    @foreach (['cash', 'card'] as $method)
+                <div class="mt-3 grid grid-cols-3 gap-2" role="radiogroup" aria-label="{{ __('app.desk.method') }}">
+                    @foreach (['cash', 'card', 'free'] as $method)
                         <x-filament::button role="radio" size="lg" wire:click="$set('paymentMethod', '{{ $method }}')"
                             :aria-checked="$paymentMethod === $method ? 'true' : 'false'"
                             :color="$paymentMethod === $method ? 'primary' : 'gray'">
-                            {{ __('app.desk.'.$method) }}
+                            {{ $method === 'free' ? __('app.products.free') : __('app.desk.'.$method) }}
                         </x-filament::button>
                     @endforeach
                 </div>
@@ -55,9 +55,25 @@
                     <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">{{ __('app.desk.card_hint') }}</p>
                 @endif
 
+                @if ($paymentMethod === 'free')
+                    <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="{{ __('app.products.reason') }}">
+                        @foreach (\App\Enums\StockMovementType::unpaid() as $option)
+                            <x-filament::button role="radio" wire:click="$set('reason', '{{ $option->value }}')"
+                                :aria-checked="$reason === $option->value ? 'true' : 'false'"
+                                :color="$reason === $option->value ? 'primary' : 'gray'">
+                                {{ $option->getLabel() }}
+                            </x-filament::button>
+                        @endforeach
+                    </div>
+                    <x-filament::input.wrapper class="mt-2">
+                        <x-filament::input type="text" wire:model="note" maxlength="255"
+                            :placeholder="__('app.products.note_placeholder')" :aria-label="__('app.products.note')" />
+                    </x-filament::input.wrapper>
+                @endif
+
                 <x-filament::button size="xl" color="success" icon="heroicon-o-check" class="mt-3 w-full"
                     wire:click="sell" wire:loading.attr="disabled">
-                    {{ __('app.products.confirm') }}
+                    {{ $paymentMethod === 'free' ? __('app.products.take_out') : __('app.products.confirm') }}
                 </x-filament::button>
             </x-filament::section>
         @endif
