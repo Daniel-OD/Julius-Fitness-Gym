@@ -24,7 +24,9 @@ class ViewRole extends ViewRecord
     {
         /** @var Role $role */
         $role = $this->getRecord();
-        $data['access'] = RoleAccess::choices($role->permissions()->pluck('name')->all());
+        $permissions = $role->permissions()->pluck('name')->all();
+        $data['access'] = RoleAccess::choices($permissions);
+        $data['desk_sales'] = in_array(RoleAccess::DESK_SALES, $permissions, true);
 
         return $data;
     }

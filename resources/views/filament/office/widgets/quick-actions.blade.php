@@ -1,4 +1,12 @@
 <x-filament-widgets::widget>
+    @if (\App\Filament\Office\Actions\DeskActions::allowed())
+        <div class="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {{ $this->newMemberAction }}
+            {{ $this->sellSubscriptionAction }}
+            {{ $this->takePaymentAction }}
+        </div>
+    @endif
+
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <x-filament::button tag="a" size="xl" icon="heroicon-o-qr-code" :href="route('reception.scan')">
             {{ __('app.reception.open_scanner') }}
@@ -8,4 +16,6 @@
             {{ __('app.checkins.manual_checkin') }}
         </x-filament::button>
     </div>
+
+    <x-filament-actions::modals />
 </x-filament-widgets::widget>
