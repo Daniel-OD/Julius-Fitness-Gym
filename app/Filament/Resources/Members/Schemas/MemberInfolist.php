@@ -14,6 +14,7 @@ use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\HtmlString;
 
 class MemberInfolist
@@ -60,7 +61,8 @@ class MemberInfolist
                                 TextEntry::make('code')
                                     ->label(__('app.fields.member_code')),
                                 TextEntry::make('name')->label(__('app.fields.name')),
-                                TextEntry::make('gender')->label(__('app.fields.gender'))->placeholder(__('app.placeholders.na')),
+                                TextEntry::make('gender')
+                                    ->formatStateUsing(fn (string $state): string => self::optionLabel('gender', $state))->label(__('app.fields.gender'))->placeholder(__('app.placeholders.na')),
                                 TextEntry::make('email')->label(__('app.fields.email'))->placeholder(__('app.placeholders.na')),
                                 TextEntry::make('contact')->label(__('app.fields.contact')),
                                 TextEntry::make('emergency_contact')->label(__('app.fields.emergency_contact'))->placeholder(__('app.placeholders.na')),
@@ -68,9 +70,11 @@ class MemberInfolist
                                     ->label(__('app.fields.dob'))
                                     ->date('d-m-Y')->placeholder(__('app.placeholders.na')),
                                 TextEntry::make('source')
+                                    ->formatStateUsing(fn (string $state): string => self::optionLabel('source', $state))
                                     ->label(__('app.fields.source'))
                                     ->placeholder(__('app.placeholders.na')),
                                 TextEntry::make('goal')
+                                    ->formatStateUsing(fn (string $state): string => self::optionLabel('goal', $state))
                                     ->label(__('app.fields.goal'))
                                     ->placeholder(__('app.placeholders.na')),
                                 TextEntry::make('health_issue')
@@ -147,5 +151,15 @@ class MemberInfolist
                     ]),
 
             ]);
+    }
+
+    /**
+     * The translated label of a stored option, or the stored text when there is none.
+     */
+    private static function optionLabel(string $group, string $value): string
+    {
+        $key = "app.options.{$group}.{$value}";
+
+        return Lang::has($key) ? (string) __($key) : $value;
     }
 }

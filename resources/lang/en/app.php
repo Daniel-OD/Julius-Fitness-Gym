@@ -532,6 +532,13 @@ return [
     ],
 
     'options' => [
+        'payment_method' => [
+            'cash' => 'Cash',
+            'online' => 'Online',
+            'cheque' => 'Cheque',
+            'bank_transfer' => 'Bank Transfer',
+            'card' => 'Card',
+        ],
         'gender' => [
             'male' => 'Male',
             'female' => 'Female',
@@ -693,7 +700,7 @@ return [
     ],
 
     'titles' => [
-        'record' => 'Record',
+        'record' => ':name',
         'summary' => 'Summary',
         'invoice_details' => 'Invoice details',
         'invoice_number' => 'Invoice :number',
@@ -771,6 +778,9 @@ return [
     ],
 
     'ui' => [
+        'enquiry_optional_details_hint' => 'Date of birth, gender, owner, address, preferences. None are required.',
+        'user_optional_details_hint' => 'Phone, gender, date of birth, address. None are required.',
+        'expense_optional_details_hint' => 'Vendor, due date and note.',
         'details' => 'Details',
         'follow_details' => 'Follow-up details',
         'location' => 'Location',
@@ -877,6 +887,9 @@ return [
     ],
 
     'subscriptions' => [
+        'more_invoice_options' => 'More invoice details',
+        'more_invoice_options_hint' => 'Number, date, due date, discount. Filled in automatically.',
+        'pay_in_full' => 'Paid in full',
         'office_section' => 'Internal / Office',
         'type' => 'Subscription type',
         'type_official' => 'Official',

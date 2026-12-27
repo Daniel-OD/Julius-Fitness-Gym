@@ -532,6 +532,13 @@ return [
     ],
 
     'options' => [
+        'payment_method' => [
+            'cheque' => 'Cec',
+            'bank_transfer' => 'Transfer bancar',
+            'cash' => 'Numerar',
+            'online' => 'Online',
+            'card' => 'Card',
+        ],
         'gender' => [
             'male' => 'Masculin',
             'female' => 'Feminin',
@@ -693,7 +700,7 @@ return [
     ],
 
     'titles' => [
-        'record' => 'Înregistrare',
+        'record' => ':name',
         'summary' => 'Rezumat',
         'invoice_details' => 'Detalii factură',
         'invoice_number' => 'Factura :number',
@@ -771,6 +778,9 @@ return [
     ],
 
     'ui' => [
+        'enquiry_optional_details_hint' => 'Data nașterii, gen, responsabil, adresă, preferințe. Nu sunt obligatorii.',
+        'user_optional_details_hint' => 'Telefon, gen, data nașterii, adresă. Nu sunt obligatorii.',
+        'expense_optional_details_hint' => 'Furnizor, termen și notă.',
         'details' => 'Detalii',
         'follow_details' => 'Detalii follow-up',
         'location' => 'Locație',
@@ -877,6 +887,9 @@ return [
     ],
 
     'subscriptions' => [
+        'more_invoice_options' => 'Mai multe detalii factură',
+        'more_invoice_options_hint' => 'Număr, dată, termen, reducere. Se completează singure.',
+        'pay_in_full' => 'Achitat integral',
         'office_section' => 'Intern / Oficiu',
         'type' => 'Tip abonament',
         'type_official' => 'Oficial',
