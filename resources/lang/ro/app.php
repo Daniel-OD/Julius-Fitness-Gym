@@ -1103,6 +1103,11 @@ return [
     ],
 
     'products' => [
+        'choose' => 'Alege produsul',
+        'add_new' => '+ Produs nou',
+        'first_product' => 'Nu ai încă produse. Completează datele de mai jos și primul produs se adaugă.',
+        'new_code' => 'Cod nou: completează numele și prețul.',
+        'not_found' => 'Niciun produs cu acest nume.',
         'free' => 'Gratuit',
         'reason' => 'Motiv',
         'note' => 'Observație',
@@ -1164,7 +1169,7 @@ return [
         'sold' => 'Vândut: :total',
         'changed' => 'Lista de produse s-a schimbat. Verifică coșul.',
         'search' => 'Caută produs',
-        'none' => 'Nu există produse.',
+        'none' => 'Nu există produse încă. Le adaugă administratorul, la „Produse”.',
         'seller' => 'Vândut de',
         'today' => 'Azi',
         'cancel_sale' => 'Anulează vânzarea',
