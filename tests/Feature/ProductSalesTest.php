@@ -215,3 +215,35 @@ it('keeps a trace of opening stock, deliveries, corrections, sales and cancellat
         ->filterTable('period', ['from' => today()->addDay()->toDateString()])
         ->assertCountTableRecords(0);
 });
+
+it('adds the first product straight from the delivery form', function (): void {
+    productAdmin();
+
+    Livewire::test(ManageProducts::class)
+        ->callAction('receiveStock', ['barcode' => '5940000000001', 'name' => 'Apă', 'price' => 4, 'quantity' => 24])
+        ->assertHasNoFormErrors();
+
+    $water = Product::sole();
+
+    expect($water->barcode)->toBe('5940000000001')
+        ->and($water->stock)->toBe(24)
+        ->and(StockMovement::sole()->type)->toBe(StockMovementType::Delivery);
+});
+
+it('picks a known code, and offers a new product for an unknown one', function (): void {
+    productAdmin();
+    $water = Product::factory()->create(['barcode' => '5940000000001', 'stock' => 1]);
+
+    Livewire::test(ManageProducts::class)
+        ->mountAction('receiveStock')
+        ->setActionData(['barcode' => '5940000000001'])
+        ->assertActionDataSet(['product_id' => $water->id])
+        ->setActionData(['barcode' => '5940000000002'])
+        ->assertActionDataSet(['product_id' => 'new'])
+        ->setActionData(['name' => 'Baton', 'price' => 9, 'quantity' => 5])
+        ->callMountedAction()
+        ->assertHasNoFormErrors();
+
+    expect(Product::query()->where('barcode', '5940000000002')->sole()->stock)->toBe(5)
+        ->and($water->refresh()->stock)->toBe(1);
+});

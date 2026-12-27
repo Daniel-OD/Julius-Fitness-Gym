@@ -1103,6 +1103,11 @@ return [
     ],
 
     'products' => [
+        'choose' => 'Choose the product',
+        'add_new' => '+ New product',
+        'first_product' => 'There are no products yet. Fill in the fields below to add the first one.',
+        'new_code' => 'New code: fill in the name and price.',
+        'not_found' => 'No product with this name.',
         'free' => 'Free',
         'reason' => 'Reason',
         'note' => 'Note',
@@ -1164,7 +1169,7 @@ return [
         'sold' => 'Sold: :total',
         'changed' => 'The product list changed. Check the cart.',
         'search' => 'Search product',
-        'none' => 'No products.',
+        'none' => 'There are no products yet. The administrator adds them under "Products".',
         'seller' => 'Sold by',
         'today' => 'Today',
         'cancel_sale' => 'Cancel sale',
