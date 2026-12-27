@@ -150,3 +150,14 @@ it('lets the owner switch desk sales off from the role screen', function (): voi
     expect($role->fresh()->hasPermissionTo(RoleAccess::DESK_SALES))->toBeFalse()
         ->and($role->fresh()->hasPermissionTo('Create:CheckIn'))->toBeTrue();
 });
+
+it('calls the number "Telefon" and words the photo field for a phone', function (): void {
+    deskEmployee();
+    app()->setLocale('ro');
+
+    Livewire::test(OfficeQuickActionsWidget::class)
+        ->mountAction('newMember')
+        ->assertMountedActionModalSee('Telefon')
+        ->assertMountedActionModalSee('Fă o poză sau alege una')
+        ->assertMountedActionModalDontSee('Trage și plasează');
+});
