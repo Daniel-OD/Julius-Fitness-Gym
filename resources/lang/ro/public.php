@@ -127,6 +127,23 @@ return [
         'member_subtitle' => 'Ai o întrebare? Sună-ne sau întreabă la recepție.',
     ],
 
+    'install' => [
+        'button' => 'Instalează aplicația pe telefon',
+        'title' => 'Adaugă Julius Gym pe ecranul principal',
+        'close' => 'Am înțeles',
+        'ios' => [
+            'Apasă butonul Partajare (pătratul cu săgeată în sus). În Safari îl poți găsi în meniul ··· de lângă adresă.',
+            'Alege „Adaugă la ecranul principal”.',
+            'Dacă apare opțiunea „Deschide ca aplicație web”, las-o pornită, apoi apasă „Adaugă”.',
+        ],
+        'android' => [
+            'Deschide meniul ⋮ al browserului.',
+            'Alege „Instalează aplicația” sau „Adaugă pe ecranul de pornire”.',
+            'Confirmă instalarea.',
+        ],
+        'in_app_hint' => 'Dacă nu găsești opțiunea, deschide site-ul în Safari (iPhone) sau Chrome (Android), nu din altă aplicație.',
+    ],
+
     'footer' => [
         'tagline' => 'Antrenează inteligent. Rămâi constant. Obține rezultate.',
         'gym' => 'Sală',

@@ -100,7 +100,7 @@
             </div>
 
             <div class="mt-6" x-show="mode === 'register'" x-cloak style="display: {{ $initialMode === 'register' ? 'block' : 'none' }};">
-                <form method="POST" action="{{ route('member.register') }}" class="space-y-5">
+                <form method="POST" action="{{ route('member.register') }}" data-confirm-email="confirm-register-email" class="space-y-5">
                     @csrf
 
                     <div>
@@ -166,4 +166,6 @@
             </div>
         </div>
     </div>
+
+    <x-ui.email-confirm-dialog id="confirm-register-email" :confirm-label="__('app.member_portal.confirm_email_register')" />
 </x-layouts.minimal>

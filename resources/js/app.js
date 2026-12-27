@@ -108,6 +108,84 @@ function initFormSubmitGuard() {
     });
 }
 
+function initInstallApp() {
+    const installed = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const agent = window.navigator.userAgent;
+    // iPadOS identifies itself as a Mac, but it has a touch screen.
+    const isIos = /iPhone|iPad|iPod/.test(agent) || (/Macintosh/.test(agent) && window.navigator.maxTouchPoints > 1);
+    const platform = isIos ? 'ios' : /Android/.test(agent) ? 'android' : null;
+
+    if (installed || !platform) {
+        return;
+    }
+
+    document.querySelectorAll('[data-install-app]').forEach((wrapper) => {
+        const dialog = wrapper.querySelector('[data-install-app-dialog]');
+
+        wrapper.hidden = false;
+        dialog.querySelector(`[data-install-app-steps="${platform}"]`).hidden = false;
+
+        wrapper.querySelector('[data-install-app-button]').addEventListener('click', async () => {
+            const prompt = window.jfInstallPrompt;
+
+            if (!prompt) {
+                dialog.showModal();
+
+                return;
+            }
+
+            // Chrome allows each saved offer to be shown only once.
+            window.jfInstallPrompt = null;
+            await prompt.prompt();
+        });
+    });
+
+    window.addEventListener('appinstalled', () => {
+        document.querySelectorAll('[data-install-app]').forEach((wrapper) => {
+            wrapper.hidden = true;
+        });
+    });
+}
+
+function initEmailConfirm() {
+    document.querySelectorAll('form[data-confirm-email]').forEach((form) => {
+        const dialog = document.getElementById(form.dataset.confirmEmail);
+        const input = form.querySelector('input[type="email"]');
+
+        // Without <dialog> support the form submits as usual.
+        if (!input || typeof dialog?.showModal !== 'function') {
+            return;
+        }
+
+        const send = dialog.querySelector('[data-confirm-email-send]');
+
+        // Runs only after the browser's own field validation has passed.
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            dialog.querySelector('[data-confirm-email-address]').textContent = input.value.trim();
+            send.disabled = false;
+            dialog.showModal();
+        });
+
+        send.addEventListener('click', () => {
+            send.disabled = true;
+            form.submit();
+        });
+
+        dialog.querySelector('[data-confirm-email-edit]').addEventListener('click', () => {
+            dialog.close();
+            input.focus();
+        });
+
+        // The browser can restore this page from its cache with the dialog still open.
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted) {
+                dialog.close();
+            }
+        });
+    });
+}
+
 function initReveal() {
     const revealElements = document.querySelectorAll('.jf-reveal');
 
@@ -145,5 +223,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initSidebar();
     initDropdowns();
     initFormSubmitGuard();
+    initEmailConfirm();
     initReveal();
+    initInstallApp();
 });

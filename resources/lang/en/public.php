@@ -127,6 +127,23 @@ return [
         'member_subtitle' => 'Have a question? Call us or ask at the front desk.',
     ],
 
+    'install' => [
+        'button' => 'Install the app on your phone',
+        'title' => 'Add Julius Gym to your home screen',
+        'close' => 'Got it',
+        'ios' => [
+            'Tap the Share button (the square with an arrow pointing up). In Safari it can be inside the ··· menu next to the address.',
+            'Choose "Add to Home Screen".',
+            'If you see "Open as Web App", leave it on, then tap "Add".',
+        ],
+        'android' => [
+            'Open the browser menu ⋮.',
+            'Choose "Install app" or "Add to Home screen".',
+            'Confirm the installation.',
+        ],
+        'in_app_hint' => 'If you cannot find the option, open the site in Safari (iPhone) or Chrome (Android), not from inside another app.',
+    ],
+
     'footer' => [
         'tagline' => 'Train smart. Stay consistent. Get results.',
         'gym' => 'Gym',

@@ -113,6 +113,7 @@
                         {{ __('app.members.qr.print') }}
                     </button>
                 </div>
+                <x-ui.install-app />
             </div>
         </section>
 
