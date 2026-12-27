@@ -253,6 +253,7 @@ return [
             'email_receipt_subject' => 'Receipt email subject',
             'auto_send_invoice_issued' => 'Auto-send invoice on issue',
             'auto_send_payment_receipt' => 'Auto-send receipt on payment',
+            'subscription_expiring_email' => 'Send a reminder before expiry (7 and 3 days)',
             'backup_enabled' => 'Enable backup',
             'backup_path' => 'Backup folder path',
             'backup_trigger' => 'When to backup',
@@ -534,7 +535,7 @@ return [
 
     'member_notifications' => [
         'section_title' => 'Notifications',
-        'auto_hint' => 'Automatic notifications are sent 7 and 3 days before expiration.',
+        'auto_hint' => 'Automatic reminders are sent 7 and 3 days before expiration, when turned on in settings.',
     ],
 
     'member_portal' => [
@@ -716,6 +717,7 @@ return [
         'expiring_email_confirm' => 'Send an expiration email to :member? The subscription expires on :expires_at.',
         'expiring_email_sent' => 'Email sent to :email',
         'member_has_no_email' => 'Member has no email set',
+        'emails_disabled' => 'Email sending is turned off in settings',
         'expiring_email_bulk_result' => ':sent email(s) sent, :skipped skipped (no email)',
         'cannot_cancel' => 'Cannot cancel',
         'cannot_cancel_body' => 'Invoice :number cannot be cancelled in its current state.',
@@ -1074,9 +1076,9 @@ return [
         'invoice_status_line' => 'Your invoice <strong>:invoice_number</strong> is <strong>:status</strong>. The PDF is attached.',
         'payment_received_line' => 'Your payment for invoice <strong>:invoice_number</strong> has been received. The updated PDF is attached.',
         'subscription_expiring_line' => 'Your <strong>:plan</strong> subscription expires in <strong>:days day(s)</strong> on :date.',
-        'subscription_expired_line' => 'Your <strong>:plan</strong> subscription expired on :date.',
+        'subscription_expired_line' => 'Your <strong>:plan</strong> subscription expires today, :date.',
         'subscription_expiring_subject' => 'Your subscription expires in :days day(s) — :gym',
-        'subscription_expired_subject' => 'Your subscription has expired — :gym',
+        'subscription_expired_subject' => 'Your subscription expires today — :gym',
         'portal_invitation_subject' => 'Set up your member portal — :gym',
         'portal_invitation_line' => 'You have been invited to access the <strong>:gym</strong> member portal. Set your password using the button below.',
         'portal_invitation_button' => 'Set my password',

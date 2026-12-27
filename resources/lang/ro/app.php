@@ -253,6 +253,7 @@ return [
             'email_receipt_subject' => 'Subiect email chitanță',
             'auto_send_invoice_issued' => 'Trimite automat factura la emitere',
             'auto_send_payment_receipt' => 'Trimite automat chitanța la plată',
+            'subscription_expiring_email' => 'Trimite memento înainte de expirare (7 și 3 zile)',
             'backup_enabled' => 'Backup activat',
             'backup_path' => 'Calea spre folderul de backup',
             'backup_trigger' => 'Când se face backup',
@@ -534,7 +535,7 @@ return [
 
     'member_notifications' => [
         'section_title' => 'Notificări',
-        'auto_hint' => 'Notificările automate se trimit la 7 și 3 zile înainte de expirare.',
+        'auto_hint' => 'Mementourile automate se trimit la 7 și 3 zile înainte de expirare, dacă sunt pornite în setări.',
     ],
 
     'member_portal' => [
@@ -716,6 +717,7 @@ return [
         'expiring_email_confirm' => 'Trimiți email de expirare lui :member? Abonamentul expiră pe :expires_at.',
         'expiring_email_sent' => 'Email trimis către :email',
         'member_has_no_email' => 'Membrul nu are email setat',
+        'emails_disabled' => 'Trimiterea de emailuri este oprită din setări',
         'expiring_email_bulk_result' => ':sent emailuri trimise, :skipped sărite (fără email)',
         'cannot_cancel' => 'Nu se poate anula',
         'cannot_cancel_body' => 'Factura :number nu poate fi anulată în starea curentă.',
@@ -1074,9 +1076,9 @@ return [
         'invoice_status_line' => 'Factura ta <strong>:invoice_number</strong> are statusul <strong>:status</strong>. PDF-ul este atașat.',
         'payment_received_line' => 'Plata pentru factura <strong>:invoice_number</strong> a fost înregistrată. PDF-ul actualizat este atașat.',
         'subscription_expiring_line' => 'Abonamentul tău <strong>:plan</strong> expiră în <strong>:days zi(le)</strong>, pe :date.',
-        'subscription_expired_line' => 'Abonamentul tău <strong>:plan</strong> a expirat pe :date.',
+        'subscription_expired_line' => 'Abonamentul tău <strong>:plan</strong> expiră astăzi, :date.',
         'subscription_expiring_subject' => 'Abonamentul tău expiră în :days zi(le) — :gym',
-        'subscription_expired_subject' => 'Abonamentul tău a expirat — :gym',
+        'subscription_expired_subject' => 'Abonamentul tău expiră astăzi — :gym',
         'portal_invitation_subject' => 'Configurează portalul de membru — :gym',
         'portal_invitation_line' => 'Ai fost invitat să accesezi portalul de membru <strong>:gym</strong>. Setează parola folosind butonul de mai jos.',
         'portal_invitation_button' => 'Setează parola',

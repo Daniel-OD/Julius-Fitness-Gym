@@ -302,6 +302,10 @@ class Settings extends Page implements HasForms
                                         ->label(__('app.settings.fields.auto_send_payment_receipt'))
                                         ->default(false)
                                         ->inlineLabel(),
+                                    Toggle::make('notifications.email.subscription_expiring')
+                                        ->label(__('app.settings.fields.subscription_expiring_email'))
+                                        ->default(false)
+                                        ->inlineLabel(),
                                 ])
                                 ->columns(1)
                                 ->columnSpan(['default' => 1, 'md' => 2]),

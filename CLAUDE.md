@@ -37,7 +37,7 @@ php artisan shield:generate --resource=SomeResource --panel=admin
 # Scheduled commands (run manually for testing)
 php artisan gym:invoices --mark-overdue
 php artisan gym:subscriptions --mark-expired --mark-expiring
-php artisan gym:send-expiring-emails
+php artisan gym:subscription-expiry-notifications
 
 # Backup / restore / install (app/Console/Commands)
 php artisan app:backup            # zip database + settings to configured folder

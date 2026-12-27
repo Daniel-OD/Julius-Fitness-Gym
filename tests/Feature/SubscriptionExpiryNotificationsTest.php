@@ -1,6 +1,5 @@
 <?php
 
-use App\Contracts\SettingsRepository;
 use App\Jobs\SendSubscriptionExpiryNotification;
 use App\Models\Member;
 use App\Models\Plan;
@@ -110,7 +109,7 @@ it('sends in-app notification to all admin users when job is handled', function 
     $subscription->load(['member', 'plan']);
 
     $job = new SendSubscriptionExpiryNotification($subscription->id, 3);
-    $job->handle(app(SettingsRepository::class));
+    app()->call([$job, 'handle']);
 
     Notification::assertSentTo(
         $user,
