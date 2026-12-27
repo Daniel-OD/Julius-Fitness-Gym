@@ -157,7 +157,7 @@ return [
                     'fields' => [
                         ['name' => 'Name', 'hint' => 'Full name as the member uses it.'],
                         ['name' => 'Email', 'hint' => 'Optional — for the member account and e-mailed invoices.'],
-                        ['name' => 'Contact', 'hint' => 'Phone number for renewal reminders and follow-ups.'],
+                        ['name' => 'Phone', 'hint' => 'Phone number for renewal reminders and follow-ups.'],
                     ],
                 ],
                 [
