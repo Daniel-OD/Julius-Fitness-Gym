@@ -43,3 +43,8 @@ it('has a Romanian message for every English validation rule', function (): void
 
     expect(array_diff(array_keys($english), array_keys($romanian), ['custom']))->toBeEmpty();
 });
+
+it('names the interested-people menu in plain Romanian', function (): void {
+    expect(__('app.navigation.groups.sales'))->toBe('Clienți interesați')
+        ->and(__('app.resources.follow_ups.plural'))->toBe('De contactat');
+});
