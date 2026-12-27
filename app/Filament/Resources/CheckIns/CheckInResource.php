@@ -83,6 +83,7 @@ class CheckInResource extends Resource
                     ->label(__('app.fields.member'))
                     ->searchable()
                     ->sortable()
+                    ->wrap()
                     ->weight(fn (CheckIn $record): ?FontWeight => $record->checked_out_at
                         ? null
                         : FontWeight::SemiBold),
@@ -96,6 +97,7 @@ class CheckInResource extends Resource
                         ->translatedFormat('d M Y, H:i'))
                     ->sortable(),
                 TextColumn::make('presence')
+                    ->visibleFrom('md')
                     ->label(__('app.checkins.presence'))
                     ->badge()
                     ->state(fn (CheckIn $record): string => $record->checked_out_at
@@ -111,6 +113,7 @@ class CheckInResource extends Resource
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('duration')
+                    ->visibleFrom('md')
                     ->label(__('app.checkins.duration'))
                     ->state(fn (CheckIn $record): string => $record->status !== CheckInStatus::Blocked && $record->durationMinutes() !== null
                         ? __('app.checkins.minutes', ['min' => $record->durationMinutes()])
@@ -308,7 +311,7 @@ class CheckInResource extends Resource
                             ->success()
                             ->send();
                     }),
-                ViewAction::make(),
+                ViewAction::make()->iconButton()->extraAttributes(['class' => 'jf-checkin-view-btn']),
             ]);
     }
 

@@ -95,3 +95,16 @@ else
 fi
 
 log "Background setup complete"
+
+# Single-container hosting has no cron or separate worker, so the scheduler and
+# queued emails run from here. Both run as www-data to keep storage writable by PHP-FPM.
+# --max-time makes the worker exit every hour and the loop starts a fresh one.
+log "Starting scheduler"
+su www-data -s /bin/sh -c 'php artisan schedule:work --no-interaction' &
+
+log "Starting queue worker"
+while true; do
+    su www-data -s /bin/sh -c 'php artisan queue:work --sleep=3 --tries=3 --max-time=3600 --no-interaction' \
+        || log "queue worker stopped with an error"
+    sleep 5
+done

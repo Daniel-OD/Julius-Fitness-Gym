@@ -20,11 +20,11 @@ final class PaymentMethod
     public static function options(): array
     {
         return [
-            'cash' => 'Cash',
-            'online' => 'Online',
-            'cheque' => 'Cheque',
-            'bank_transfer' => 'Bank Transfer',
-            'card' => 'Card',
+            'cash' => __('app.options.payment_method.cash'),
+            'online' => __('app.options.payment_method.online'),
+            'cheque' => __('app.options.payment_method.cheque'),
+            'bank_transfer' => __('app.options.payment_method.bank_transfer'),
+            'card' => __('app.options.payment_method.card'),
         ];
     }
 

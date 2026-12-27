@@ -12,7 +12,6 @@ use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
-use Filament\Schemas\Components\Wizard\Step;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Component;
 
@@ -27,17 +26,13 @@ class ListMembers extends ListRecords
             Action::make('new_member')
                 ->label(__('app.actions.new', ['resource' => MemberResource::getModelLabel()]))
                 ->icon('heroicon-m-plus')
-                ->modalWidth('7xl')
+                ->modalWidth('4xl')
                 ->extraModalWindowAttributes(['class' => 'jf-onboarding-wizard'])
-                ->modalHeading(__('app.actions.new', ['resource' => MemberResource::getModelLabel()]))
-                ->steps([
-                    Step::make(__('app.enquiry_wizard.step_member'))
-                        ->icon('heroicon-o-user')
-                        ->columns(1)
-                        ->schema(MemberForm::onboardingMemberStep()),
-                    Step::make(__('app.enquiry_wizard.step_subscription'))
-                        ->icon('heroicon-o-credit-card')
-                        ->schema(SubscriptionForm::onboardingSubscriptionStep()),
+                ->modalHeading(__('app.dashboard.quick_actions.new_member'))
+                ->modalSubmitActionLabel(__('app.actions.save'))
+                ->schema([
+                    ...MemberForm::onboardingMemberStep(),
+                    ...SubscriptionForm::onboardingSubscriptionStep(optional: true),
                 ])
                 ->action(function (array $data, Component $livewire): void {
                     $member = app(MemberOnboardingService::class)->create($data);

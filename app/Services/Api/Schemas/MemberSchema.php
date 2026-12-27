@@ -116,7 +116,7 @@ final class MemberSchema
             'gender' => $member->gender ? (string) $member->gender : null,
             'dob' => $member->dob?->toDateString(),
             'photo' => $member->photo ? (string) $member->photo : null,
-            'photo_url' => $member->photo ? Storage::disk('public')->url((string) $member->photo) : null,
+            'photo_url' => $member->photo ? url(Storage::disk('member_photos')->temporaryUrl((string) $member->photo, now()->addMinutes(30))) : null,
             'address' => $member->address ? (string) $member->address : null,
             'country' => $member->country ? (string) $member->country : null,
             'state' => $member->state ? (string) $member->state : null,

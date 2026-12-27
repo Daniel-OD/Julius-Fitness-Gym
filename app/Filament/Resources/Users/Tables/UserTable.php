@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Users\Tables;
 
 use App\Filament\Resources\Users\Actions\ResetUserPasswordAction;
 use App\Models\User;
+use App\Support\InitialsAvatar;
 use Carbon\Carbon;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -39,7 +40,7 @@ class UserTable
                 ImageColumn::make('photo')
                     ->label(__('app.fields.photo'))
                     ->circular()
-                    ->defaultImageUrl(fn (User $record): string => 'https://ui-avatars.com/api/?background=000&color=fff&name='.$record->name),
+                    ->defaultImageUrl(fn (User $record): string => InitialsAvatar::url($record->name)),
                 TextColumn::make('name')
                     ->label(__('app.fields.name'))
                     ->sortable()

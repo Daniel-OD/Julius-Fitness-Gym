@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Users\Schemas;
 
 use App\Enums\Status;
 use App\Models\User;
+use App\Support\InitialsAvatar;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Group;
@@ -41,7 +42,7 @@ class UserInfolist
                     ->schema([
                         ImageEntry::make('photo')
                             ->hiddenLabel()
-                            ->defaultImageUrl(fn (User $record): string => 'https://ui-avatars.com/api/?background=000&color=fff&name='.$record->name)
+                            ->defaultImageUrl(fn (User $record): string => InitialsAvatar::url($record->name))
                             ->size(180)
                             ->circular()
                             ->columnSpan(1),

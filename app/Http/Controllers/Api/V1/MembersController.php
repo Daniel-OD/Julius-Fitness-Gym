@@ -44,7 +44,7 @@ class MembersController extends ApiController
         $data = $request->validated();
 
         if ($request->hasFile('photo')) {
-            $data['photo'] = $request->file('photo')->storePublicly('images', 'public');
+            $data['photo'] = $request->file('photo')->store('images', 'member_photos');
         }
 
         $member = Member::create($data);
@@ -72,7 +72,7 @@ class MembersController extends ApiController
         $data = $request->validated();
 
         if ($request->hasFile('photo')) {
-            $data['photo'] = $request->file('photo')->storePublicly('images', 'public');
+            $data['photo'] = $request->file('photo')->store('images', 'member_photos');
         }
 
         $member->update($data);

@@ -31,7 +31,6 @@ class MemberImportDownloadController extends Controller
                 'Email',
                 'Telefon',
                 'Data nasterii',
-                'Note',
             ]));
 
             $writer->addRow(Row::fromValues([
@@ -40,7 +39,6 @@ class MemberImportDownloadController extends Controller
                 'andrei.popescu@example.ro',
                 '0721234567',
                 '15/03/1990',
-                'Abonament anual',
             ]));
 
             $writer->close();

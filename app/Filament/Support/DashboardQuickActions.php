@@ -15,7 +15,6 @@ use App\Services\Members\MemberOnboardingService;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
-use Filament\Schemas\Components\Wizard\Step;
 use Livewire\Component;
 
 final class DashboardQuickActions
@@ -32,17 +31,13 @@ final class DashboardQuickActions
                 ->icon('heroicon-o-user-plus')
                 ->color('primary')
                 ->link()
-                ->modalWidth('7xl')
+                ->modalWidth('4xl')
                 ->extraModalWindowAttributes(['class' => 'jf-onboarding-wizard'])
-                ->modalHeading(__('app.actions.new', ['resource' => __('app.resources.members.singular')]))
-                ->steps([
-                    Step::make(__('app.enquiry_wizard.step_member'))
-                        ->icon('heroicon-o-user')
-                        ->columns(1)
-                        ->schema(MemberForm::onboardingMemberStep()),
-                    Step::make(__('app.enquiry_wizard.step_subscription'))
-                        ->icon('heroicon-o-credit-card')
-                        ->schema(SubscriptionForm::onboardingSubscriptionStep()),
+                ->modalHeading(__('app.dashboard.quick_actions.new_member'))
+                ->modalSubmitActionLabel(__('app.actions.save'))
+                ->schema([
+                    ...MemberForm::onboardingMemberStep(),
+                    ...SubscriptionForm::onboardingSubscriptionStep(optional: true),
                 ])
                 ->action(function (array $data) use ($livewire): void {
                     $member = app(MemberOnboardingService::class)->create($data);

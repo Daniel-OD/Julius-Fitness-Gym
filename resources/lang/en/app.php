@@ -157,7 +157,6 @@ return [
                 'contact' => 'Phone',
                 'dob' => 'Date of birth',
                 'status' => 'Status',
-                'notes' => 'Notes',
                 'plan_name' => 'Plan / subscription name',
                 'plan_amount' => 'Cost / price',
                 'plan_days' => 'Duration (days)',
@@ -352,6 +351,7 @@ return [
     ],
 
     'fields' => [
+        'add_subscription_now' => 'Also add a subscription now',
         'photo' => 'Photo',
         'role' => 'Role',
         'password_confirmation' => 'Confirm password',
@@ -532,6 +532,13 @@ return [
     ],
 
     'options' => [
+        'payment_method' => [
+            'cash' => 'Cash',
+            'online' => 'Online',
+            'cheque' => 'Cheque',
+            'bank_transfer' => 'Bank Transfer',
+            'card' => 'Card',
+        ],
         'gender' => [
             'male' => 'Male',
             'female' => 'Female',
@@ -693,7 +700,7 @@ return [
     ],
 
     'titles' => [
-        'record' => 'Record',
+        'record' => ':name',
         'summary' => 'Summary',
         'invoice_details' => 'Invoice details',
         'invoice_number' => 'Invoice :number',
@@ -721,6 +728,8 @@ return [
     ],
 
     'help' => [
+        'member_email_optional' => 'Only needed for the member account and e-mail receipts.',
+        'member_plan_optional' => 'Leave empty to sell the subscription later.',
         'phone_format' => 'Include country code, e.g. +1 555 000 0000',
         'due_amount' => 'Amount due: :amount',
         'refundable_amount' => 'Max refundable: :amount',
@@ -769,11 +778,14 @@ return [
     ],
 
     'ui' => [
+        'enquiry_optional_details_hint' => 'Date of birth, gender, owner, address, preferences. None are required.',
+        'user_optional_details_hint' => 'Phone, gender, date of birth, address. None are required.',
+        'expense_optional_details_hint' => 'Vendor, due date and note.',
         'details' => 'Details',
         'follow_details' => 'Follow-up details',
         'location' => 'Location',
         'optional_details' => 'Additional details (optional)',
-        'optional_details_hint' => 'Gender, address, goals — you can fill these in later from the member profile.',
+        'optional_details_hint' => 'Emergency contact, gender, date of birth, address, goal — you can fill these in later from the member profile.',
         'preferences' => 'Preferences',
         'toggle_theme' => 'Toggle light / dark',
         'light_mode' => 'Light',
@@ -875,6 +887,9 @@ return [
     ],
 
     'subscriptions' => [
+        'more_invoice_options' => 'More invoice details',
+        'more_invoice_options_hint' => 'Number, date, due date, discount. Filled in automatically.',
+        'pay_in_full' => 'Paid in full',
         'office_section' => 'Internal / Office',
         'type' => 'Subscription type',
         'type_official' => 'Official',

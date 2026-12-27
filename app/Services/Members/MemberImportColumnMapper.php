@@ -18,7 +18,6 @@ class MemberImportColumnMapper
         MemberImportField::Contact->value => ['telefon', 'phone', 'contact', 'mobile', 'mobil', 'nr telefon', 'tel'],
         MemberImportField::Dob->value => ['data nasterii', 'data nașterii', 'data nastere', 'dob', 'birth', 'birthday', 'date of birth'],
         MemberImportField::Status->value => ['status', 'stare', 'activ'],
-        MemberImportField::Notes->value => ['note', 'notes', 'notite', 'notițe', 'observatii', 'observații', 'comments', 'comment'],
         MemberImportField::PlanName->value => ['abonament', 'plan', 'tip abonament', 'plan name', 'membership', 'pachet'],
         MemberImportField::PlanAmount->value => ['cost', 'pret', 'preț', 'price', 'amount', 'suma', 'tarif', 'valoare', 'plata', 'plată'],
         MemberImportField::PlanDays->value => ['zile', 'durata', 'duration', 'days', 'plan days', 'durata zile'],

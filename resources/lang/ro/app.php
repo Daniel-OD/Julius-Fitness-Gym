@@ -157,7 +157,6 @@ return [
                 'contact' => 'Telefon',
                 'dob' => 'Data nașterii',
                 'status' => 'Status',
-                'notes' => 'Note',
                 'plan_name' => 'Abonament / plan',
                 'plan_amount' => 'Cost / preț',
                 'plan_days' => 'Durată (zile)',
@@ -352,6 +351,7 @@ return [
     ],
 
     'fields' => [
+        'add_subscription_now' => 'Adaugă și un abonament acum',
         'photo' => 'Fotografie',
         'role' => 'Rol',
         'password_confirmation' => 'Confirmă parola',
@@ -532,6 +532,13 @@ return [
     ],
 
     'options' => [
+        'payment_method' => [
+            'cheque' => 'Cec',
+            'bank_transfer' => 'Transfer bancar',
+            'cash' => 'Numerar',
+            'online' => 'Online',
+            'card' => 'Card',
+        ],
         'gender' => [
             'male' => 'Masculin',
             'female' => 'Feminin',
@@ -693,7 +700,7 @@ return [
     ],
 
     'titles' => [
-        'record' => 'Înregistrare',
+        'record' => ':name',
         'summary' => 'Rezumat',
         'invoice_details' => 'Detalii factură',
         'invoice_number' => 'Factura :number',
@@ -721,6 +728,8 @@ return [
     ],
 
     'help' => [
+        'member_email_optional' => 'Necesar doar pentru contul de membru și chitanțele pe e-mail.',
+        'member_plan_optional' => 'Lasă gol dacă vinzi abonamentul mai târziu.',
         'phone_format' => 'Include prefixul țării, ex. +40 700 000 000',
         'due_amount' => 'Sumă rămasă: :amount',
         'refundable_amount' => 'Max rambursabil: :amount',
@@ -769,11 +778,14 @@ return [
     ],
 
     'ui' => [
+        'enquiry_optional_details_hint' => 'Data nașterii, gen, responsabil, adresă, preferințe. Nu sunt obligatorii.',
+        'user_optional_details_hint' => 'Telefon, gen, data nașterii, adresă. Nu sunt obligatorii.',
+        'expense_optional_details_hint' => 'Furnizor, termen și notă.',
         'details' => 'Detalii',
         'follow_details' => 'Detalii follow-up',
         'location' => 'Locație',
         'optional_details' => 'Detalii suplimentare (opțional)',
-        'optional_details_hint' => 'Gen, adresă, obiectiv — poți completa mai târziu din profilul membrului.',
+        'optional_details_hint' => 'Contact de urgență, gen, data nașterii, adresă, obiectiv — poți completa mai târziu din profilul membrului.',
         'preferences' => 'Preferințe',
         'toggle_theme' => 'Comută luminos / întunecat',
         'light_mode' => 'Luminos',
@@ -875,6 +887,9 @@ return [
     ],
 
     'subscriptions' => [
+        'more_invoice_options' => 'Mai multe detalii factură',
+        'more_invoice_options_hint' => 'Număr, dată, termen, reducere. Se completează singure.',
+        'pay_in_full' => 'Achitat integral',
         'office_section' => 'Intern / Oficiu',
         'type' => 'Tip abonament',
         'type_official' => 'Oficial',

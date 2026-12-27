@@ -145,8 +145,21 @@ html.fi .fi-main {
         padding-inline: 0.25rem;
     }
 
+    /* Secondary columns are hidden on phones, so tables fit the screen; wider ones still scroll. */
     html.fi .fi-ta-table {
-        min-width: 36rem;
+        min-width: 100%;
+    }
+
+    html.fi .fi-ta-table :is(.fi-ta-text, .fi-ta-image) {
+        padding-inline: 0.5rem;
+    }
+
+    .jf-checkins-table .jf-checkin-view-btn {
+        display: none;
+    }
+
+    .jf-checkins-table .jf-checkin-checkout-btn .fi-btn-icon {
+        display: none;
     }
 
     html.fi .fi-modal-window {
