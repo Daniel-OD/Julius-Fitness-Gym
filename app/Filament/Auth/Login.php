@@ -4,6 +4,7 @@ namespace App\Filament\Auth;
 
 use App\Models\User;
 use App\Support\FilamentSession;
+use App\Support\GuardSession;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse;
 use Filament\Auth\Pages\Login as BaseLogin;
 use Filament\Facades\Filament;
@@ -35,10 +36,7 @@ class Login extends BaseLogin
 
     protected function logoutPreviousSession(): void
     {
-        Filament::auth()->logout();
-        FilamentSession::forget();
-        session()->invalidate();
-        session()->regenerateToken();
+        GuardSession::logout('web');
     }
 
     #[\Override]
