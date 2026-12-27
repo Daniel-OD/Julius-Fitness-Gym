@@ -59,6 +59,9 @@ it('present-now returns members checked in today without checkout', function ():
 });
 
 it('present-now still shows members who left within the grace window', function (): void {
+    // Midday, so that "an hour ago" is never yesterday.
+    $this->travelTo(today()->setTime(12, 0));
+
     $grace = app(CheckInService::class)->presentNowGraceMinutes();
     $recentlyLeft = CheckIn::factory()->create([
         'checked_in_at' => now()->subHour(),
