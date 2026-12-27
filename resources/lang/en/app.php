@@ -74,6 +74,7 @@ return [
         'dashboard_employee' => 'Employee Dashboard',
         'dashboard_client' => 'Client Dashboard',
         'office' => 'Front desk',
+        'panel_switch' => 'Switch between front desk and administration',
         'quick_actions' => 'Quick actions',
         'groups' => [
             'sales' => 'Sales',
