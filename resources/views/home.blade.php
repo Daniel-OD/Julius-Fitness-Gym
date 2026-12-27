@@ -221,11 +221,12 @@
                 <x-ui.button :href="$hasQr ? route('member.dashboard') : $plansSectionHref" variant="primary" size="lg">
                     {{ __($hasQr ? 'public.nav.portal' : 'public.plans.cta_now') }}
                 </x-ui.button>
-                @if ($gymPhone !== '')
-                    <x-ui.button :href="'tel:'.preg_replace('/[^0-9+]/', '', $gymPhone)" variant="secondary" size="lg">
-                        {{ __('public.cta.call_us') }}
+                {{-- The setting may hold several numbers, written as "first / second". --}}
+                @foreach (preg_split('~\s+/\s+|\s*[,;]\s*~', $gymPhone, -1, PREG_SPLIT_NO_EMPTY) as $phone)
+                    <x-ui.button :href="'tel:'.preg_replace('/[^0-9+]/', '', $phone)" variant="secondary" size="lg">
+                        {{ __('public.cta.call_us') }}: {{ $phone }}
                     </x-ui.button>
-                @endif
+                @endforeach
             </div>
         </div>
     </section>

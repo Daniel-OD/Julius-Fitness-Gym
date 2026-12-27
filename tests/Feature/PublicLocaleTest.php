@@ -132,3 +132,20 @@ it('labels short plans by their real length', function (): void {
         ->assertDontSee('1 zile')
         ->assertDontSee('/ lună');
 });
+
+it('shows a call link for each gym phone number', function (): void {
+    /** @var SettingsRepository $settings */
+    $settings = app(SettingsRepository::class);
+    $settings->put([
+        ...$settings->get(),
+        'general' => [
+            ...($settings->get()['general'] ?? []),
+            'gym_contact' => '0736 624 885 / 0740 666 085',
+        ],
+    ]);
+
+    get(route('home'))
+        ->assertOk()
+        ->assertSee('tel:0736624885', false)
+        ->assertSee('tel:0740666085', false);
+});
