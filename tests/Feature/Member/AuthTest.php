@@ -86,3 +86,14 @@ it('denies dashboard access after logout', function (): void {
 
     get('/member/dashboard')->assertRedirect('/member/login');
 });
+
+it('keeps the show password button out of the tab order', function (): void {
+    $this->blade('<x-ui.password-input id="password" />')
+        ->assertSee('type="button" tabindex="-1"', false);
+});
+
+it('shows the invalid credentials error in Romanian', function (): void {
+    app()->setLocale('ro');
+
+    expect(trans('auth.failed'))->toBe('Emailul sau parola nu sunt corecte.');
+});
