@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Support\Roles\RoleAccess;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -9,9 +10,9 @@ use Spatie\Permission\Models\Role;
 /**
  * Front-desk "employee" role.
  *
- * Employees may only operate the /office panel: view check-ins and record
- * manual check-in/check-out. They have no access to /admin, financials, or
- * any management resource. Permissions are created if missing so this works
+ * Employees may only operate the /office panel: check-ins, adding members,
+ * selling subscriptions and taking cash or card (POS) payments. They have no
+ * access to /admin, financial reports, or any management resource. Permissions are created if missing so this works
  * before or after `php artisan shield:generate`.
  */
 class EmployeeRoleSeeder extends Seeder
@@ -23,6 +24,7 @@ class EmployeeRoleSeeder extends Seeder
             'View:CheckIn',
             'Create:CheckIn',
             'Update:CheckIn',
+            RoleAccess::DESK_SALES,
         ];
 
         foreach ($permissions as $permission) {
