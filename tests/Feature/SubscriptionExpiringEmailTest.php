@@ -15,6 +15,8 @@ use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
+use function Pest\Laravel\artisan;
+
 afterEach(fn () => app(SettingsRepository::class)->setTestOverride(null));
 
 function expiryEmailSettings(bool $enabled, bool $automatic, string $locale = 'ro'): void
@@ -117,7 +119,7 @@ it('tells staff that email is off instead of queueing a reminder', function (): 
 });
 
 it('has one scheduled command for expiry reminders', function (): void {
-    $this->artisan('schedule:list')
+    artisan('schedule:list')
         ->expectsOutputToContain('gym:subscription-expiry-notifications')
         ->doesntExpectOutputToContain('gym:send-expiring-emails')
         ->assertSuccessful();
