@@ -44,6 +44,16 @@
             </dl>
         </x-filament::section>
 
+        @if ($given = $this->givenAway())
+            <x-filament::section :heading="__('app.closing.unpaid')">
+                <ul>
+                    @foreach ($given as $line)
+                        <li>{{ $line }}</li>
+                    @endforeach
+                </ul>
+            </x-filament::section>
+        @endif
+
         <form wire:submit="save" class="flex flex-col gap-3">
             @foreach (['opening', 'counted', 'zTotal'] as $field)
                 <label class="block">

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\StockMovementType;
 use App\Filament\Office\Pages\CloseDay;
 use App\Filament\Resources\DayClosings\DayClosingResource;
 use App\Filament\Resources\DayClosings\Pages\ListDayClosings;
@@ -151,4 +152,17 @@ it('keeps the history away from employees', function (): void {
 
     expect(DayClosingResource::canViewAny())->toBeFalse()
         ->and(CloseDay::canAccess())->toBeTrue();
+});
+
+it('shows what was given away, outside the takings, and exports the stock history', function (): void {
+    closingUser();
+    $product = Product::factory()->create(['name' => 'Apa plata', 'price' => 5, 'stock' => 10]);
+    app(ProductSaleService::class)->giveAway([$product->id => 2], StockMovementType::Gift, 'pentru Ion');
+    $today = today()->toDateString();
+
+    expect(app(DayLedger::class)->totals($today))->toBe(['cash' => 0.0, 'card' => 0.0, 'other' => 0.0])
+        ->and(app(DayLedger::class)->givenAway($today))->toBe(['2 × Apa plata ('.StockMovementType::Gift->getLabel().')'])
+        ->and(app(AccountantExport::class)->csv($today, $today))->toContain(__('app.products.movements'))->toContain('pentru Ion');
+
+    Livewire::test(CloseDay::class)->assertSee(__('app.closing.unpaid'))->assertSee('2 × Apa plata');
 });

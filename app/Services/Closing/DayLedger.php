@@ -2,15 +2,18 @@
 
 namespace App\Services\Closing;
 
+use App\Enums\StockMovementType;
 use App\Models\Invoice;
 use App\Models\InvoiceTransaction;
 use App\Models\ProductSale;
 use App\Models\ProductSaleItem;
+use App\Models\StockMovement;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Support\AppConfig;
 use App\Support\Billing\PaymentMethod;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
 /**
@@ -38,15 +41,54 @@ class DayLedger
     }
 
     /**
+     * The stock history of the period: intake, sales, corrections and what left unpaid.
+     *
+     * @return EloquentCollection<int, StockMovement>
+     */
+    public function stockMovements(string $from, string $to): EloquentCollection
+    {
+        return StockMovement::query()
+            ->with(['product', 'author'])
+            ->whereBetween('created_at', $this->range($from, $to))
+            ->orderBy('id')
+            ->get();
+    }
+
+    /**
+     * Products that left without money that day, such as "2 × Apă (Cadou)".
+     *
+     * @return list<string>
+     */
+    public function givenAway(string $date): array
+    {
+        return $this->stockMovements($date, $date)
+            ->whereIn('type', StockMovementType::unpaid())
+            ->groupBy(fn (StockMovement $movement): string => "{$movement->product_id}|{$movement->type->value}")
+            ->map(fn (EloquentCollection $movements): string => abs((int) $movements->sum('quantity'))
+                ." × {$movements->first()?->product?->name} ({$movements->first()?->type->getLabel()})")
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return array{0: CarbonImmutable, 1: CarbonImmutable}
+     */
+    private function range(string $from, string $to): array
+    {
+        $timezone = AppConfig::timezone();
+
+        return [
+            CarbonImmutable::parse($from, $timezone)->startOfDay(),
+            CarbonImmutable::parse($to, $timezone)->endOfDay(),
+        ];
+    }
+
+    /**
      * @return Collection<int, Entry>
      */
     public function entries(string $from, string $to): Collection
     {
-        $timezone = AppConfig::timezone();
-        $range = [
-            CarbonImmutable::parse($from, $timezone)->startOfDay(),
-            CarbonImmutable::parse($to, $timezone)->endOfDay(),
-        ];
+        $range = $this->range($from, $to);
 
         return collect([...$this->payments($range), ...$this->productSales($range), ...$this->uninvoiced($range)])
             ->sortBy(fn (array $entry): int => $entry['at']->getTimestamp())

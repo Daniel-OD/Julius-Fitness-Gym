@@ -1188,6 +1188,7 @@ return [
         'download' => 'Descarcă',
         'from' => 'De la',
         'to' => 'Până la',
+        'unpaid' => 'Dat fără încasare',
         'invoice_deleted' => 'Factura a fost ștearsă',
         'invoice_cancelled' => 'Factura este anulată',
         'receipt_only' => 'Doar bon fiscal',
@@ -1202,6 +1203,8 @@ return [
         ],
         'columns' => [
             'date' => 'Data',
+            'quantity' => 'Bucăți',
+            'stock_after' => 'Stoc după',
             'time' => 'Ora',
             'kind' => 'Tip',
             'details' => 'Detalii',

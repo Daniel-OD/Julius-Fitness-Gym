@@ -79,6 +79,14 @@ class CloseDay extends Page
         return app(DayLedger::class)->totals($this->date());
     }
 
+    /**
+     * @return list<string>
+     */
+    public function givenAway(): array
+    {
+        return app(DayLedger::class)->givenAway($this->date());
+    }
+
     public function closing(): ?DayClosing
     {
         return app(DayClosingService::class)->latest($this->date());

@@ -4,6 +4,7 @@ namespace App\Services\Closing;
 
 use App\Models\DayClosing;
 use App\Support\AppConfig;
+use Carbon\CarbonImmutable;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -50,6 +51,28 @@ class AccountantExport
                 $entry['invoice'],
                 $entry['note'],
                 $entry['user'],
+            ]);
+        }
+
+        $this->row($handle, []);
+        $this->row($handle, [__('app.products.movements')]);
+        $this->row($handle, array_map(
+            fn (string $key): string => __("app.closing.columns.{$key}"),
+            ['date', 'time', 'kind', 'details', 'quantity', 'stock_after', 'note', 'user'],
+        ));
+
+        foreach ($this->ledger->stockMovements($from, $to) as $movement) {
+            $at = CarbonImmutable::parse($movement->created_at)->setTimezone($timezone);
+
+            $this->row($handle, [
+                $at->format('d.m.Y'),
+                $at->format('H:i'),
+                $movement->type->getLabel(),
+                (string) $movement->product?->name,
+                (string) $movement->quantity,
+                (string) $movement->stock_after,
+                (string) $movement->note,
+                (string) $movement->author?->name,
             ]);
         }
 

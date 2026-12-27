@@ -1188,6 +1188,7 @@ return [
         'download' => 'Download',
         'from' => 'From',
         'to' => 'To',
+        'unpaid' => 'Given without payment',
         'invoice_deleted' => 'The invoice was deleted',
         'invoice_cancelled' => 'The invoice is cancelled',
         'receipt_only' => 'Fiscal receipt only',
@@ -1202,6 +1203,8 @@ return [
         ],
         'columns' => [
             'date' => 'Date',
+            'quantity' => 'Pieces',
+            'stock_after' => 'Stock after',
             'time' => 'Time',
             'kind' => 'Type',
             'details' => 'Details',
