@@ -132,9 +132,10 @@ return [
         'title' => 'Adaugă Julius Gym pe ecranul principal',
         'close' => 'Am înțeles',
         'ios' => [
-            'Apasă butonul Partajare (pătratul cu săgeată în sus). În Safari îl poți găsi în meniul ··· de lângă adresă.',
-            'Alege „Adaugă la ecranul principal”.',
-            'Dacă apare opțiunea „Deschide ca aplicație web”, las-o pornită, apoi apasă „Adaugă”.',
+            'Apasă butonul ··· de jos, din dreapta adresei.',
+            'Alege „Partajare”.',
+            'Alege „Adaugă la ecranul principal”. Dacă nu o vezi, derulează în listă sau apasă „Vezi mai multe”.',
+            'Lasă pornit „Deschide ca aplicație web”, dacă apare, apoi apasă „Adaugă”.',
         ],
         'android' => [
             'Deschide meniul ⋮ al browserului.',
