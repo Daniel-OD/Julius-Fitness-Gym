@@ -235,13 +235,11 @@ class Settings extends Page implements HasForms
                                 DatePicker::make('general.financial_year_start')
                                     ->native(false)
                                     ->label(__('app.settings.fields.financial_year_start'))
-                                    ->suffixIcon('heroicon-o-calendar-days')
-                                    ->displayFormat('d/m/Y'),
+                                    ->suffixIcon('heroicon-o-calendar-days'),
                                 DatePicker::make('general.financial_year_end')
                                     ->native(false)
                                     ->label(__('app.settings.fields.financial_year_end'))
-                                    ->suffixIcon('heroicon-o-calendar-days')
-                                    ->displayFormat('d/m/Y'),
+                                    ->suffixIcon('heroicon-o-calendar-days'),
                             ]),
                     ]),
             ]);
@@ -280,10 +278,12 @@ class Settings extends Page implements HasForms
                             Group::make()
                                 ->schema([
                                     TextInput::make('notifications.email.invoice_subject_template')
+                                        ->formatStateUsing(fn (?string $state): string => Helpers::emailSubjectTemplate($state, 'invoice'))
                                         ->label(__('app.settings.fields.email_invoice_subject'))
                                         ->placeholder(__('app.settings.placeholders.invoice_email_subject'))
                                         ->helperText(__('app.settings.hints.tokens_invoice')),
                                     TextInput::make('notifications.email.receipt_subject_template')
+                                        ->formatStateUsing(fn (?string $state): string => Helpers::emailSubjectTemplate($state, 'receipt'))
                                         ->label(__('app.settings.fields.email_receipt_subject'))
                                         ->placeholder(__('app.settings.placeholders.receipt_email_subject'))
                                         ->helperText(__('app.settings.hints.tokens_receipt')),

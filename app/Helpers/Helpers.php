@@ -16,6 +16,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Str;
 use Nnjeim\World\WorldHelper;
 use TypeError;
@@ -279,7 +280,7 @@ class Helpers
         foreach (self::getExpenseCategories() as $category) {
             $key = Str::slug($category);
             if ($key !== '') {
-                $options[$key] = $category;
+                $options[$key] = self::expenseCategoryName($category);
             }
         }
 
@@ -292,7 +293,32 @@ class Helpers
             return null;
         }
 
-        return self::getExpenseCategoryOptions()[$key] ?? $key;
+        return self::getExpenseCategoryOptions()[$key] ?? self::expenseCategoryName($key);
+    }
+
+    /**
+     * An email subject the gym has not changed is saved in English: show it in the current language.
+     *
+     * @param  'invoice'|'receipt'  $type
+     */
+    public static function emailSubjectTemplate(?string $template, string $type): string
+    {
+        $default = Data::string(__("app.email_subjects.{$type}", locale: 'en'));
+
+        return blank($template) || $template === $default
+            ? Data::string(__("app.email_subjects.{$type}"))
+            : $template;
+    }
+
+    /**
+     * The built-in categories are stored in English and shown in the current language.
+     * Categories the gym added itself are shown as typed.
+     */
+    private static function expenseCategoryName(string $category): string
+    {
+        $key = 'app.expense_categories.'.Str::slug($category);
+
+        return Lang::has($key) ? Data::string(__($key)) : $category;
     }
 
     /**

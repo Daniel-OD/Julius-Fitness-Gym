@@ -82,10 +82,10 @@ final readonly class InvoiceEmailService
         $this->withLocaleFromSettings($settings, function () use ($settings, $invoice, $toEmail, $note, $memberName): void {
             $gym = $this->gymIdentityFromSettings($settings);
             $gymName = $gym['name'] !== '' ? $gym['name'] : 'Julius Fitness Gym';
-            $subjectTemplate = Data::string(data_get($settings,
-                'notifications.email.invoice_subject_template',
-                'Invoice {invoice_number} - {status}',
-            ));
+            $subjectTemplate = Helpers::emailSubjectTemplate(
+                Data::string(data_get($settings, 'notifications.email.invoice_subject_template')),
+                'invoice',
+            );
 
             $pdfBytes = $this->renderer->render($invoice);
             $subject = $this->renderSubjectTemplate(
@@ -139,10 +139,10 @@ final readonly class InvoiceEmailService
         $this->withLocaleFromSettings($settings, function () use ($settings, $invoice, $transaction, $toEmail, $note, $memberName): void {
             $gym = $this->gymIdentityFromSettings($settings);
             $gymName = $gym['name'] !== '' ? $gym['name'] : 'Julius Fitness Gym';
-            $subjectTemplate = Data::string(data_get($settings,
-                'notifications.email.receipt_subject_template',
-                'Payment received - {invoice_number}',
-            ));
+            $subjectTemplate = Helpers::emailSubjectTemplate(
+                Data::string(data_get($settings, 'notifications.email.receipt_subject_template')),
+                'receipt',
+            );
 
             $pdfBytes = $this->renderer->render($invoice);
             $subject = $this->renderSubjectTemplate(

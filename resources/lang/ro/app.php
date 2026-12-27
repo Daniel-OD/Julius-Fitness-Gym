@@ -682,6 +682,7 @@ return [
         'lead' => 'Client potențial',
         'member' => 'Membru',
         'lost' => 'Pierdut',
+        'pending_payment' => 'Așteaptă plata',
     ],
 
     'locales' => [
@@ -769,6 +770,7 @@ return [
     ],
 
     'empty' => [
+        'table' => 'Încă nu există nimic aici',
         'no_members' => 'Niciun membru înregistrat încă',
         'no_subscriptions' => 'Niciun abonament găsit',
         'no_checkins_today' => 'Nicio intrare înregistrată azi',
@@ -988,7 +990,7 @@ return [
         'already_present_body' => ':name are deja un check-in deschis. Efectuați check-out mai întâi.',
         'status' => 'Status',
         'denied_reason' => 'Motiv refuz',
-        'export_csv' => 'Export CSV',
+        'export_csv' => 'Exportă CSV',
         'from' => 'De la',
         'until' => 'Până la',
         'statuses' => [
@@ -1179,7 +1181,7 @@ return [
         'cancel_help' => 'Produsele se întorc în stoc și suma nu mai apare la total.',
         'cancelled' => 'Anulată',
         'sold_today' => 'Produse vândute azi',
-        'cash_card' => 'Cash :cash · Card :card',
+        'cash_card' => 'Numerar :cash · Card :card',
     ],
 
     'closing' => [
@@ -1240,7 +1242,7 @@ return [
             'invoice' => 'Factură',
             'note' => 'Observații',
             'user' => 'Cine',
-            'expected_cash' => 'Cash în aplicație',
+            'expected_cash' => 'Numerar în aplicație',
             'expected_card' => 'Card în aplicație',
             'expected_other' => 'Transfer sau online',
             'opening' => 'Fond de casă',
@@ -1261,7 +1263,7 @@ return [
         'invoice' => 'De încasat',
         'amount' => 'Sumă primită',
         'method' => 'Plată cu',
-        'cash' => 'Cash',
+        'cash' => 'Numerar',
         'card' => 'Card (POS)',
         'card_hint' => 'Trece cardul la POS, apoi salvează aici.',
         'total' => 'De plată: :amount',
@@ -1318,5 +1320,19 @@ return [
         'subtitle' => 'Doar pentru personalul sălii.',
         'member_link' => 'Ești membru? Intră în contul de membru',
         'from_member' => 'Ești din echipă? Intră aici',
+    ],
+    'expense_categories' => [
+        'rent' => 'Chirie',
+        'utilities' => 'Utilități',
+        'supplies' => 'Consumabile',
+        'maintenance' => 'Întreținere',
+        'marketing' => 'Marketing',
+        'equipment' => 'Echipamente',
+        'payroll' => 'Salarii',
+        'other' => 'Altele',
+    ],
+    'email_subjects' => [
+        'invoice' => 'Factura {invoice_number} - {status}',
+        'receipt' => 'Plată primită - {invoice_number}',
     ],
 ];

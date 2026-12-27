@@ -14,6 +14,9 @@ use App\Support\Studio;
 use DateTimeInterface;
 use Filament\Auth\Http\Controllers\LogoutController;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse as LoginResponseContract;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 use Illuminate\Auth\Events\Logout;
@@ -137,10 +140,26 @@ class AppServiceProvider extends ServiceProvider
 
     /**
      * Show dates as day, month name, year, which reads the same way in Romanian and English.
+     * Date fields show 27.12.2026: a browser's own date field follows the browser's language instead.
      */
     private function configureDateDisplay(): void
     {
+        DateTimePicker::configureUsing(fn (DateTimePicker $picker) => $picker
+            ->native(false)
+            ->displayFormat('d.m.Y H:i')
+            ->seconds(false)
+            ->firstDayOfWeek(1));
+
+        DatePicker::configureUsing(fn (DatePicker $picker) => $picker
+            ->native(false)
+            ->displayFormat('d.m.Y')
+            ->firstDayOfWeek(1));
+
+        // Romanian headings are not written in title case ("Mișcări de stoc").
+        Resource::titleCaseModelLabel(false);
+
         Table::configureUsing(fn (Table $table) => $table
+            ->emptyStateHeading(fn (): string => __('app.empty.table'))
             ->defaultDateDisplayFormat('d M Y')
             ->defaultDateTimeDisplayFormat('d M Y H:i'));
 

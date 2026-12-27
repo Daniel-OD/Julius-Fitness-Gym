@@ -21,7 +21,7 @@
         </tr>
         <tr>
             <td style="padding: 10px 0 0; font-size: 13px; color: #6b7280;">{{ __('app.fields.paid_at') }}</td>
-            <td style="padding: 10px 0 0; font-size: 13px; color: #111827; font-weight: 700;" align="right">{{ optional($transaction->occurred_at)->timezone(config('app.timezone'))->translatedFormat('d M Y, h:i A') }}</td>
+            <td style="padding: 10px 0 0; font-size: 13px; color: #111827; font-weight: 700;" align="right">{{ optional($transaction->occurred_at)->timezone(config('app.timezone'))->translatedFormat('d M Y, H:i') }}</td>
         </tr>
         <tr>
             <td style="padding: 10px 0 0; font-size: 13px; color: #6b7280;">{{ __('app.emails.remaining_due') }}</td>
