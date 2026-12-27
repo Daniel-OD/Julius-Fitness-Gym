@@ -17,7 +17,7 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('member.password.email') }}" class="mt-6 space-y-5">
+            <form method="POST" action="{{ route('member.password.email') }}" data-confirm-email="confirm-reset-email" class="mt-6 space-y-5">
                 @csrf
 
                 <div>
@@ -43,4 +43,6 @@
             </p>
         </div>
     </div>
+
+    <x-ui.email-confirm-dialog id="confirm-reset-email" :confirm-label="__('app.member_portal.confirm_email_send')" />
 </x-layouts.minimal>
