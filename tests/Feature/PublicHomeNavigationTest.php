@@ -1,8 +1,10 @@
 <?php
 
+use App\Support\PublicLocale;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 use function Pest\Laravel\get;
+use function Pest\Laravel\withSession;
 
 uses(RefreshDatabase::class);
 
@@ -20,3 +22,14 @@ it('closes the mobile menu with escape and when the window widens', function ():
         ->assertSee("event.key === 'Escape'", false)
         ->assertSee("matchMedia('(min-width: 1024px)')", false);
 });
+
+it('explains how to start in every public language instead of showing gym figures', function (string $locale): void {
+    withSession([PublicLocale::SESSION_KEY => $locale]);
+
+    $response = get(route('home'))->assertOk()->assertDontSee('1.200+');
+
+    $response->assertSeeInOrder([
+        trans('public.start.title', locale: $locale),
+        ...array_column(trans('public.start.steps', locale: $locale), 'title'),
+    ]);
+})->with(['ro', 'en', 'it', 'hu']);

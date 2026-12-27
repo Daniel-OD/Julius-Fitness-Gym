@@ -41,11 +41,22 @@ return [
         'cta_explore' => 'Explorează',
     ],
 
-    'stats' => [
-        'members' => ['value' => '1.200+', 'label' => 'Membri activi'],
-        'classes' => ['value' => '40+', 'label' => 'Clase / săptămână'],
-        'trainers' => ['value' => '15', 'label' => 'Antrenori'],
-        'open' => ['value' => '7/7', 'label' => 'Deschis zilnic'],
+    'start' => [
+        'title' => 'Cum începi',
+        'steps' => [
+            [
+                'title' => 'Alege abonamentul',
+                'desc' => 'Vezi abonamentele și alege-l pe cel potrivit.',
+            ],
+            [
+                'title' => 'Creează-ți contul',
+                'desc' => 'Durează câteva minute, direct de pe telefon.',
+            ],
+            [
+                'title' => 'Vino la sală',
+                'desc' => 'Te așteptăm la antrenament.',
+            ],
+        ],
     ],
 
     'services' => [

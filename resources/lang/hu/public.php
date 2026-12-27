@@ -41,11 +41,22 @@ return [
         'cta_explore' => 'Felfedezés',
     ],
 
-    'stats' => [
-        'members' => ['value' => '1.200+', 'label' => 'Aktív tagok'],
-        'classes' => ['value' => '40+', 'label' => 'Óra / hét'],
-        'trainers' => ['value' => '15', 'label' => 'Edzők'],
-        'open' => ['value' => '7/7', 'label' => 'Mindennap nyitva'],
+    'start' => [
+        'title' => 'Így kezdheted',
+        'steps' => [
+            [
+                'title' => 'Válassz bérletet',
+                'desc' => 'Nézd meg a bérleteket, és válaszd a hozzád illőt.',
+            ],
+            [
+                'title' => 'Hozd létre a fiókodat',
+                'desc' => 'Néhány perc az egész, akár telefonról is.',
+            ],
+            [
+                'title' => 'Gyere az edzőterembe',
+                'desc' => 'Várunk az edzésen.',
+            ],
+        ],
     ],
 
     'services' => [

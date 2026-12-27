@@ -41,11 +41,22 @@ return [
         'cta_explore' => 'Explore',
     ],
 
-    'stats' => [
-        'members' => ['value' => '1,200+', 'label' => 'Active members'],
-        'classes' => ['value' => '40+', 'label' => 'Classes / week'],
-        'trainers' => ['value' => '15', 'label' => 'Trainers'],
-        'open' => ['value' => '7/7', 'label' => 'Open daily'],
+    'start' => [
+        'title' => 'How to start',
+        'steps' => [
+            [
+                'title' => 'Choose a membership',
+                'desc' => 'Look at the memberships and pick the one that suits you.',
+            ],
+            [
+                'title' => 'Create your account',
+                'desc' => 'It takes a few minutes, right from your phone.',
+            ],
+            [
+                'title' => 'Come to the gym',
+                'desc' => 'We look forward to training with you.',
+            ],
+        ],
     ],
 
     'services' => [

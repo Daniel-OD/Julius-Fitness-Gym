@@ -13,12 +13,7 @@
         'icon' => $serviceIcons[$key],
     ])->all();
 
-    $stats = collect(['members', 'classes', 'trainers', 'open'])
-        ->map(fn (string $key): array => [
-            'value' => __("public.stats.{$key}.value"),
-            'label' => __("public.stats.{$key}.label"),
-        ])
-        ->all();
+    $startSteps = trans('public.start.steps');
 
     $schedule = trans('public.schedule.rows');
 
@@ -71,14 +66,20 @@
     </section>
 
     <section class="border-y border-zinc-200 bg-zinc-100 dark:border-white/8 dark:bg-canvas">
-        <dl class="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-16 sm:grid-cols-4 sm:px-6 lg:px-8">
-            @foreach ($stats as $stat)
-                <div class="jf-reveal text-center" style="transition-delay: {{ $loop->index * 60 }}ms">
-                    <dt class="text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl dark:text-white">{{ $stat['value'] }}</dt>
-                    <dd class="mt-2 text-sm text-zinc-600 dark:text-white/55">{{ $stat['label'] }}</dd>
-                </div>
-            @endforeach
-        </dl>
+        <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+            <h2 class="jf-reveal text-center text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-white">{{ __('public.start.title') }}</h2>
+            <ol class="mx-auto mt-10 grid max-w-5xl grid-cols-1 gap-8 sm:grid-cols-3">
+                @foreach ($startSteps as $step)
+                    <li class="jf-reveal flex gap-4 sm:flex-col sm:items-center sm:text-center" style="transition-delay: {{ $loop->index * 60 }}ms">
+                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-brand-500/25 bg-brand-500/10 text-base font-bold text-brand-700 dark:text-brand-400" aria-hidden="true">{{ $loop->iteration }}</span>
+                        <div>
+                            <h3 class="font-semibold text-zinc-900 dark:text-white">{{ $step['title'] }}</h3>
+                            <p class="mt-1 text-sm text-zinc-600 dark:text-white/55">{{ $step['desc'] }}</p>
+                        </div>
+                    </li>
+                @endforeach
+            </ol>
+        </div>
     </section>
 
     <section id="servicii" class="mx-auto max-w-7xl scroll-mt-24 px-4 py-28 sm:px-6 lg:px-8">

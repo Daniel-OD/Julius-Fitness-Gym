@@ -41,11 +41,22 @@ return [
         'cta_explore' => 'Esplora',
     ],
 
-    'stats' => [
-        'members' => ['value' => '1.200+', 'label' => 'Membri attivi'],
-        'classes' => ['value' => '40+', 'label' => 'Corsi / settimana'],
-        'trainers' => ['value' => '15', 'label' => 'Trainer'],
-        'open' => ['value' => '7/7', 'label' => 'Aperto ogni giorno'],
+    'start' => [
+        'title' => 'Come iniziare',
+        'steps' => [
+            [
+                'title' => 'Scegli l’abbonamento',
+                'desc' => 'Guarda gli abbonamenti e scegli quello adatto a te.',
+            ],
+            [
+                'title' => 'Crea il tuo account',
+                'desc' => 'Bastano pochi minuti, direttamente dal telefono.',
+            ],
+            [
+                'title' => 'Vieni in palestra',
+                'desc' => 'Ti aspettiamo per allenarti.',
+            ],
+        ],
     ],
 
     'services' => [
