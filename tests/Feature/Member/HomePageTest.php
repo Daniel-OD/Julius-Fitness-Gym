@@ -55,3 +55,10 @@ it('sends a member with an unconfirmed email to the account, not to the QR code'
         ->assertDontSee(route('member.qr.show'))
         ->assertDontSee(__('public.hero.cta_start'));
 });
+
+it('shows the full gym name in the header of public and sign-in pages', function (string $route): void {
+    get(route($route))
+        ->assertOk()
+        ->assertSee('Julius Fitness Gym')
+        ->assertDontSee('>Julius Fitness<', false);
+})->with(['home', 'member.login', 'member.password.request']);

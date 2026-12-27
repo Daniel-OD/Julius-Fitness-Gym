@@ -21,7 +21,7 @@
         <div class="jf-safe-x mx-auto flex h-14 max-w-7xl items-center gap-2 px-4 sm:h-16 sm:gap-4 sm:px-6 lg:px-8">
             <a href="{{ url('/') }}" class="flex min-w-0 items-center gap-2.5">
                 <x-application-mark class="h-9 w-9 shrink-0" />
-                <span class="truncate text-sm font-semibold tracking-tight text-zinc-900 dark:text-white">Julius Fitness</span>
+                <span class="truncate text-sm font-semibold tracking-tight text-zinc-900 dark:text-white">Julius Fitness Gym</span>
             </a>
 
             <button type="button" data-public-nav-toggle
@@ -128,7 +128,7 @@
                 <div class="col-span-2 md:col-span-1">
                     <div class="flex items-center gap-2.5">
                         <x-application-mark class="h-8 w-8 shrink-0" />
-                        <span class="font-semibold tracking-tight text-zinc-900 dark:text-white">Julius Fitness</span>
+                        <span class="font-semibold tracking-tight text-zinc-900 dark:text-white">Julius Fitness Gym</span>
                     </div>
                     <p class="mt-4 max-w-xs text-sm leading-relaxed text-zinc-600 dark:text-white/55">
                         {{ __('public.footer.tagline') }}
