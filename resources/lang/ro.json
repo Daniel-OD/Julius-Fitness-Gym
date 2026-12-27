@@ -21,5 +21,16 @@
     "Update Password": "Schimbă parola",
     "Your email address is unverified.": "Adresa de email nu este confirmată.",
     "Update your account's profile information and email address.": "Modifică numele și adresa de email.",
-    "Dashboard": "Panou"
+    "Dashboard": "Panou",
+    "Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.": "Ai uitat parola? Scrie adresa de email și îți trimitem un link pentru o parolă nouă.",
+    "Email Password Reset Link": "Trimite linkul",
+    "Reset Password": "Schimbă parola",
+    "Not Found": "Pagina nu există",
+    "Page Expired": "Pagina a expirat",
+    "Forbidden": "Acces interzis",
+    "Unauthorized": "Trebuie să te autentifici",
+    "Server Error": "Eroare de server",
+    "Too Many Requests": "Prea multe încercări",
+    "Service Unavailable": "Site-ul e indisponibil momentan",
+    "Back to the home page": "Înapoi la pagina principală"
 }

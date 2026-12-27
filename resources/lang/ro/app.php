@@ -45,7 +45,7 @@ return [
     ],
 
     'client_portal' => [
-        'title' => 'Dashboard Client',
+        'title' => 'Contul meu',
         'welcome' => 'Bun venit, :name',
         'member_code' => 'Cod membru: :code',
         'no_member_linked' => 'Contul tău nu este legat încă de un abonament. Contactează sala.',
