@@ -16,8 +16,11 @@ use Illuminate\Support\Facades\DB;
 
 class MemberOnboardingService
 {
+    public function __construct(private MemberStatusSyncService $statusSync) {}
+
     /**
-     * Create a member, subscription and invoice directly (no source enquiry).
+     * Create a member directly (no source enquiry), with a subscription and
+     * invoice when a plan was picked.
      *
      * @param  array<string, mixed>  $data
      */
@@ -55,6 +58,7 @@ class MemberOnboardingService
     {
         return DB::transaction(function () use ($data): Member {
             $member = Member::create([
+                'photo' => Data::nullableString($data['photo'] ?? null),
                 'name' => Data::string($data['name']),
                 'email' => Data::nullableString($data['email'] ?? null),
                 'contact' => Data::string($data['contact']),
@@ -68,6 +72,12 @@ class MemberOnboardingService
                 'source' => Data::nullableString($data['source'] ?? null),
                 'goal' => Data::nullableString($data['goal'] ?? null),
             ]);
+
+            if (blank($data['plan_id'] ?? null)) {
+                $this->statusSync->syncMember($member);
+
+                return $member;
+            }
 
             $today = Carbon::today(AppConfig::timezone());
             $planId = Data::int($data['plan_id']);

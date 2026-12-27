@@ -13,6 +13,8 @@ use App\Models\Plan;
 use App\Models\Service;
 use App\Services\Members\MemberImportService;
 use Filament\Facades\Filament;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 beforeEach(function (): void {
@@ -124,9 +126,55 @@ it('saves an imported member without the details the spreadsheet does not carry'
         ->and($member->fresh()->email)->toBeNull();
 });
 
-it('still requires the full details when a member is created', function (): void {
+it('creates a member from just a name and a phone number', function (): void {
     Livewire::test(CreateMember::class)
-        ->fillForm(['name' => 'New Person', 'email' => null, 'dob' => null, 'address' => null, 'country' => null, 'pincode' => null])
+        ->fillForm(['name' => 'New Person', 'contact' => '0722000111'])
         ->call('create')
-        ->assertHasFormErrors(['email' => 'required', 'dob' => 'required', 'address' => 'required', 'country' => 'required', 'pincode' => 'required']);
+        ->assertHasNoFormErrors();
+
+    $member = Member::query()->where('name', 'New Person')->firstOrFail();
+
+    expect($member->email)->toBeNull()
+        ->and($member->gender)->toBeNull()
+        ->and($member->status)->toBe(Status::Inactive)
+        ->and($member->subscriptions()->count())->toBe(0);
+});
+
+it('still requires a name and a phone number', function (): void {
+    Livewire::test(CreateMember::class)
+        ->fillForm(['name' => null, 'contact' => null])
+        ->call('create')
+        ->assertHasFormErrors(['name' => 'required', 'contact' => 'required']);
+});
+
+it('adds a member with a photo and no subscription from the one screen form', function (): void {
+    Storage::fake('member_photos');
+
+    Livewire::test(ListMembers::class)
+        ->callAction('new_member', data: [
+            'name' => 'Photo Person',
+            'contact' => '0722000222',
+            'photo' => UploadedFile::fake()->image('face.jpg'),
+        ])
+        ->assertHasNoActionErrors();
+
+    $member = Member::query()->where('name', 'Photo Person')->firstOrFail();
+
+    Storage::disk('member_photos')->assertExists((string) $member->photo);
+    expect($member->subscriptions()->count())->toBe(0)
+        ->and($member->status)->toBe(Status::Inactive);
+});
+
+it('sells a subscription from the same screen when a plan is picked', function (): void {
+    $plan = Plan::factory()->create(['amount' => 200, 'days' => 30]);
+
+    Livewire::test(ListMembers::class)
+        ->callAction('new_member', data: ['name' => 'Paying Person', 'contact' => '0722000333', 'plan_id' => $plan->id])
+        ->assertHasNoActionErrors();
+
+    $member = Member::query()->where('name', 'Paying Person')->firstOrFail();
+
+    expect($member->subscriptions()->count())->toBe(1)
+        ->and((float) $member->subscriptions()->firstOrFail()->invoices()->firstOrFail()->total_amount)->toBe(200.0)
+        ->and($member->status)->toBe(Status::Active);
 });
