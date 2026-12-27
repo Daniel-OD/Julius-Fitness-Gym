@@ -2,7 +2,7 @@
     <div class="mx-auto w-full max-w-md">
         <div class="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-zinc-950 sm:p-8">
             <div class="text-center">
-                <p class="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500 dark:text-zinc-400">Julius Fitness</p>
+                <p class="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500 dark:text-zinc-400">Julius Fitness Gym</p>
                 <h1 class="mt-3 text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">
                     {{ __('app.member_portal.forgot_password_title') }}
                 </h1>

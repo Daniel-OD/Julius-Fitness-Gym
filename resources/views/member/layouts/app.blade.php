@@ -37,6 +37,7 @@
 
             @auth('member')
                 <div class="flex items-center gap-2">
+                    <x-ui.theme-toggle />
                     <a href="{{ route('member.password.edit') }}"
                         class="hidden min-h-11 items-center rounded-full border border-zinc-200 px-4 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-100 dark:border-white/15 dark:text-zinc-300 dark:hover:bg-white/5 sm:inline-flex">
                         {{ __('app.member_portal.change_password_link') }}
