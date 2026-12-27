@@ -6,8 +6,10 @@ use App\Filament\Resources\Plans\Pages\ListPlans;
 use App\Helpers\Helpers;
 use App\Models\Plan;
 use App\Models\Service;
+use App\Models\User;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
+use Spatie\Permission\Models\Role;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\get;
@@ -70,4 +72,16 @@ it('names currencies in the current language', function (): void {
     app()->setLocale('ro');
 
     expect(Helpers::currencyName('RON', 'Romanian Leu'))->toBe('Leu românesc');
+});
+
+it('keeps the settings page closed to staff who are not administrators', function (): void {
+    $user = User::factory()->create(['must_change_password' => false]);
+    $user->assignRole(Role::findOrCreate('employee', 'web'));
+    actingAs($user);
+
+    get(Settings::getUrl())->assertForbidden();
+
+    actingAs(adminPanelUser());
+
+    get(Settings::getUrl())->assertOk();
 });
