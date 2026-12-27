@@ -86,7 +86,15 @@
         @endif
 
         @if ($products->isEmpty())
-            <p class="text-center text-gray-500 dark:text-gray-400">{{ __('app.products.none') }}</p>
+            <p class="text-center text-gray-500 dark:text-gray-400">
+                {{ $search !== '' ? __('app.products.not_found') : __('app.products.none') }}
+            </p>
+            @if ($search === '' && auth()->user()?->isAdministrator())
+                <x-filament::button tag="a" size="xl" color="gray" icon="heroicon-m-plus" class="w-full"
+                    :href="\App\Filament\Resources\Products\ProductResource::getUrl(panel: 'admin')">
+                    {{ __('app.products.new') }}
+                </x-filament::button>
+            @endif
         @else
             <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 @foreach ($products as $product)

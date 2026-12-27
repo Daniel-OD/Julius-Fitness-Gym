@@ -84,14 +84,7 @@ class ProductResource extends Resource
                 ->label(__('app.fields.name'))
                 ->required()
                 ->maxLength(255),
-            TextInput::make('price')
-                ->label(__('app.products.price'))
-                ->numeric()
-                ->inputMode('decimal')
-                ->minValue(0.01)
-                ->maxValue(99999)
-                ->prefix(fn (): string => Helpers::getCurrencySymbol())
-                ->required(),
+            self::priceField(),
             TextInput::make('stock')
                 ->label(__('app.products.stock'))
                 ->integer()
@@ -136,6 +129,7 @@ class ProductResource extends Resource
                     ->icon('heroicon-o-plus-circle')
                     ->visible(fn (Product $record): bool => ! $record->made_in_house)
                     ->modalWidth('sm')
+                    ->modalSubmitActionLabel(__('app.desk.save'))
                     ->schema([self::quantityField(), self::documentField()])
                     ->action(fn (Product $record, array $data) => self::receive($record, (int) $data['quantity'], $data['note'] ?? null)),
                 Action::make('correctStock')
@@ -145,6 +139,7 @@ class ProductResource extends Resource
                     ->color('gray')
                     ->visible(fn (Product $record): bool => ! $record->made_in_house)
                     ->modalWidth('sm')
+                    ->modalSubmitActionLabel(__('app.desk.save'))
                     ->fillForm(fn (Product $record): array => ['stock' => $record->stock])
                     ->schema([
                         TextInput::make('stock')
@@ -170,6 +165,18 @@ class ProductResource extends Resource
                     ->mutateDataUsing(fn (array $data): array => ManageProducts::normalise($data)),
                 DeleteAction::make()->iconButton(),
             ]);
+    }
+
+    public static function priceField(): TextInput
+    {
+        return TextInput::make('price')
+            ->label(__('app.products.price'))
+            ->numeric()
+            ->inputMode('decimal')
+            ->minValue(0.01)
+            ->maxValue(99999)
+            ->prefix(fn (): string => Helpers::getCurrencySymbol())
+            ->required();
     }
 
     public static function quantityField(): TextInput
