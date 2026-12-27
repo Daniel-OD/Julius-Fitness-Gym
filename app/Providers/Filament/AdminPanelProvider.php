@@ -87,7 +87,7 @@ class AdminPanelProvider extends PanelProvider
             ->colors($this->colors())
             ->darkMode(true)
             ->defaultThemeMode(ThemeMode::Dark)
-            ->sidebarWidth('14rem')
+            ->sidebarWidth('16rem')
             ->bootUsing(fn (): string => AppLocale::apply())
             ->middleware([SetAppLocale::class], isPersistent: true)
             ->middleware([

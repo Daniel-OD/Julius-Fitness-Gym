@@ -51,7 +51,8 @@ class OfficePanelProvider extends AdminPanelProvider
     }
 
     /**
-     * Minimal front-desk navigation: dashboard, check-ins and the scan panel.
+     * Minimal front-desk navigation. The check-in list has no entry of its own: it
+     * is reached from the manual check-in button on the dashboard.
      */
     protected function buildOfficeNavigation(NavigationBuilder $builder): NavigationBuilder
     {
@@ -59,7 +60,6 @@ class OfficePanelProvider extends AdminPanelProvider
             ...Dashboard::getNavigationItems(),
             ...(SellProducts::canAccess() ? SellProducts::getNavigationItems() : []),
             ...(CloseDay::canAccess() ? CloseDay::getNavigationItems() : []),
-            ...CheckInResource::getNavigationItems(),
             NavigationItem::make('reception-scan')
                 ->label(fn (): string => __('app.reception.open_scanner'))
                 ->icon('heroicon-o-qr-code')

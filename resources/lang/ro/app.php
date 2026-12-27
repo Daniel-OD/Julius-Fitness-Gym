@@ -1007,7 +1007,7 @@ return [
         'manual_label' => 'Sau introduceți codul QR manual',
         'manual_placeholder' => 'Cod QR sau token',
         'submit' => 'Check-in',
-        'open_scanner' => 'Deschide panoul de scanare',
+        'open_scanner' => 'Scanează check-in',
         'back' => 'Înapoi la panou',
     ],
 
