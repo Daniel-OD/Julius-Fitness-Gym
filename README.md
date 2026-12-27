@@ -82,9 +82,11 @@ Over 580 tests across `tests/Feature/` and `tests/Unit/` run on SQLite in-memory
 
 | Branch | Purpose | Deployment |
 |---|---|---|
-| `main` | Production | Pushing runs `fly-deploy.yml` (Fly.io) |
-| `test` | Final stage before production | Pushing runs the tests, then deploys to the test server (`deploy-test.yml`) |
-| `develop` | Next version | Pushing runs `deploy-beta.yml` (beta server) |
+| `main` | Production ([juliusgym.ro](https://www.juliusgym.ro)) | Manual: redeploy the app in Coolify. A push alone does not update the site |
+| `test` | Final stage before production ([beta.juliusgym.ro](https://beta.juliusgym.ro)) | Pushing runs the tests, then deploys to the test server (`deploy-test.yml`) |
+| `develop` | Next version | Pushing runs `deploy-beta.yml` (separate server) |
+
+Production runs on a self-hosted Proxmox server: [Coolify](https://coolify.io) builds the `production` target of the `Dockerfile`, with a PostgreSQL database, and Cloudflare serves the domain. `storage/` must be on a persistent volume, because settings and uploads live there.
 
 `ci.yml` checks code style (Pint), known vulnerabilities (`composer audit`) and the test suite on pull requests.
 
