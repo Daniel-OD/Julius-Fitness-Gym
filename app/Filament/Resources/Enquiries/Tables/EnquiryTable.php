@@ -30,8 +30,8 @@ class EnquiryTable
         return $table
             ->columns([
                 TextColumn::make('id')->sortable()->toggleable(isToggledHiddenByDefault: true)->label(__('app.fields.id')),
-                TextColumn::make('name')->searchable()->sortable()->label(__('app.fields.name')),
-                TextColumn::make('email')->searchable()->toggleable(isToggledHiddenByDefault: false)->label(__('app.fields.email')),
+                TextColumn::make('name')->wrap()->searchable()->sortable()->label(__('app.fields.name')),
+                TextColumn::make('email')->visibleFrom('md')->searchable()->toggleable(isToggledHiddenByDefault: false)->label(__('app.fields.email')),
                 TextColumn::make('contact')->toggleable(isToggledHiddenByDefault: true)->label(__('app.fields.contact')),
                 TextColumn::make('date')->sortable()->date('d-m-Y')->toggleable(isToggledHiddenByDefault: true)->label(__('app.fields.date')),
                 TextColumn::make('start_by')->date('d-m-Y')->toggleable(isToggledHiddenByDefault: true)->label(__('app.fields.start_by')),

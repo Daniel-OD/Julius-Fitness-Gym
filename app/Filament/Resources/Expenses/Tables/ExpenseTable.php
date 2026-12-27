@@ -25,11 +25,11 @@ class ExpenseTable
         return $table
             ->defaultSort('date', 'desc')
             ->columns([
-                TextColumn::make('name')
+                TextColumn::make('name')->wrap()
                     ->label(__('app.resources.expenses.singular'))
                     ->searchable()
                     ->sortable(),
-                TextColumn::make('date')
+                TextColumn::make('date')->visibleFrom('sm')
                     ->label(__('app.fields.date'))
                     ->date()
                     ->sortable(),
@@ -38,7 +38,7 @@ class ExpenseTable
                     ->numeric(decimalPlaces: 2)
                     ->prefix(Helpers::getCurrencySymbol())
                     ->sortable(),
-                TextColumn::make('category')
+                TextColumn::make('category')->visibleFrom('md')
                     ->label(__('app.fields.category'))
                     ->searchable()
                     ->formatStateUsing(fn (?string $state): string => Helpers::getExpenseCategoryLabel($state) ?? __('app.placeholders.na')),
@@ -46,19 +46,19 @@ class ExpenseTable
                     ->label(__('app.fields.status'))
                     ->badge()
                     ->color(fn (Status $state): string => $state->getColor()),
-                TextColumn::make('vendor')
+                TextColumn::make('vendor')->visibleFrom('md')
                     ->label(__('app.fields.vendor'))
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('due_date')
+                TextColumn::make('due_date')->visibleFrom('md')
                     ->label(__('app.fields.due_date'))
                     ->date()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('paid_at')
+                TextColumn::make('paid_at')->visibleFrom('md')
                     ->label(__('app.fields.paid_at'))
                     ->dateTime()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('created_at')
+                TextColumn::make('created_at')->visibleFrom('md')
                     ->label(__('app.fields.created_at'))
                     ->since()
                     ->toggleable(isToggledHiddenByDefault: true),

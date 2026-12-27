@@ -44,7 +44,7 @@ class SubscriptionTable
             ->columns([
                 TextColumn::make('id')
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('member.name')
+                TextColumn::make('member.name')->wrap()
                     ->label(__('app.fields.member'))
                     ->description(fn ($record): string => $record->member->code ?? '—'),
                 TextColumn::make('plan.name')
@@ -63,7 +63,7 @@ class SubscriptionTable
                     ->date(),
                 TextColumn::make('end_date')
                     ->label(__('app.fields.end_date'))
-                    ->date(),
+                    ->date('d.m.Y'),
                 TextColumn::make('created_at')
                     ->date()
                     ->toggleable(isToggledHiddenByDefault: true),

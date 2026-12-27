@@ -17,3 +17,15 @@ it('shows the profile page in Romanian', function () {
         ->assertOk()
         ->assertSee('min-h-11', false);
 });
+
+it('keeps the name and the state on phones and moves the rest to wider screens', function () {
+    $tables = [
+        'app/Filament/Resources/Users/Tables/UserTable.php' => "TextColumn::make('email')->visibleFrom('md')",
+        'app/Filament/Resources/Enquiries/Tables/EnquiryTable.php' => "TextColumn::make('email')->visibleFrom('md')",
+        'app/Filament/Resources/Expenses/Tables/ExpenseTable.php' => "TextColumn::make('category')->visibleFrom('md')",
+    ];
+
+    foreach ($tables as $path => $column) {
+        expect(file_get_contents(base_path($path)))->toContain($column);
+    }
+});

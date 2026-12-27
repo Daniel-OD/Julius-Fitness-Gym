@@ -61,6 +61,19 @@ html.fi .fi-body {
     }
 }
 
+/* Tighter cells on phones, and states may take two lines instead of being cut off. */
+@media (max-width: 639px) {
+    html.fi .fi-ta-text {
+        padding-inline: 0.5rem;
+    }
+
+    html.fi .fi-ta-text .fi-badge,
+    html.fi .fi-ta-text .fi-badge-label {
+        white-space: normal;
+        max-width: 5.5rem;
+    }
+}
+
 /* Finger sized controls on touch screens. */
 @media (pointer: coarse) {
     html.fi .fi-btn.fi-btn,
@@ -68,6 +81,7 @@ html.fi .fi-body {
     html.fi .fi-input-wrp input.fi-input,
     html.fi .fi-select-input-btn,
     html.fi .fi-input-wrp select.fi-select-input,
+    html.fi .fi-ta-header-cell-sort-btn,
     html.fi .fi-ta-actions .fi-link {
         min-height: 2.75rem;
     }

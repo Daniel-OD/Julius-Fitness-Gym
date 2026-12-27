@@ -37,22 +37,22 @@ class UserTable
                     ->label(__('app.fields.id'))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                ImageColumn::make('photo')
+                ImageColumn::make('photo')->visibleFrom('sm')
                     ->label(__('app.fields.photo'))
                     ->circular()
                     ->defaultImageUrl(fn (User $record): string => InitialsAvatar::url($record->name)),
-                TextColumn::make('name')
+                TextColumn::make('name')->wrap()
                     ->label(__('app.fields.name'))
                     ->sortable()
                     ->searchable(),
-                TextColumn::make('email')
+                TextColumn::make('email')->visibleFrom('md')
                     ->label(__('app.fields.email'))
                     ->searchable(),
-                TextColumn::make('contact')
+                TextColumn::make('contact')->visibleFrom('md')
                     ->label(__('app.fields.contact'))
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('gender')
+                TextColumn::make('gender')->visibleFrom('md')
                     ->label(__('app.fields.gender'))
                     ->searchable()
                     ->formatStateUsing(fn (?string $state): string => match ($state) {
@@ -61,7 +61,7 @@ class UserTable
                         'other' => __('app.options.gender.other'),
                         default => filled($state) ? ucfirst($state) : __('app.placeholders.dash'),
                     }),
-                TextColumn::make('roles.name')
+                TextColumn::make('roles.name')->visibleFrom('md')
                     ->label(__('app.fields.role'))
                     ->placeholder(__('app.placeholders.na'))
                     ->searchable()
