@@ -7,6 +7,8 @@ use App\Filament\Resources\Members\Pages\EditMember;
 use App\Filament\Resources\Members\Pages\ListMembers;
 use App\Filament\Resources\Plans\Pages\ListPlans;
 use App\Filament\Resources\Services\Pages\ListServices;
+use App\Jobs\SendMemberPortalInvitation;
+use App\Mail\MemberPortalInvitationMail;
 use App\Models\Expense;
 use App\Models\Member;
 use App\Models\Plan;
@@ -14,6 +16,8 @@ use App\Models\Service;
 use App\Services\Members\MemberImportService;
 use Filament\Facades\Filament;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
@@ -177,4 +181,43 @@ it('sells a subscription from the same screen when a plan is picked', function (
     expect($member->subscriptions()->count())->toBe(1)
         ->and((float) $member->subscriptions()->firstOrFail()->invoices()->firstOrFail()->total_amount)->toBe(200.0)
         ->and($member->status)->toBe(Status::Active);
+});
+
+it('invites a member added from the panel to set a password', function (Closure $create): void {
+    Queue::fake();
+
+    $create('invited@example.test');
+
+    $member = Member::query()->where('email', 'invited@example.test')->firstOrFail();
+
+    Queue::assertPushed(SendMemberPortalInvitation::class, fn (SendMemberPortalInvitation $job): bool => $job->memberId === $member->id);
+})->with([
+    'the one screen form' => fn (string $email) => Livewire::test(ListMembers::class)
+        ->callAction('new_member', data: ['name' => 'Invited', 'contact' => '0722000555', 'email' => $email])
+        ->assertHasNoActionErrors(),
+    'the full page' => fn (string $email) => Livewire::test(CreateMember::class)
+        ->fillForm(['name' => 'Invited', 'contact' => '0722000555', 'email' => $email])
+        ->call('create')
+        ->assertHasNoFormErrors(),
+]);
+
+it('sends no invitation to a member without an email', function (): void {
+    Queue::fake();
+
+    Livewire::test(ListMembers::class)
+        ->callAction('new_member', data: ['name' => 'No Email', 'contact' => '0722000666'])
+        ->assertHasNoActionErrors();
+
+    Queue::assertNotPushed(SendMemberPortalInvitation::class);
+});
+
+it('writes the invitation in romanian when no language is set', function (): void {
+    Mail::fake();
+    $member = Member::factory()->create(['email' => 'ro@example.test', 'password' => null]);
+
+    app()->setLocale('en');
+    app()->call([new SendMemberPortalInvitation($member->id), 'handle']);
+
+    Mail::assertSent(MemberPortalInvitationMail::class, fn (MemberPortalInvitationMail $mail): bool => $mail->locale === 'ro'
+        && str_contains($mail->subjectLine, 'Configurează'));
 });

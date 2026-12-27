@@ -7,6 +7,7 @@ use App\Mail\MemberPortalInvitationMail;
 use App\Models\Member;
 use App\Services\Members\MemberPasswordSetupLink;
 use App\Support\AppConfig;
+use App\Support\AppLocale;
 use App\Support\Data;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -54,10 +55,11 @@ class SendMemberPortalInvitation implements ShouldQueue
         $gymContact = Data::string(data_get($settings, 'general.gym_contact', ''));
         $memberName = Data::string($member->name);
 
+        $locale = AppLocale::fromSettings($settings);
         $setPasswordUrl = app(MemberPasswordSetupLink::class)->for($member);
 
         $mailable = new MemberPortalInvitationMail(
-            subjectLine: Data::string(__('app.emails.portal_invitation_subject', ['gym' => $gymName ?: 'Julius Fitness Gym'])),
+            subjectLine: Data::string(__('app.emails.portal_invitation_subject', ['gym' => $gymName ?: 'Julius Fitness Gym'], $locale)),
             gymName: $gymName ?: 'Julius Fitness Gym',
             gymEmail: $gymEmail,
             gymContact: $gymContact,
@@ -69,6 +71,6 @@ class SendMemberPortalInvitation implements ShouldQueue
             $mailable->replyTo($gymEmail, $gymName);
         }
 
-        Mail::to($memberEmail)->send($mailable);
+        Mail::to($memberEmail)->locale($locale)->send($mailable);
     }
 }
