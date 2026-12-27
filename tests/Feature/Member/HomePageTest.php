@@ -62,3 +62,15 @@ it('shows the full gym name in the header of public and sign-in pages', function
         ->assertSee('Julius Fitness Gym')
         ->assertDontSee('>Julius Fitness<', false);
 })->with(['home', 'member.login', 'member.password.request']);
+
+it('offers the light and dark switch on the home page and in the member account', function (): void {
+    get(route('home'))->assertOk()->assertSee(__('app.ui.toggle_theme'));
+
+    $member = Member::factory()->create(['email_verified_at' => now()]);
+    Subscription::factory()->for($member)->create();
+
+    actingAs($member, 'member')
+        ->get(route('member.dashboard'))
+        ->assertOk()
+        ->assertSee(__('app.ui.toggle_theme'));
+});

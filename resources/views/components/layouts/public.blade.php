@@ -24,8 +24,10 @@
                 <span class="truncate text-sm font-semibold tracking-tight text-zinc-900 dark:text-white">Julius Fitness Gym</span>
             </a>
 
+            <x-ui.theme-toggle class="ml-auto lg:hidden" />
+
             <button type="button" data-public-nav-toggle
-                class="jf-touch-target ml-auto inline-flex items-center justify-center rounded-full border border-zinc-200 p-2 text-zinc-700 dark:border-white/15 dark:text-white lg:hidden"
+                class="jf-touch-target inline-flex items-center justify-center rounded-full border border-zinc-200 p-2 text-zinc-700 dark:border-white/15 dark:text-white lg:hidden"
                 aria-expanded="false" aria-controls="public-mobile-nav" aria-label="{{ __('public.nav.menu') }}">
                 <svg class="h-5 w-5" data-public-nav-icon-open viewBox="0 0 24 24" fill="none" stroke="currentColor"
                     stroke-width="2" stroke-linecap="round">
