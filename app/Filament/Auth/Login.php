@@ -9,6 +9,7 @@ use Filament\Auth\Http\Responses\Contracts\LoginResponse;
 use Filament\Auth\Pages\Login as BaseLogin;
 use Filament\Facades\Filament;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Contracts\Support\Htmlable;
 
 class Login extends BaseLogin
 {
@@ -32,6 +33,24 @@ class Login extends BaseLogin
         }
 
         $this->form->fill();
+    }
+
+    #[\Override]
+    public function getTitle(): string
+    {
+        return __('app.team_login.title');
+    }
+
+    #[\Override]
+    public function getHeading(): string|Htmlable|null
+    {
+        return filled($this->userUndertakingMultiFactorAuthentication) ? parent::getHeading() : __('app.team_login.title');
+    }
+
+    #[\Override]
+    public function getSubheading(): string|Htmlable|null
+    {
+        return filled($this->userUndertakingMultiFactorAuthentication) ? parent::getSubheading() : __('app.team_login.subtitle');
     }
 
     protected function logoutPreviousSession(): void

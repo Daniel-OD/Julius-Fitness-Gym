@@ -1953,3 +1953,38 @@ html.fi .jf-role-level .fi-fo-toggle-buttons-input:not(:checked) + .fi-btn {
 html.fi.dark .jf-role-level .fi-fo-toggle-buttons-input:not(:checked) + .fi-btn {
     color: #a1a1aa !important;
 }
+
+/*
+ * Team sign-in (/staff/login, /office/login): an orange band and an orange frame,
+ * so it cannot be mistaken for the member sign-in.
+ */
+.fi-simple-main:has(.jf-team-banner) {
+    overflow: hidden;
+    border: 2px solid #ff5a1f;
+}
+
+.jf-team-banner {
+    margin-bottom: 1.5rem;
+    padding: 0.875rem 1rem;
+    border-radius: 0.75rem;
+    background: #ff5a1f;
+    color: #0a0a0a;
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.3em;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.jf-team-member-link {
+    text-align: center;
+    font-size: 0.875rem;
+}
+
+.jf-team-member-link a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    text-decoration: underline;
+    opacity: 0.75;
+}
