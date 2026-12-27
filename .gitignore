@@ -25,6 +25,7 @@ composer.phar
 /storage/*.key
 /storage/pail
 /storage/data/settingsData.json
+/storage/fonts
 /vendor
 /dist
 _ide_helper.php
