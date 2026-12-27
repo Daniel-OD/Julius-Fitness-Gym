@@ -35,18 +35,23 @@ class PlanTable
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('code')
+                    ->visibleFrom('md')
                     ->searchable()
                     ->label(__('app.fields.code')),
                 TextColumn::make('name')
+                    ->wrap()
                     ->searchable()
                     ->label(__('app.fields.name')),
                 TextColumn::make('description')
+                    ->visibleFrom('md')
                     ->searchable()
                     ->label(__('app.fields.description')),
                 TextColumn::make('service.name')
+                    ->visibleFrom('md')
                     ->searchable()
                     ->label(__('app.fields.service')),
                 TextColumn::make('days')
+                    ->visibleFrom('sm')
                     ->searchable()
                     ->label(__('app.fields.days')),
                 TextColumn::make('amount')

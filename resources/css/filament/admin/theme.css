@@ -54,13 +54,30 @@ html.fi .fi-body {
     color: #09090b !important;
 }
 
+/* On phones the flag is enough, so the search box keeps its room. */
+@media (max-width: 639px) {
+    html.fi .fi-locale-switcher-label {
+        display: none;
+    }
+}
+
 /* Finger sized controls on touch screens. */
 @media (pointer: coarse) {
     html.fi .fi-btn.fi-btn,
     html.fi .fi-tabs-item,
     html.fi .fi-input-wrp input.fi-input,
-    html.fi .fi-select-input-btn {
+    html.fi .fi-select-input-btn,
+    html.fi .fi-input-wrp select.fi-select-input,
+    html.fi .fi-ta-actions .fi-link {
         min-height: 2.75rem;
+    }
+
+    html.fi .fi-topbar .fi-icon-btn,
+    html.fi .fi-modal-close-btn,
+    html.fi .fi-user-menu-trigger {
+        min-height: 2.75rem;
+        min-width: 2.75rem;
+        justify-content: center;
     }
 }
 
@@ -566,7 +583,7 @@ html.fi.dark .fi-locale-switcher-trigger:hover {
 
 .fi-subscription-expiration-notifications-btn .fi-badge {
     background-color: #ff5a1f !important;
-    color: #ffffff !important;
+    color: #09090b !important;
     box-shadow: 0 0 12px rgb(255 90 31 / 0.45);
 }
 
