@@ -128,6 +128,10 @@ class AdminPanelProvider extends PanelProvider
                 ),
             )
             ->renderHook(
+                PanelsRenderHook::TOPBAR_END,
+                fn (): View => view('filament.components.panel-switch'),
+            )
+            ->renderHook(
                 PanelsRenderHook::GLOBAL_SEARCH_AFTER,
                 fn (): HtmlString => new HtmlString(
                     // The subscription-expiry bell links to the subscription
