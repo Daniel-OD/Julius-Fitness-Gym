@@ -131,7 +131,8 @@ class MemberForm
                     ->schema([
                         self::photoUpload()
                             ->placeholder(__('app.placeholders.upload_photo'))
-                            ->panelAspectRatio('6:7'),
+                            ->imagePreviewHeight('180')
+                            ->columnOrder(['default' => 2, 'md' => 1]),
 
                         Grid::make()
                             ->schema([
@@ -157,8 +158,8 @@ class MemberForm
                                     ->helperText(__('app.help.member_email_optional'))
                                     ->placeholder(__('app.placeholders.example_email'))
                                     ->unique('members', 'email', ignoreRecord: true),
-                            ])->columns(2)->columnSpan(3),
-                    ])->columns(4),
+                            ])->columns(2)->columnSpan(['md' => 3])->columnOrder(['default' => 1, 'md' => 2]),
+                    ])->columns(['default' => 1, 'md' => 4]),
                 Section::make(__('app.ui.optional_details'))
                     ->description(__('app.ui.optional_details_hint'))
                     ->collapsible()
@@ -220,40 +221,41 @@ class MemberForm
                             ])->default('fitness')
                             ->label(__('app.fields.goal'))
                             ->selectablePlaceholder(false),
-                    ]),
-                Section::make(__('app.ui.location'))
-                    ->columns(2)
-                    ->schema([
-                        Textarea::make('address')
-                            ->label(__('app.fields.address'))
-                            ->rows(5)
-                            ->placeholder(__('app.placeholders.address_example')),
                         Group::make()
-                            ->columns(2)
+                            ->columnSpanFull()
+                            ->columns(['default' => 1, 'md' => 2])
                             ->schema([
-                                Select::make('country')
-                                    ->label(__('app.fields.country'))
-                                    ->placeholder(__('app.placeholders.select_country'))
-                                    ->options(Helpers::getCountries())
-                                    ->reactive()
-                                    ->afterStateUpdated(fn ($state, callable $set): array => [
-                                        $set('state', null),
-                                        $set('city', null),
+                                Textarea::make('address')
+                                    ->label(__('app.fields.address'))
+                                    ->rows(3)
+                                    ->placeholder(__('app.placeholders.address_example')),
+                                Group::make()
+                                    ->columns(2)
+                                    ->schema([
+                                        Select::make('country')
+                                            ->label(__('app.fields.country'))
+                                            ->placeholder(__('app.placeholders.select_country'))
+                                            ->options(Helpers::getCountries())
+                                            ->reactive()
+                                            ->afterStateUpdated(fn ($state, callable $set): array => [
+                                                $set('state', null),
+                                                $set('city', null),
+                                            ]),
+                                        Select::make('state')
+                                            ->label(__('app.fields.state'))
+                                            ->placeholder(__('app.placeholders.select_state'))
+                                            ->options(fn ($get): array => Helpers::getStates($get('country')))
+                                            ->reactive(),
+                                        Select::make('city')
+                                            ->label(__('app.fields.city'))
+                                            ->placeholder(__('app.placeholders.select_city'))
+                                            ->options(fn ($get): array => Helpers::getCities($get('state')))
+                                            ->reactive(),
+                                        TextInput::make('pincode')
+                                            ->label(__('app.fields.pincode'))
+                                            ->numeric()
+                                            ->placeholder(__('app.placeholders.pincode')),
                                     ]),
-                                Select::make('state')
-                                    ->label(__('app.fields.state'))
-                                    ->placeholder(__('app.placeholders.select_state'))
-                                    ->options(fn ($get): array => Helpers::getStates($get('country')))
-                                    ->reactive(),
-                                Select::make('city')
-                                    ->label(__('app.fields.city'))
-                                    ->placeholder(__('app.placeholders.select_city'))
-                                    ->options(fn ($get): array => Helpers::getCities($get('state')))
-                                    ->reactive(),
-                                TextInput::make('pincode')
-                                    ->label(__('app.fields.pincode'))
-                                    ->numeric()
-                                    ->placeholder(__('app.placeholders.pincode')),
                             ]),
                     ]),
                 Section::make(__('app.titles.subscription_and_invoice'))

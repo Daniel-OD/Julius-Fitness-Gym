@@ -73,14 +73,6 @@ class ExpenseForm
                                     ->default(fn (): string => now()->timezone(AppConfig::timezone())->toDateString())
                                     ->required()
                                     ->columnSpan(2),
-                                DatePicker::make('due_date')
-                                    ->label(__('app.fields.due_date'))
-                                    ->columnSpan(2),
-                                Textarea::make('notes')
-                                    ->label(__('app.fields.note'))
-                                    ->placeholder(__('app.placeholders.optional_note'))
-                                    ->rows(2)
-                                    ->columnSpanFull(),
                                 Select::make('status')
                                     ->label(__('app.fields.status'))
                                     ->options(static::getStatusOptions())
@@ -106,11 +98,28 @@ class ExpenseForm
                                     ->visible(fn (Get $get): bool => $get('status') === Status::Paid->value)
                                     ->required(fn (Get $get): bool => $get('status') === Status::Paid->value)
                                     ->columnSpan(2),
-                                TextInput::make('vendor')
-                                    ->label(__('app.fields.vendor'))
-                                    ->placeholder(__('app.placeholders.vendor_name'))
-                                    ->maxLength(255)
-                                    ->columnSpan(2),
+                                Section::make(__('app.ui.optional_details'))
+                                    ->description(__('app.ui.expense_optional_details_hint'))
+                                    ->collapsible()
+                                    ->collapsed(fn (string $operation): bool => $operation === 'create')
+                                    ->compact()
+                                    ->columns(6)
+                                    ->columnSpanFull()
+                                    ->schema([
+                                        TextInput::make('vendor')
+                                            ->label(__('app.fields.vendor'))
+                                            ->placeholder(__('app.placeholders.vendor_name'))
+                                            ->maxLength(255)
+                                            ->columnSpan(2),
+                                        DatePicker::make('due_date')
+                                            ->label(__('app.fields.due_date'))
+                                            ->columnSpan(2),
+                                        Textarea::make('notes')
+                                            ->label(__('app.fields.note'))
+                                            ->placeholder(__('app.placeholders.optional_note'))
+                                            ->rows(2)
+                                            ->columnSpanFull(),
+                                    ]),
                             ]),
                     ]),
             ]);

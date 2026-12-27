@@ -48,14 +48,17 @@ class SubscriptionTable
                     ->label(__('app.fields.member'))
                     ->description(fn ($record): string => $record->member->code ?? '—'),
                 TextColumn::make('plan.name')
+                    ->visibleFrom('md')
                     ->label(__('app.fields.plan'))
                     ->description(fn ($record): string => $record->plan->code ?? '—'),
                 TextColumn::make('plan.amount')
+                    ->visibleFrom('lg')
                     ->label(__('app.fields.amount'))
                     ->alignRight()
                     ->formatStateUsing(fn ($state): string => Helpers::formatCurrency((float) $state))
                     ->toggleable(),
                 TextColumn::make('start_date')
+                    ->visibleFrom('md')
                     ->label(__('app.fields.start_date'))
                     ->date(),
                 TextColumn::make('end_date')

@@ -44,7 +44,9 @@ class MemberTable
                     ->defaultImageUrl(fn (Member $record): string => InitialsAvatar::url($record->name, '#ff5a1f'))
                     ->circular()
                     ->size(40)
-                    ->grow(false),
+                    ->grow(false)
+                    ->extraCellAttributes(['class' => 'jf-member-photo-cell'])
+                    ->extraHeaderAttributes(['class' => 'jf-member-photo-cell']),
                 TextColumn::make('name')
                     ->label(__('app.fields.member'))
                     ->searchable(['name', 'code', 'email'])
@@ -55,6 +57,7 @@ class MemberTable
                     ->grow()
                     ->extraCellAttributes(['class' => 'jf-member-identity-cell']),
                 TextColumn::make('email')
+                    ->visibleFrom('md')
                     ->searchable()
                     ->label(__('app.fields.email'))
                     ->toggleable()

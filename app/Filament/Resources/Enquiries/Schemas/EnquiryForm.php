@@ -6,6 +6,7 @@ use App\Helpers\Helpers;
 use App\Models\Service;
 use App\Models\User;
 use App\Support\InitialsAvatar;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Repeater;
@@ -37,8 +38,7 @@ class EnquiryForm
                         TextInput::make('email')
                             ->label(__('app.fields.email'))
                             ->email()
-                            ->required()
-                            ->live()
+                            ->live(onBlur: true)
                             ->placeholder(__('app.placeholders.example_email'))
                             ->unique('enquiries', 'email', ignoreRecord: true),
                         TextInput::make('contact')
@@ -46,109 +46,7 @@ class EnquiryForm
                             ->tel()
                             ->required()
                             ->placeholder(__('app.placeholders.example_phone')),
-                        DatePicker::make('dob')
-                            ->required()
-                            ->label(__('app.fields.dob')),
-                        DatePicker::make('date')
-                            ->label(__('app.fields.date'))
-                            ->default(now()),
-                        Radio::make('gender')
-                            ->options([
-                                'male' => __('app.options.gender.male'),
-                                'female' => __('app.options.gender.female'),
-                                'other' => __('app.options.gender.other'),
-                            ])
-                            ->label(__('app.fields.gender'))
-                            ->default('male')
-                            ->inline()
-                            ->inlineLabel(false)
-                            ->required(),
-                        Select::make('user_id')
-                            ->label(__('app.fields.lead_owner'))
-                            ->placeholder(__('app.placeholders.select_lead_owner'))
-                            ->relationship('user', 'name')
-                            ->required()
-                            ->getOptionLabelFromRecordUsing(function (User $record): string {
-                                $name = html_entity_decode($record->name, ENT_QUOTES, 'UTF-8');
-                                $url = $record->getFilamentAvatarUrl() ?? InitialsAvatar::url($name);
-
-                                return Blade::render(
-                                    '<div class="flex items-center gap-2 h-9">
-                                    <x-filament::avatar src="{{ $url }}" alt="{{ $name }}" size="sm" />
-                                    <span class="ml-2">{{ $name }}</span>
-                                 </div>',
-                                    compact('url', 'name')
-                                );
-                            })
-                            ->allowHtml(),
-                        DatePicker::make('start_by')
-                            ->label(__('app.fields.start_by'))
-                            ->minDate(now())
-                            ->placeholder(now()->format('d-m-Y')),
                     ])->columns(3)->columnSpanFull(),
-                Section::make(__('app.ui.location'))
-                    ->schema([
-                        Textarea::make('address')
-                            ->label(__('app.fields.address'))
-                            ->required()
-                            ->placeholder(__('app.placeholders.address_example')),
-                        Group::make()
-                            ->schema([
-                                Select::make('country')
-                                    ->label(__('app.fields.country'))
-                                    ->placeholder(__('app.placeholders.select_country'))
-                                    ->options(Helpers::getCountries())
-                                    ->required()
-                                    ->reactive()
-                                    ->afterStateUpdated(fn ($state, callable $set): array => [
-                                        $set('state', null),
-                                        $set('city', null),
-                                    ]),
-                                Select::make('state')
-                                    ->label(__('app.fields.state'))
-                                    ->placeholder(__('app.placeholders.select_state'))
-                                    ->options(fn ($get): array => Helpers::getStates($get('country')))
-                                    ->searchable()
-                                    ->reactive(),
-                                Select::make('city')
-                                    ->label(__('app.fields.city'))
-                                    ->placeholder(__('app.placeholders.select_city'))
-                                    ->options(fn ($get): array => Helpers::getCities($get('state')))
-                                    ->searchable()
-                                    ->reactive(),
-                                TextInput::make('pincode')
-                                    ->label(__('app.fields.pincode'))
-                                    ->numeric()
-                                    ->required()
-                                    ->placeholder(__('app.placeholders.pincode')),
-                            ])->columns(4),
-                    ]),
-                Section::make(__('app.ui.preferences'))
-                    ->schema([
-                        Select::make('interested_in')
-                            ->label(__('app.fields.interested_in'))
-                            ->multiple()
-                            ->placeholder(__('app.placeholders.select_services'))
-                            ->options(fn () => Service::pluck('name', 'name')->toArray()),
-                        Select::make('source')
-                            ->options([
-                                'promotions' => __('app.options.source.promotions'),
-                                'word_of_mouth' => __('app.options.source.word_of_mouth'),
-                                'others' => __('app.options.source.others'),
-                            ])->default('promotions')
-                            ->label(__('app.fields.source'))
-                            ->selectablePlaceholder(false),
-                        Select::make('goal')
-                            ->options([
-                                'fitness' => __('app.options.goal.fitness'),
-                                'body_building' => __('app.options.goal.body_building'),
-                                'fatloss' => __('app.options.goal.fatloss'),
-                                'weightgain' => __('app.options.goal.weightgain'),
-                                'others' => __('app.options.goal.others'),
-                            ])->default('fitness')
-                            ->label(__('app.fields.goal'))
-                            ->selectablePlaceholder(false),
-                    ])->columns(3),
                 Section::make(__('app.ui.follow_details'))
                     ->schema([
                         Repeater::make('followUps')
@@ -171,6 +69,7 @@ class EnquiryForm
                                     ->placeholder(__('app.placeholders.select_follow_up_method')),
                                 DatePicker::make('schedule_date')
                                     ->label(__('app.fields.due_date'))
+                                    ->default(fn (): string => now()->addDay()->toDateString())
                                     ->required(),
                             ])
                             ->columns(2)
@@ -178,6 +77,114 @@ class EnquiryForm
                             ->deletable(false),
                     ])
                     ->hiddenOn('edit'),
+                Section::make(__('app.ui.optional_details'))
+                    ->description(__('app.ui.enquiry_optional_details_hint'))
+                    ->collapsible()
+                    ->collapsed(fn (string $operation): bool => $operation === 'create')
+                    ->columnSpanFull()
+                    ->schema([
+                        Group::make()
+                            ->columns(['default' => 1, 'md' => 3])
+                            ->schema([
+                                DatePicker::make('dob')
+                                    ->label(__('app.fields.dob')),
+                                DatePicker::make('date')
+                                    ->label(__('app.fields.date'))
+                                    ->default(now()),
+                                Radio::make('gender')
+                                    ->options([
+                                        'male' => __('app.options.gender.male'),
+                                        'female' => __('app.options.gender.female'),
+                                        'other' => __('app.options.gender.other'),
+                                    ])
+                                    ->label(__('app.fields.gender'))
+                                    ->inline()
+                                    ->inlineLabel(false),
+                                Select::make('user_id')
+                                    ->label(__('app.fields.lead_owner'))
+                                    ->placeholder(__('app.placeholders.select_lead_owner'))
+                                    ->relationship('user', 'name')
+                                    ->required()
+                                    ->default(fn (): ?int => Filament::auth()->id())
+                                    ->getOptionLabelFromRecordUsing(function (User $record): string {
+                                        $name = html_entity_decode($record->name, ENT_QUOTES, 'UTF-8');
+                                        $url = $record->getFilamentAvatarUrl() ?? InitialsAvatar::url($name);
+
+                                        return Blade::render(
+                                            '<div class="flex items-center gap-2 h-9">
+                                            <x-filament::avatar src="{{ $url }}" alt="{{ $name }}" size="sm" />
+                                            <span class="ml-2">{{ $name }}</span>
+                                         </div>',
+                                            compact('url', 'name')
+                                        );
+                                    })
+                                    ->allowHtml(),
+                                DatePicker::make('start_by')
+                                    ->label(__('app.fields.start_by'))
+                                    ->minDate(now())
+                                    ->placeholder(now()->format('d-m-Y')),
+                            ]),
+                        Section::make(__('app.ui.location'))
+                            ->schema([
+                                Textarea::make('address')
+                                    ->label(__('app.fields.address'))
+                                    ->placeholder(__('app.placeholders.address_example')),
+                                Group::make()
+                                    ->schema([
+                                        Select::make('country')
+                                            ->label(__('app.fields.country'))
+                                            ->placeholder(__('app.placeholders.select_country'))
+                                            ->options(Helpers::getCountries())
+                                            ->reactive()
+                                            ->afterStateUpdated(fn ($state, callable $set): array => [
+                                                $set('state', null),
+                                                $set('city', null),
+                                            ]),
+                                        Select::make('state')
+                                            ->label(__('app.fields.state'))
+                                            ->placeholder(__('app.placeholders.select_state'))
+                                            ->options(fn ($get): array => Helpers::getStates($get('country')))
+                                            ->searchable()
+                                            ->reactive(),
+                                        Select::make('city')
+                                            ->label(__('app.fields.city'))
+                                            ->placeholder(__('app.placeholders.select_city'))
+                                            ->options(fn ($get): array => Helpers::getCities($get('state')))
+                                            ->searchable()
+                                            ->reactive(),
+                                        TextInput::make('pincode')
+                                            ->label(__('app.fields.pincode'))
+                                            ->numeric()
+                                            ->placeholder(__('app.placeholders.pincode')),
+                                    ])->columns(4),
+                            ]),
+                        Section::make(__('app.ui.preferences'))
+                            ->schema([
+                                Select::make('interested_in')
+                                    ->label(__('app.fields.interested_in'))
+                                    ->multiple()
+                                    ->placeholder(__('app.placeholders.select_services'))
+                                    ->options(fn () => Service::pluck('name', 'name')->toArray()),
+                                Select::make('source')
+                                    ->options([
+                                        'promotions' => __('app.options.source.promotions'),
+                                        'word_of_mouth' => __('app.options.source.word_of_mouth'),
+                                        'others' => __('app.options.source.others'),
+                                    ])->default('promotions')
+                                    ->label(__('app.fields.source'))
+                                    ->selectablePlaceholder(false),
+                                Select::make('goal')
+                                    ->options([
+                                        'fitness' => __('app.options.goal.fitness'),
+                                        'body_building' => __('app.options.goal.body_building'),
+                                        'fatloss' => __('app.options.goal.fatloss'),
+                                        'weightgain' => __('app.options.goal.weightgain'),
+                                        'others' => __('app.options.goal.others'),
+                                    ])->default('fitness')
+                                    ->label(__('app.fields.goal'))
+                                    ->selectablePlaceholder(false),
+                            ])->columns(3),
+                    ]),
             ]);
     }
 }

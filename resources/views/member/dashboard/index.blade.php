@@ -132,10 +132,10 @@
                 </p>
             @else
                 <div class="mt-4 overflow-x-auto">
-                    <table class="w-full min-w-[32rem] text-left text-sm">
+                    <table class="w-full text-left text-sm">
                         <thead>
                             <tr class="border-b border-zinc-200 text-xs uppercase tracking-wider text-zinc-500 dark:border-white/10 dark:text-zinc-400">
-                                <th class="pb-3 pr-4 font-semibold">#</th>
+                                <th class="hidden pb-3 pr-4 font-semibold sm:table-cell">#</th>
                                 <th class="pb-3 pr-4 font-semibold">{{ __('app.fields.date') }}</th>
                                 <th class="pb-3 pr-4 font-semibold">{{ __('app.fields.total') }}</th>
                                 <th class="pb-3 pr-4 font-semibold">{{ __('app.fields.status') }}</th>
@@ -146,7 +146,7 @@
                             @foreach ($invoices as $invoice)
                                 @php $paid = $invoiceIsPaid($invoice); @endphp
                                 <tr>
-                                    <td class="py-3 pr-4 font-medium">{{ $invoice->number ?? '—' }}</td>
+                                    <td class="hidden py-3 pr-4 font-medium sm:table-cell">{{ $invoice->number ?? '—' }}</td>
                                     <td class="py-3 pr-4 text-zinc-600 dark:text-zinc-300">
                                         {{ $invoice->date?->translatedFormat('d M Y') ?? '—' }}
                                     </td>
@@ -165,7 +165,8 @@
                                     <td class="py-3 text-right">
                                         <a href="{{ route('member.invoices.pdf', $invoice) }}"
                                             class="text-sm font-medium text-zinc-900 underline-offset-2 hover:underline dark:text-white">
-                                            {{ __('app.member_portal.download_pdf') }}
+                                            <span class="sm:hidden">PDF</span>
+                                            <span class="hidden sm:inline">{{ __('app.member_portal.download_pdf') }}</span>
                                         </a>
                                     </td>
                                 </tr>
