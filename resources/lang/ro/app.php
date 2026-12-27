@@ -74,6 +74,7 @@ return [
         'dashboard_employee' => 'Dashboard Angajați',
         'dashboard_client' => 'Dashboard Client',
         'office' => 'Recepție',
+        'panel_switch' => 'Comută între recepție și administrare',
         'quick_actions' => 'Acțiuni rapide',
         'groups' => [
             'sales' => 'Vânzări',
