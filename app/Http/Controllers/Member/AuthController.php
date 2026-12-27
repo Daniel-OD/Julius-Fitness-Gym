@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Member;
 
 use App\Http\Controllers\Controller;
 use App\Models\Member;
+use App\Support\GuardSession;
 use App\Support\MemberPlanIntent;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Http\RedirectResponse;
@@ -78,11 +79,7 @@ class AuthController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
-        Auth::guard('member')->logout();
-
-        $request->session()->invalidate();
-
-        $request->session()->regenerateToken();
+        GuardSession::logout('member');
 
         return redirect('/member/login');
     }
