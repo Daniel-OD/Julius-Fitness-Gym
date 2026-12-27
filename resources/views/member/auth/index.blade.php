@@ -96,6 +96,12 @@
                             {{ __('app.member_portal.forgot_password_link') }}
                         </a>
                     </p>
+
+                    <p class="text-center text-sm">
+                        <a href="{{ route('filament.admin.auth.login') }}" class="inline-flex min-h-11 items-center px-2 text-zinc-500 underline dark:text-zinc-400">
+                            {{ __('app.team_login.from_member') }}
+                        </a>
+                    </p>
                 </form>
             </div>
 

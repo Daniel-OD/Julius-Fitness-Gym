@@ -1304,4 +1304,11 @@ return [
         ],
     ],
 
+    'team_login' => [
+        'badge' => 'STAFF',
+        'title' => 'Staff sign in',
+        'subtitle' => 'For gym staff only.',
+        'member_link' => 'A member? Sign in to your member account',
+        'from_member' => 'On the team? Sign in here',
+    ],
 ];

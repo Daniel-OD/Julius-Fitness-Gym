@@ -1304,4 +1304,11 @@ return [
         ],
     ],
 
+    'team_login' => [
+        'badge' => 'ECHIPĂ',
+        'title' => 'Autentificare echipă',
+        'subtitle' => 'Doar pentru personalul sălii.',
+        'member_link' => 'Ești membru? Intră în contul de membru',
+        'from_member' => 'Ești din echipă? Intră aici',
+    ],
 ];
