@@ -21,7 +21,17 @@
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 
 <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
-<link rel="apple-touch-icon" href="{{ asset('favicon.svg') }}">
+<link rel="apple-touch-icon" href="{{ asset('images/app/apple-touch-icon.png') }}">
+<link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+<meta name="apple-mobile-web-app-title" content="Julius Gym">
+
+<script>
+    // Chrome may offer installation before app.js runs, so keep the offer for the install button.
+    window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+        window.jfInstallPrompt = event;
+    });
+</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
