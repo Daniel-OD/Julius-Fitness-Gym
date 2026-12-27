@@ -53,7 +53,7 @@ class ListSubscriptions extends ListRecords
             'without_invoice' => Tab::make(__('app.billing.without_invoice_tab'))
                 ->badge(Subscription::query()->withoutInvoices()->count())
                 ->badgeColor('warning')
-                ->modifyQueryUsing(fn (Builder $query): Builder => $query->whereDoesntHave('invoices')),
+                ->modifyQueryUsing(fn (Builder $query): Builder => $query->whereDoesntHave('invoices')->where('is_free', false)),
         ];
     }
 

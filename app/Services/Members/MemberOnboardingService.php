@@ -95,7 +95,13 @@ class MemberOnboardingService
                 'start_date' => $startDate,
                 'end_date' => $endDate,
                 'status' => Carbon::parse($startDate)->gt($today) ? 'upcoming' : 'ongoing',
+                'is_free' => (bool) ($data['is_free'] ?? false),
+                'free_reason' => Data::nullableString($data['free_reason'] ?? null),
             ]);
+
+            if ($subscription->is_free) {
+                return $member;
+            }
 
             $plan = Plan::findOrFail($planId);
             $paymentMethod = Data::nullableString($data['payment_method'] ?? null);
