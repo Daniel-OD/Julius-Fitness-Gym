@@ -1056,4 +1056,37 @@ return [
         'grace_entry_scanned' => 'Scanned at',
     ],
 
+    'role_access' => [
+        'title' => 'Role: :name',
+        'name' => 'Name',
+        'can_delete' => 'Can delete',
+        'intro' => [
+            'default' => 'Choose what this role can do in each area.',
+            'super_admin' => 'Has access to everything. There is nothing to choose.',
+            'employee' => 'Employees only work on the reception screen, so there is a single choice here.',
+            'client' => 'Clients only use their own portal. There is nothing to choose.',
+        ],
+        'levels' => [
+            'none' => 'Nothing',
+            'view' => 'View only',
+            'edit' => 'View and edit',
+        ],
+        'names' => [
+            'super_admin' => 'Main administrator',
+            'owner' => 'Owner',
+            'employee' => 'Employee',
+            'client' => 'Client',
+        ],
+        'areas' => [
+            'reception' => ['label' => 'Reception', 'help' => 'Entries and exits'],
+            'members' => ['label' => 'Members', 'help' => 'Member records'],
+            'subscriptions' => ['label' => 'Subscriptions', 'help' => 'Member subscriptions'],
+            'plans' => ['label' => 'Plans and services', 'help' => 'What the gym sells and at what price'],
+            'enquiries' => ['label' => 'Leads', 'help' => 'Interested people and follow-ups'],
+            'invoices' => ['label' => 'Invoices and payments', 'help' => 'Invoices and money received'],
+            'expenses' => ['label' => 'Expenses', 'help' => 'Money spent (shown in the menu to administrators only)'],
+            'team' => ['label' => 'Team', 'help' => 'User accounts and roles'],
+        ],
+    ],
+
 ];

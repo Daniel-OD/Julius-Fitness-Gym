@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Contracts\SequenceRepository;
 use App\Contracts\SettingsRepository;
+use App\Http\Controllers\Auth\FilamentLogoutController;
 use App\Http\Responses\Filament\LoginResponse;
 use App\Services\JsonSequenceRepository;
 use App\Services\JsonSettingsRepository;
@@ -11,6 +12,7 @@ use App\Support\FilamentSession;
 use App\Support\MailConfigurator;
 use App\Support\Studio;
 use DateTimeInterface;
+use Filament\Auth\Http\Controllers\LogoutController;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse as LoginResponseContract;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
@@ -33,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(SettingsRepository::class, JsonSettingsRepository::class);
         $this->app->singleton(SequenceRepository::class, JsonSequenceRepository::class);
         $this->app->bind(LoginResponseContract::class, LoginResponse::class);
+        $this->app->bind(LogoutController::class, FilamentLogoutController::class);
     }
 
     public function boot(): void
@@ -54,8 +57,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('api-login', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(60)->by($request->user()?->id ?: $request->ip()));
 
-        Event::listen(Logout::class, function (): void {
-            FilamentSession::forget();
+        Event::listen(Logout::class, function (Logout $event): void {
+            if ($event->guard === 'web') {
+                FilamentSession::forget();
+            }
         });
 
         View::share('studio', Studio::meta());

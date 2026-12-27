@@ -1942,3 +1942,17 @@ html.fi.dark .jf-admin-guide__save-reminder,
 }
 
 /* @studio daniel-od · Julius-Fitness-Gym · https://github.com/Daniel-OD */
+
+/*
+ * Role screen: only the chosen level is filled. The pill rule for primary buttons
+ * above would otherwise paint every option orange.
+ */
+html.fi .jf-role-level .fi-fo-toggle-buttons-input:not(:checked) + .fi-btn {
+    background-color: transparent !important;
+    box-shadow: none;
+    color: #52525b !important;
+}
+
+html.fi.dark .jf-role-level .fi-fo-toggle-buttons-input:not(:checked) + .fi-btn {
+    color: #a1a1aa !important;
+}

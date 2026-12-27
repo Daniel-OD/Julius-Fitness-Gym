@@ -1056,4 +1056,37 @@ return [
         'grace_entry_scanned' => 'Scanat la',
     ],
 
+    'role_access' => [
+        'title' => 'Rol: :name',
+        'name' => 'Nume',
+        'can_delete' => 'Poate șterge',
+        'intro' => [
+            'default' => 'Alege pentru fiecare zonă ce poate face acest rol.',
+            'super_admin' => 'Are acces la tot. Nu e nimic de ales.',
+            'employee' => 'Angajații lucrează doar în ecranul de recepție, așa că aici e o singură alegere.',
+            'client' => 'Clienții folosesc doar portalul lor. Nu e nimic de ales.',
+        ],
+        'levels' => [
+            'none' => 'Nimic',
+            'view' => 'Doar vede',
+            'edit' => 'Vede și modifică',
+        ],
+        'names' => [
+            'super_admin' => 'Administrator principal',
+            'owner' => 'Proprietar',
+            'employee' => 'Angajat',
+            'client' => 'Client',
+        ],
+        'areas' => [
+            'reception' => ['label' => 'Recepție', 'help' => 'Intrările și ieșirile din sală'],
+            'members' => ['label' => 'Membri', 'help' => 'Fișele membrilor'],
+            'subscriptions' => ['label' => 'Abonamente', 'help' => 'Abonamentele membrilor'],
+            'plans' => ['label' => 'Planuri și servicii', 'help' => 'Ce vinde sala și la ce preț'],
+            'enquiries' => ['label' => 'Solicitări', 'help' => 'Oameni interesați și revenirile la ei'],
+            'invoices' => ['label' => 'Facturi și plăți', 'help' => 'Facturi și încasări'],
+            'expenses' => ['label' => 'Cheltuieli', 'help' => 'Banii ieșiți (în meniu apar doar la administratori)'],
+            'team' => ['label' => 'Echipă', 'help' => 'Conturile utilizatorilor și rolurile'],
+        ],
+    ],
+
 ];

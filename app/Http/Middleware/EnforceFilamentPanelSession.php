@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\User;
 use App\Support\FilamentSession;
+use App\Support\GuardSession;
 use Closure;
 use Filament\Facades\Filament;
 use Illuminate\Http\Request;
@@ -47,11 +48,7 @@ class EnforceFilamentPanelSession
             return $next($request);
         }
 
-        Filament::auth()->logout();
-        FilamentSession::forget();
-
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        GuardSession::logout('web');
 
         $loginUrl = $panel->getLoginUrl() ?? match ($panel->getId()) {
             'admin' => route('filament.admin.auth.login'),
