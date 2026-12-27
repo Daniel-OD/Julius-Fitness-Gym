@@ -114,6 +114,8 @@ function initInstallApp() {
     // iPadOS identifies itself as a Mac, but it has a touch screen.
     const isIos = /iPhone|iPad|iPod/.test(agent) || (/Macintosh/.test(agent) && window.navigator.maxTouchPoints > 1);
     const platform = isIos ? 'ios' : /Android/.test(agent) ? 'android' : null;
+    // Other iOS browsers keep their share button elsewhere.
+    const isIphoneSafari = /iPhone/.test(agent) && /Version\/.+Safari/.test(agent);
 
     if (installed || !platform) {
         return;
@@ -124,6 +126,12 @@ function initInstallApp() {
 
         wrapper.hidden = false;
         dialog.querySelector(`[data-install-app-steps="${platform}"]`).hidden = false;
+
+        if (isIphoneSafari) {
+            dialog.querySelector('[data-install-app-arrow]').removeAttribute('hidden');
+            // Sit just above the toolbar, leaving room for the arrow.
+            dialog.style.marginBottom = '3.5rem';
+        }
 
         wrapper.querySelector('[data-install-app-button]').addEventListener('click', async () => {
             const prompt = window.jfInstallPrompt;
