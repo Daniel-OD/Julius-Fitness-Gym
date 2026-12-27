@@ -2,6 +2,7 @@
 
 namespace App\Services\Subscriptions;
 
+use App\Contracts\SettingsRepository;
 use App\Enums\Status;
 use App\Jobs\SendSubscriptionExpiringEmail;
 use App\Models\Member;
@@ -11,11 +12,25 @@ use App\Support\Subscriptions\ExpiringSubscriptionsQuery;
 use Illuminate\Support\Carbon;
 
 /**
- * Dispatch member-facing subscription expiring emails from admin actions.
+ * Member-facing subscription expiring emails: the settings that allow them, and
+ * the dispatch from admin actions.
  */
 final class SubscriptionExpiringEmailService
 {
     public const int MANUAL_NOTIFICATION_WINDOW_DAYS = 14;
+
+    /** The "Enable email sending" switch in Settings. No member email goes out without it. */
+    public function emailsEnabled(): bool
+    {
+        return (bool) data_get(app(SettingsRepository::class)->get(), 'notifications.email.enabled', false);
+    }
+
+    /** Whether the scheduled reminders are switched on as well. */
+    public function automaticRemindersEnabled(): bool
+    {
+        return $this->emailsEnabled()
+            && (bool) data_get(app(SettingsRepository::class)->get(), 'notifications.email.subscription_expiring', false);
+    }
 
     public function isEligibleForManualNotification(Subscription $subscription): bool
     {

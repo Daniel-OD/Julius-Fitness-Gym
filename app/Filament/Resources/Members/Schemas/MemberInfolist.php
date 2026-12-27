@@ -127,6 +127,15 @@ class MemberInfolist
                                     $service = app(SubscriptionExpiringEmailService::class);
                                     $subscription = $service->findActiveSubscriptionForMember($record);
 
+                                    if (! $service->emailsEnabled()) {
+                                        Notification::make()
+                                            ->title(__('app.notifications.emails_disabled'))
+                                            ->warning()
+                                            ->send();
+
+                                        return;
+                                    }
+
                                     if ($subscription === null) {
                                         return;
                                     }

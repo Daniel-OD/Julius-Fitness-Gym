@@ -236,6 +236,16 @@ class SubscriptionTable
                                 ->isEligibleForManualNotification($record))
                             ->action(function (Subscription $record): void {
                                 $service = app(SubscriptionExpiringEmailService::class);
+
+                                if (! $service->emailsEnabled()) {
+                                    Notification::make()
+                                        ->title(__('app.notifications.emails_disabled'))
+                                        ->warning()
+                                        ->send();
+
+                                    return;
+                                }
+
                                 $result = $service->dispatchExpiringEmail($record);
 
                                 if ($result['sent']) {
@@ -298,6 +308,16 @@ class SubscriptionTable
                         ->requiresConfirmation()
                         ->action(function (Collection $records): void {
                             $service = app(SubscriptionExpiringEmailService::class);
+
+                            if (! $service->emailsEnabled()) {
+                                Notification::make()
+                                    ->title(__('app.notifications.emails_disabled'))
+                                    ->warning()
+                                    ->send();
+
+                                return;
+                            }
+
                             $sent = 0;
                             $skipped = 0;
 
