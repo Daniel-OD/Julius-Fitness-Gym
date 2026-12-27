@@ -128,3 +128,15 @@ it('employee role seeder is idempotent', function (): void {
 
     expect(Role::where('name', 'employee')->count())->toBe(1);
 });
+
+it('has one check-in entry in the reception menu, with an icon', function (): void {
+    Filament::setCurrentPanel(Filament::getPanel('office'));
+    test()->actingAs(employeeUser());
+
+    $items = collect(Filament::getPanel('office')->getNavigation())
+        ->flatMap(fn ($group) => $group->getItems());
+
+    expect($items->filter(fn ($item): bool => str_contains($item->getLabel(), 'check-in'))->count())->toBe(1)
+        ->and($items->map(fn ($item): string => $item->getLabel()))->toContain(__('app.reception.open_scanner'))
+        ->and($items->every(fn ($item): bool => filled($item->getIcon())))->toBeTrue();
+});

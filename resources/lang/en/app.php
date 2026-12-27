@@ -1007,7 +1007,7 @@ return [
         'manual_label' => 'Or enter the QR code manually',
         'manual_placeholder' => 'QR code or token',
         'submit' => 'Check in',
-        'open_scanner' => 'Open scan panel',
+        'open_scanner' => 'Scan check-in',
         'back' => 'Back to dashboard',
     ],
 
