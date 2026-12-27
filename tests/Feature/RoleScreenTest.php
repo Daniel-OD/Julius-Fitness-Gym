@@ -12,6 +12,9 @@ use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\get;
+
 uses(RefreshDatabase::class);
 
 function screenRole(string $name, array $permissions): Role
@@ -30,7 +33,7 @@ function screenPermissions(Role $role): array
 beforeEach(function (): void {
     Filament::setCurrentPanel(Filament::getPanel('admin'));
     Role::findOrCreate('super_admin', 'web');
-    $this->actingAs(User::factory()->create()->assignRole('super_admin'));
+    actingAs(User::factory()->create()->assignRole('super_admin'));
 });
 
 it('replaces the Shield role screen', function (): void {
@@ -38,7 +41,7 @@ it('replaces the Shield role screen', function (): void {
         ->toContain(RoleResource::class)
         ->not->toContain(BezhanSalleh\FilamentShield\Resources\Roles\RoleResource::class);
 
-    $this->get(RoleResource::getUrl('index'))->assertOk();
+    get(RoleResource::getUrl('index'))->assertOk();
 });
 
 it('keeps every permission when a role is saved without changes', function (): void {
