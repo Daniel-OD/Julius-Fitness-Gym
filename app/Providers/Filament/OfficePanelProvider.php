@@ -14,8 +14,9 @@ use Filament\Panel;
 /**
  * Front-desk Filament panel for employees.
  *
- * Deliberately minimal: only the check-in resource and a dashboard limited to
- * check-in/out activity, expired subscriptions, and the day's collections.
+ * Deliberately minimal: only the check-in resource and a dashboard with
+ * check-in/out activity, expired subscriptions, the day's collections and the
+ * desk actions (new member, sell a subscription, take a payment).
  * No financial reports, member/billing management, or settings are exposed —
  * resources are registered explicitly (not auto-discovered) so employees can
  * neither see nor reach management pages, even by direct URL.

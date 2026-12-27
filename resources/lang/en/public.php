@@ -132,9 +132,10 @@ return [
         'title' => 'Add Julius Gym to your home screen',
         'close' => 'Got it',
         'ios' => [
-            'Tap the Share button (the square with an arrow pointing up). In Safari it can be inside the ··· menu next to the address.',
-            'Choose "Add to Home Screen".',
-            'If you see "Open as Web App", leave it on, then tap "Add".',
+            'Tap the ··· button at the bottom, to the right of the address.',
+            'Choose "Share".',
+            'Choose "Add to Home Screen". If you do not see it, scroll the list or tap "View More".',
+            'Leave "Open as Web App" on, if shown, then tap "Add".',
         ],
         'android' => [
             'Open the browser menu ⋮.',
