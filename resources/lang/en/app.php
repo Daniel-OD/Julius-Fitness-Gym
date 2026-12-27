@@ -730,7 +730,7 @@ return [
     ],
 
     'help' => [
-        'member_email_optional' => 'Only needed for the member account and e-mail receipts.',
+        'member_email_optional' => 'If filled in, the member gets an e-mail to set their password.',
         'member_plan_optional' => 'Leave empty to sell the subscription later.',
         'phone_format' => 'Include country code, e.g. +1 555 000 0000',
         'due_amount' => 'Amount due: :amount',

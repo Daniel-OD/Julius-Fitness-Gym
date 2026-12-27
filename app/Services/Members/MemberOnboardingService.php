@@ -8,6 +8,7 @@ use App\Models\Invoice;
 use App\Models\Member;
 use App\Models\Plan;
 use App\Models\Subscription;
+use App\Services\Email\MemberPortalEmailService;
 use App\Support\AppConfig;
 use App\Support\Billing\PaymentMethod;
 use App\Support\Data;
@@ -16,7 +17,10 @@ use Illuminate\Support\Facades\DB;
 
 class MemberOnboardingService
 {
-    public function __construct(private MemberStatusSyncService $statusSync) {}
+    public function __construct(
+        private MemberStatusSyncService $statusSync,
+        private MemberPortalEmailService $portalEmail,
+    ) {}
 
     /**
      * Create a member directly (no source enquiry), with a subscription and
@@ -56,7 +60,7 @@ class MemberOnboardingService
      */
     private function createMemberWithSubscription(array $data): Member
     {
-        return DB::transaction(function () use ($data): Member {
+        $member = DB::transaction(function () use ($data): Member {
             $member = Member::create([
                 'photo' => Data::nullableString($data['photo'] ?? null),
                 'name' => Data::string($data['name']),
@@ -120,5 +124,9 @@ class MemberOnboardingService
 
             return $member;
         });
+
+        $this->portalEmail->inviteNewMember($member);
+
+        return $member;
     }
 }

@@ -730,7 +730,7 @@ return [
     ],
 
     'help' => [
-        'member_email_optional' => 'Necesar doar pentru contul de membru și chitanțele pe e-mail.',
+        'member_email_optional' => 'Dacă îl completezi, membrul primește un e-mail ca să-și seteze parola.',
         'member_plan_optional' => 'Lasă gol dacă vinzi abonamentul mai târziu.',
         'phone_format' => 'Include prefixul țării, ex. +40 700 000 000',
         'due_amount' => 'Sumă rămasă: :amount',
