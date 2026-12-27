@@ -1,0 +1,147 @@
+<?php
+
+namespace App\Services\Closing;
+
+use App\Models\Invoice;
+use App\Models\InvoiceTransaction;
+use App\Models\ProductSale;
+use App\Models\ProductSaleItem;
+use App\Models\Subscription;
+use App\Models\User;
+use App\Support\AppConfig;
+use App\Support\Billing\PaymentMethod;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+
+/**
+ * Everything that moved money, or gave something away, between two days.
+ * Read straight from the records, so nothing here can be typed over.
+ *
+ * @phpstan-type Entry array{at: CarbonImmutable, kind: string, details: string, client: string, amount: float, method: string, invoice: string, note: string, user: string, counts: bool}
+ */
+class DayLedger
+{
+    /**
+     * Totals by way of payment: refunds subtracted, cancelled sales left out.
+     *
+     * @return array{cash: float, card: float, other: float}
+     */
+    public function totals(string $date): array
+    {
+        $totals = ['cash' => 0.0, 'card' => 0.0, 'other' => 0.0];
+
+        foreach ($this->entries($date, $date)->where('counts', true) as $entry) {
+            $totals[in_array($entry['method'], ['cash', 'card'], true) ? $entry['method'] : 'other'] += $entry['amount'];
+        }
+
+        return array_map(fn (float $total): float => round($total, 2), $totals);
+    }
+
+    /**
+     * @return Collection<int, Entry>
+     */
+    public function entries(string $from, string $to): Collection
+    {
+        $timezone = AppConfig::timezone();
+        $range = [
+            CarbonImmutable::parse($from, $timezone)->startOfDay(),
+            CarbonImmutable::parse($to, $timezone)->endOfDay(),
+        ];
+
+        return collect([...$this->payments($range), ...$this->productSales($range), ...$this->uninvoiced($range)])
+            ->sortBy(fn (array $entry): int => $entry['at']->getTimestamp())
+            ->values();
+    }
+
+    /**
+     * Money taken or given back for subscriptions. It stays listed even when the
+     * invoice was later cancelled or deleted, because the money did move.
+     *
+     * @param  array{0: CarbonImmutable, 1: CarbonImmutable}  $range
+     * @return array<int, Entry>
+     */
+    private function payments(array $range): array
+    {
+        return InvoiceTransaction::query()
+            ->whereBetween('occurred_at', $range)
+            ->get()
+            ->map(/** @return Entry */ function (InvoiceTransaction $transaction): array {
+                $invoice = Invoice::withTrashed()->find($transaction->invoice_id);
+                $subscription = $invoice === null ? null : Subscription::withTrashed()->find($invoice->subscription_id);
+                $refund = $transaction->type === 'refund';
+
+                return [
+                    'at' => CarbonImmutable::parse($transaction->occurred_at),
+                    'kind' => $refund ? 'refund' : 'subscription',
+                    'details' => (string) $subscription?->plan()->withTrashed()->value('name'),
+                    'client' => (string) $subscription?->member()->withTrashed()->value('name'),
+                    'amount' => ($refund ? -1 : 1) * (float) $transaction->amount,
+                    'method' => PaymentMethod::normalize($transaction->payment_method),
+                    'invoice' => (string) $invoice?->number,
+                    'note' => match (true) {
+                        $invoice === null || $invoice->trashed() => (string) __('app.closing.invoice_deleted'),
+                        $invoice->status->value === 'cancelled' => (string) __('app.closing.invoice_cancelled'),
+                        default => '',
+                    },
+                    'user' => (string) User::withTrashed()->whereKey($transaction->created_by)->value('name'),
+                    'counts' => true,
+                ];
+            })
+            ->all();
+    }
+
+    /**
+     * @param  array{0: CarbonImmutable, 1: CarbonImmutable}  $range
+     * @return array<int, Entry>
+     */
+    private function productSales(array $range): array
+    {
+        return ProductSale::query()
+            ->with(['items', 'seller'])
+            ->whereBetween('created_at', $range)
+            ->get()
+            ->map(/** @return Entry */ fn (ProductSale $sale): array => [
+                'at' => CarbonImmutable::parse($sale->created_at),
+                'kind' => $sale->cancelled_at === null ? 'product' : 'cancelled_sale',
+                'details' => $sale->items->map(fn (ProductSaleItem $item): string => "{$item->quantity} × {$item->name}")->implode(', '),
+                'client' => '',
+                'amount' => (float) $sale->total,
+                'method' => $sale->payment_method,
+                'invoice' => '',
+                'note' => $sale->cancelled_at === null
+                    ? (string) __('app.closing.receipt_only')
+                    : (string) __('app.closing.cancelled_at', ['date' => $sale->cancelled_at->setTimezone(AppConfig::timezone())->format('d.m.Y H:i')]),
+                'user' => (string) $sale->seller?->name,
+                'counts' => $sale->cancelled_at === null,
+            ])
+            ->all();
+    }
+
+    /**
+     * Subscriptions entered without any invoice.
+     *
+     * @param  array{0: CarbonImmutable, 1: CarbonImmutable}  $range
+     * @return array<int, Entry>
+     */
+    private function uninvoiced(array $range): array
+    {
+        return Subscription::query()
+            ->withoutInvoices()
+            ->with(['member', 'plan'])
+            ->whereBetween('created_at', $range)
+            ->get()
+            ->map(/** @return Entry */ fn (Subscription $subscription): array => [
+                'at' => CarbonImmutable::parse($subscription->created_at),
+                'kind' => 'uninvoiced',
+                'details' => (string) $subscription->plan?->name,
+                'client' => (string) $subscription->member?->name,
+                'amount' => (float) $subscription->plan?->amount,
+                'method' => '',
+                'invoice' => '',
+                'note' => (string) __('app.closing.uninvoiced_note'),
+                'user' => '',
+                'counts' => false,
+            ])
+            ->all();
+    }
+}

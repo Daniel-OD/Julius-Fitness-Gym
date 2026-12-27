@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Auth\ForcePasswordChange;
 use App\Filament\Auth\Login;
+use App\Filament\Office\Pages\CloseDay;
 use App\Filament\Office\Pages\Dashboard;
 use App\Filament\Office\Pages\SellProducts;
 use App\Filament\Resources\CheckIns\CheckInResource;
@@ -39,6 +40,7 @@ class OfficePanelProvider extends AdminPanelProvider
                 ForcePasswordChange::class,
                 Dashboard::class,
                 SellProducts::class,
+                CloseDay::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([])
@@ -56,6 +58,7 @@ class OfficePanelProvider extends AdminPanelProvider
         $items = $this->visibleNavigationItems([
             ...Dashboard::getNavigationItems(),
             ...(SellProducts::canAccess() ? SellProducts::getNavigationItems() : []),
+            ...(CloseDay::canAccess() ? CloseDay::getNavigationItems() : []),
             ...CheckInResource::getNavigationItems(),
             NavigationItem::make('reception-scan')
                 ->label(fn (): string => __('app.reception.open_scanner'))

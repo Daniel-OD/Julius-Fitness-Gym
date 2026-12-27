@@ -9,6 +9,10 @@
             :href="\App\Filament\Office\Pages\SellProducts::getUrl(panel: 'office')">
             {{ __('app.products.sell') }}
         </x-filament::button>
+        <x-filament::button tag="a" size="xl" color="gray" icon="heroicon-o-calculator" class="mb-3 w-full"
+            :href="\App\Filament\Office\Pages\CloseDay::getUrl(panel: 'office')">
+            {{ __('app.closing.title') }}
+        </x-filament::button>
     @endif
 
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
