@@ -5,6 +5,10 @@
             {{ $this->sellSubscriptionAction }}
             {{ $this->takePaymentAction }}
         </div>
+        <x-filament::button tag="a" size="xl" color="success" icon="heroicon-o-shopping-bag" class="mb-3 w-full"
+            :href="\App\Filament\Office\Pages\SellProducts::getUrl(panel: 'office')">
+            {{ __('app.products.sell') }}
+        </x-filament::button>
     @endif
 
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
