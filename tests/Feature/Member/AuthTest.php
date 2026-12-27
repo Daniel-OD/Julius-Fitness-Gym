@@ -5,6 +5,7 @@ use App\Models\Plan;
 use App\Models\Subscription;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Blade;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertAuthenticatedAs;
@@ -88,8 +89,8 @@ it('denies dashboard access after logout', function (): void {
 });
 
 it('keeps the show password button out of the tab order', function (): void {
-    $this->blade('<x-ui.password-input id="password" />')
-        ->assertSee('type="button" tabindex="-1"', false);
+    expect(Blade::render('<x-ui.password-input id="password" />'))
+        ->toContain('type="button" tabindex="-1"');
 });
 
 it('shows the invalid credentials error in Romanian', function (): void {
