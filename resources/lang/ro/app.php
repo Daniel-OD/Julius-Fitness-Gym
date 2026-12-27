@@ -27,6 +27,7 @@ return [
     ],
 
     'billing' => [
+        'free' => 'Gratuit',
         'collected_breakdown' => 'Facturi: :invoiced · Fără factură: :uninvoiced',
         'uninvoiced_subscriptions' => 'Abonamente fără factură',
         'uninvoiced_subscriptions_heading' => 'Abonamente fără factură (perioada selectată)',
@@ -384,6 +385,11 @@ return [
     ],
 
     'fields' => [
+        'is_free' => 'Abonament gratuit (cadou)',
+        'free_reason' => 'Motivul',
+        'free_granted_by' => 'Oferit de',
+        'free_granted_at' => 'Oferit la',
+        'free_value' => 'Valoarea normală',
         'add_subscription_now' => 'Adaugă și un abonament acum',
         'photo' => 'Fotografie',
         'role' => 'Rol',
@@ -605,6 +611,7 @@ return [
     ],
 
     'placeholders' => [
+        'free_reason' => 'ex: premiu concurs',
         'upload_photo' => 'Fă o poză sau alege una',
         'dash' => '—',
         'na' => 'N/A',
@@ -767,6 +774,7 @@ return [
     ],
 
     'help' => [
+        'is_free' => 'Fără plată și fără factură. Rămâne în evidență cine l-a oferit.',
         'member_email_optional' => 'Dacă îl completezi, membrul primește un e-mail ca să-și seteze parola.',
         'member_plan_optional' => 'Lasă gol dacă vinzi abonamentul mai târziu.',
         'phone_format' => 'Include prefixul țării, ex. +40 700 000 000',

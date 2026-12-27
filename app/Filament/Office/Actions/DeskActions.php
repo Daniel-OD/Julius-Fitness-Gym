@@ -60,6 +60,7 @@ final class DeskActions
                     'discount' => null,
                     'discount_amount' => null,
                     'discount_note' => null,
+                    'is_free' => false,
                 ]);
 
                 $invoice = $plan === null ? null : Invoice::query()

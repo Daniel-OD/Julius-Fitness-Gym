@@ -25,6 +25,11 @@ use Illuminate\Support\Carbon;
  * @property Status|null $status
  * @property string $type official|internal
  * @property string|null $internal_note
+ * @property bool $is_free
+ * @property string|null $free_reason
+ * @property string|null $free_value
+ * @property int|null $free_granted_by
+ * @property Carbon|null $free_granted_at
  */
 #[ObservedBy(SubscriptionObserver::class)]
 #[Fillable([
@@ -36,6 +41,8 @@ use Illuminate\Support\Carbon;
     'status',
     'type',
     'internal_note',
+    'is_free',
+    'free_reason',
 ])]
 class Subscription extends Model
 {
@@ -46,7 +53,38 @@ class Subscription extends Model
         'start_date' => 'date',
         'end_date' => 'date',
         'status' => Status::class,
+        'is_free' => 'boolean',
+        'free_value' => 'decimal:2',
+        'free_granted_at' => 'datetime',
     ];
+
+    /**
+     * Who gave a free subscription, when and what it was worth is recorded here,
+     * never taken from a form, so it can be trusted later.
+     */
+    #[\Override]
+    protected static function booted(): void
+    {
+        static::creating(function (self $subscription): void {
+            if (! $subscription->is_free) {
+                $subscription->free_reason = null;
+
+                return;
+            }
+
+            $subscription->free_value = number_format((float) $subscription->plan?->amount, 2, '.', '');
+            $subscription->free_granted_by = auth()->id();
+            $subscription->free_granted_at = now();
+        });
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function freeGrantedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'free_granted_by');
+    }
 
     /**
      * @return HasMany<Invoice, $this>
@@ -107,6 +145,7 @@ class Subscription extends Model
      */
     public function scopeWithoutInvoices(Builder $query): Builder
     {
-        return $query->whereDoesntHave('invoices');
+        // A free subscription has no invoice on purpose and is worth no income.
+        return $query->whereDoesntHave('invoices')->where('is_free', false);
     }
 }

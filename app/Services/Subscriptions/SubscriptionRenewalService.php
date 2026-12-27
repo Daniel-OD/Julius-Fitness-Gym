@@ -19,6 +19,8 @@ class SubscriptionRenewalService
      *   plan_id: int,
      *   start_date: string,
      *   end_date?: string|null,
+     *   is_free?: bool,
+     *   free_reason?: string|null,
      *   invoice?: array{
      *     number?: string|null,
      *     date?: string|null,
@@ -30,11 +32,11 @@ class SubscriptionRenewalService
      *     paid_amount?: float|int|string|null,
      *   }
      * }  $data
-     * @return array{subscription: Subscription, invoice: Invoice}
+     * @return array{subscription: Subscription, invoice: Invoice|null} No invoice for a free subscription.
      */
     public function renew(Subscription $record, array $data): array
     {
-        /** @var array{subscription: Subscription, invoice: Invoice} $result */
+        /** @var array{subscription: Subscription, invoice: Invoice|null} $result */
         $result = Subscription::query()->getConnection()->transaction(function () use ($record, $data): array {
             $today = Carbon::today(AppConfig::timezone());
 
@@ -54,17 +56,21 @@ class SubscriptionRenewalService
                 'start_date' => $startDate,
                 'end_date' => $endDate,
                 'status' => $status,
+                'is_free' => $data['is_free'] ?? false,
+                'free_reason' => $data['free_reason'] ?? null,
             ]);
 
             if ($record->end_date->lt($today)) {
                 $record->update(['status' => 'renewed']);
             }
 
-            $invoice = $this->issueInvoice($newSubscription, $plan, $data['invoice'] ?? [], $startDate);
+            $invoice = $newSubscription->is_free
+                ? null
+                : $this->issueInvoice($newSubscription, $plan, $data['invoice'] ?? [], $startDate);
 
             return [
                 'subscription' => $newSubscription->refresh(),
-                'invoice' => $invoice->refresh(),
+                'invoice' => $invoice?->refresh(),
             ];
         });
 

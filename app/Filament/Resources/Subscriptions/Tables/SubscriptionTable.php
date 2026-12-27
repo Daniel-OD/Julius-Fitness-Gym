@@ -68,7 +68,8 @@ class SubscriptionTable
                     ->date()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('status')
-                    ->badge(),
+                    ->badge()
+                    ->description(fn (Subscription $record): ?string => $record->is_free ? __('app.billing.free') : null),
             ])
             ->emptyStateIcon(
                 ! Member::exists()

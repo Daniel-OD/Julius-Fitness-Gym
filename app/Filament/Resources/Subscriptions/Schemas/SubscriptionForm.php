@@ -185,9 +185,12 @@ class SubscriptionForm
                                     self::intState($get, 'plan_id'),
                                 ));
                             }),
+                        FreeSubscriptionFields::toggle()
+                            ->visible(fn (string $operation): bool => $operation !== 'edit' && FreeSubscriptionFields::allowed()),
+                        FreeSubscriptionFields::reason(),
                     ]),
                 Section::make(__('app.titles.invoice_details'))
-                    ->hiddenOn('edit')
+                    ->hidden(fn (Get $get, string $operation): bool => $operation === 'edit' || (bool) $get('is_free'))
                     ->columnSpanFull()
                     ->schema(
                         [
@@ -417,9 +420,12 @@ class SubscriptionForm
                             self::intState($get, 'plan_id'),
                         ))
                         ->required(),
+                    FreeSubscriptionFields::toggle()
+                        ->visible(fn (Get $get): bool => $hasPlan($get) && FreeSubscriptionFields::allowed()),
+                    FreeSubscriptionFields::reason(),
                 ]),
             Section::make(__('app.resources.invoices.singular'))
-                ->visible($hasPlan)
+                ->visible(fn (Get $get): bool => $hasPlan($get) && ! $get('is_free'))
                 ->columns(7)
                 ->schema([
                     Group::make()
@@ -628,8 +634,12 @@ class SubscriptionForm
                             self::intState($get, 'plan_id'),
                         ))
                         ->required(),
+                    FreeSubscriptionFields::toggle()
+                        ->visible(fn (): bool => FreeSubscriptionFields::allowed()),
+                    FreeSubscriptionFields::reason(),
                 ]),
             Section::make(__('app.resources.invoices.singular'))
+                ->hidden(fn (Get $get): bool => (bool) $get('is_free'))
                 ->columns(7)
                 ->schema([
                     Group::make()
@@ -784,6 +794,8 @@ class SubscriptionForm
             'plan_id' => Data::int($data['plan_id'] ?? null),
             'start_date' => Data::string($data['start_date'] ?? null),
             'end_date' => Data::nullableString($data['end_date'] ?? null),
+            'is_free' => (bool) ($data['is_free'] ?? false),
+            'free_reason' => Data::nullableString($data['free_reason'] ?? null),
             'invoice' => [
                 'number' => Data::nullableString($data['invoice_number'] ?? null),
                 'date' => Data::nullableString($data['invoice_date'] ?? null),
@@ -798,7 +810,9 @@ class SubscriptionForm
 
         Notification::make()
             ->title(__('app.notifications.subscription_renewed_title'))
-            ->body(__('app.notifications.subscription_renewed_body', ['invoice_number' => (string) $result['invoice']->number]))
+            ->body($result['invoice'] === null
+                ? __('app.billing.free')
+                : __('app.notifications.subscription_renewed_body', ['invoice_number' => (string) $result['invoice']->number]))
             ->success()
             ->send();
     }
