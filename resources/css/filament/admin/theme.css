@@ -886,15 +886,6 @@ html.fi.dark .jf-onboarding-wizard .fi-modal-footer {
     font-weight: 600;
 }
 
-.jf-onboarding-optional .fi-section-header-icon {
-    color: var(--jf-light-text-secondary);
-    transition: transform 200ms ease;
-}
-
-.jf-onboarding-optional.fi-section-not-collapsed .fi-section-header-icon {
-    transform: rotate(180deg);
-}
-
 @media (max-width: 640px) {
     .jf-onboarding-wizard.fi-modal-window {
         max-height: 100dvh;

@@ -60,7 +60,6 @@ class MemberForm
                 ]),
             Section::make(__('app.ui.optional_details'))
                 ->description(__('app.ui.optional_details_hint'))
-                ->icon('heroicon-o-chevron-down')
                 ->collapsible()
                 ->collapsed()
                 ->columnSpanFull()
@@ -130,7 +129,6 @@ class MemberForm
                 Section::make()
                     ->schema([
                         self::photoUpload()
-                            ->placeholder(__('app.placeholders.upload_photo'))
                             ->imagePreviewHeight('180')
                             ->columnOrder(['default' => 2, 'md' => 1]),
 
@@ -285,6 +283,7 @@ class MemberForm
     {
         return FileUpload::make('photo')
             ->hiddenLabel()
+            ->placeholder(__('app.placeholders.upload_photo'))
             ->image()
             ->imageEditor()
             ->maxSize(10240)

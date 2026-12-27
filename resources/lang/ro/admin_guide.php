@@ -157,7 +157,7 @@ return [
                     'fields' => [
                         ['name' => 'Nume', 'hint' => 'Numele complet așa cum îl folosește clientul.'],
                         ['name' => 'Email', 'hint' => 'Opțional — pentru contul de membru și facturile pe e-mail.'],
-                        ['name' => 'Contact', 'hint' => 'Număr de telefon pentru remindere de reînnoire și follow-up.'],
+                        ['name' => 'Telefon', 'hint' => 'Număr de telefon pentru remindere de reînnoire și follow-up.'],
                     ],
                 ],
                 [
