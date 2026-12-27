@@ -319,7 +319,7 @@ class AdminPanelProvider extends PanelProvider
                 950 => '#421408',
             ],
             'danger' => Color::Rose,
-            'gray' => Color::Gray,
+            'gray' => Color::Neutral,
             'info' => Color::Blue,
             'success' => Color::Emerald,
             'warning' => Color::Orange,
