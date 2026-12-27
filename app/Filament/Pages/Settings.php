@@ -136,53 +136,6 @@ class Settings extends Page implements HasForms
     }
 
     /**
-     * Returns cascading country → state → city Selects when the world package is seeded,
-     * or plain TextInputs when it is not (avoids empty, unusable dropdowns).
-     *
-     * @return array<int, Component>
-     */
-    private function locationFields(): array
-    {
-        $worldAvailable = count(Helpers::getCountries()) > 1;
-
-        if ($worldAvailable) {
-            return [
-                Select::make('general.country')
-                    ->label(__('app.settings.fields.country'))
-                    ->options(fn (): array => Helpers::getCountries())
-                    ->searchable()
-                    ->preload()
-                    ->live()
-                    ->afterStateUpdated(fn ($state, callable $set): array => [
-                        $set('general.state', null),
-                        $set('general.city', null),
-                    ]),
-                Select::make('general.state')
-                    ->label(__('app.settings.fields.state'))
-                    ->options(fn ($get): array => Helpers::getStates($get('general.country')))
-                    ->searchable()
-                    ->preload()
-                    ->live(),
-                Select::make('general.city')
-                    ->label(__('app.settings.fields.city'))
-                    ->options(fn ($get): array => Helpers::getCities($get('general.state')))
-                    ->searchable()
-                    ->preload()
-                    ->live(),
-            ];
-        }
-
-        return [
-            TextInput::make('general.country')
-                ->label(__('app.settings.fields.country')),
-            TextInput::make('general.state')
-                ->label(__('app.settings.fields.state')),
-            TextInput::make('general.city')
-                ->label(__('app.settings.fields.city')),
-        ];
-    }
-
-    /**
      * General Tab Schema.
      */
     private function generalTab(): Tab
@@ -193,9 +146,8 @@ class Settings extends Page implements HasForms
             ->schema([
                 $this->guidePanel('gym_info'),
                 Section::make(__('app.settings.sections.general_information'))
-                    ->aside()
                     ->schema([
-                        Grid::make(2)
+                        Grid::make(['default' => 1, 'md' => 2])
                             ->schema([
                                 TextInput::make('general.gym_name')
                                     ->label(__('app.settings.fields.gym_name')),
@@ -215,6 +167,32 @@ class Settings extends Page implements HasForms
                                     ->image()
                                     ->afterStateUpdated(fn ($state, callable $set) => $this->handleFileUpload($state, 'gym_logo', $set))
                                     ->columnSpanFull(),
+                            ]),
+                    ]),
+                Section::make(__('app.settings.sections.contact_information'))
+                    ->schema([
+                        Grid::make(['default' => 1, 'md' => 2])
+                            ->schema([
+                                TextInput::make('general.gym_contact')
+                                    ->tel()
+                                    ->prefixIcon('heroicon-o-phone')
+                                    ->label(__('app.settings.fields.contact_no')),
+                                TextInput::make('general.gym_email')
+                                    ->label(__('app.settings.fields.email_address'))
+                                    ->email()
+                                    ->prefixIcon('heroicon-o-envelope'),
+                                Textarea::make('general.address')
+                                    ->label(__('app.settings.fields.address'))
+                                    ->rows(2)
+                                    ->columnSpanFull(),
+                            ]),
+                    ]),
+                Section::make(__('app.settings.sections.financial_year'))
+                    ->description(__('app.settings.sections.financial_year_desc'))
+                    ->collapsed()
+                    ->schema([
+                        Grid::make(['default' => 1, 'md' => 2])
+                            ->schema([
                                 DatePicker::make('general.financial_year_start')
                                     ->native(false)
                                     ->label(__('app.settings.fields.financial_year_start'))
@@ -226,43 +204,7 @@ class Settings extends Page implements HasForms
                                     ->suffixIcon('heroicon-o-calendar-days')
                                     ->displayFormat('d/m/Y'),
                             ]),
-                    ])
-                    ->columnSpan(3),
-
-                Section::make(__('app.settings.sections.address'))
-                    ->aside()
-                    ->schema([
-                        Grid::make(1)
-                            ->schema([
-                                Textarea::make('general.address')
-                                    ->label(__('app.settings.fields.address')),
-                            ]),
-                        Grid::make(4)
-                            ->schema([
-                                ...$this->locationFields(),
-                                TextInput::make('general.zip')
-                                    ->label(__('app.settings.fields.zip'))
-                                    ->numeric()
-                                    ->maxLength(10),
-                            ]),
-                    ])
-                    ->columnSpan(3),
-                Section::make(__('app.settings.sections.contact_information'))
-                    ->aside()
-                    ->schema([
-                        Grid::make(2)
-                            ->schema([
-                                TextInput::make('general.gym_email')
-                                    ->label(__('app.settings.fields.email_address'))
-                                    ->email()
-                                    ->prefixIcon('heroicon-o-envelope'),
-                                TextInput::make('general.gym_contact')
-                                    ->numeric()
-                                    ->prefixIcon('heroicon-o-phone')
-                                    ->label(__('app.settings.fields.contact_no')),
-                            ]),
-                    ])
-                    ->columnSpan(3),
+                    ]),
             ]);
     }
 
@@ -340,7 +282,6 @@ class Settings extends Page implements HasForms
                 $this->guidePanel('mail'),
                 Section::make(__('app.settings.sections.mail_delivery'))
                     ->description(__('app.settings.sections.mail_delivery_desc'))
-                    ->aside()
                     ->schema([
                         Select::make('mail.driver')
                             ->label(__('app.settings.fields.mail_driver'))
@@ -368,7 +309,6 @@ class Settings extends Page implements HasForms
                     ])
                     ->columnSpan(3),
                 Section::make(__('app.settings.sections.mail_resend'))
-                    ->aside()
                     ->visible(fn ($get): bool => $get('mail.driver') === MailConfigurator::DRIVER_RESEND)
                     ->schema([
                         TextInput::make('mail.resend_api_key')
@@ -381,7 +321,6 @@ class Settings extends Page implements HasForms
                     ])
                     ->columnSpan(3),
                 Section::make(__('app.settings.sections.mail_smtp'))
-                    ->aside()
                     ->visible(fn ($get): bool => $get('mail.driver') === MailConfigurator::DRIVER_SMTP)
                     ->schema([
                         Grid::make(2)
@@ -455,7 +394,7 @@ class Settings extends Page implements HasForms
     private function chargesTab(): Tab
     {
         return
-            Tab::make(__('app.settings.tabs.charges'))->icon('heroicon-m-currency-rupee')
+            Tab::make(__('app.settings.tabs.charges'))->icon('heroicon-m-receipt-percent')
                 ->id('charges')
                 ->schema([
                     $this->guidePanel('charges'),
@@ -548,7 +487,6 @@ class Settings extends Page implements HasForms
             ->schema([
                 $this->guidePanel('backup'),
                 Section::make(__('app.settings.sections.backup_config'))
-                    ->aside()
                     ->description(__('app.settings.sections.backup_config_desc'))
                     ->schema([
                         Toggle::make('backup.enabled')
@@ -598,7 +536,6 @@ class Settings extends Page implements HasForms
 
                 Section::make(__('app.settings.sections.backup_restore'))
                     ->description(__('app.settings.sections.backup_restore_desc'))
-                    ->aside()
                     ->schema([
                         Actions::make([
                             Action::make('restoreFromBackup')
@@ -823,6 +760,13 @@ class Settings extends Page implements HasForms
         $settings['general'] = $general;
 
         $existing = app(SettingsRepository::class)->get();
+
+        // Keep the values the form does not show (language, guide toggle, check-in rules, address parts).
+        foreach ($settings as $group => $values) {
+            if (is_array($values) && is_array($existing[$group] ?? null)) {
+                $settings[$group] = array_merge($existing[$group], $values);
+            }
+        }
         $existingMail = is_array($existing['mail'] ?? null) ? $existing['mail'] : [];
         $mail = is_array($settings['mail'] ?? null) ? $settings['mail'] : [];
 

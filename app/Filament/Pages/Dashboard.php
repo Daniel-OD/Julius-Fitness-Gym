@@ -106,6 +106,7 @@ class Dashboard extends \Filament\Pages\Dashboard
                         'custom' => __('app.dashboard.filters.periods.custom'),
                     ])
                     ->default('7days')
+                    ->selectablePlaceholder(false)
                     ->live()
                     ->afterStateUpdated(function (mixed $state): void {
                         if (in_array($state, ['7days', '30days', 'month', 'quarter', 'year', 'custom'], true)) {

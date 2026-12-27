@@ -186,7 +186,7 @@ html.fi:not(.dark) .fi-topbar {
     position: sticky;
     top: 0;
     z-index: 30;
-    background: rgb(242 242 247 / 0.88) !important;
+    background: rgb(242 242 247 / 0.97) !important;
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
     border-bottom: 1px solid var(--jf-light-border) !important;
@@ -419,7 +419,7 @@ html.fi.dark .fi-topbar {
     position: sticky;
     top: 0;
     z-index: 30;
-    background: rgb(10 10 10 / 0.72) !important;
+    background: rgb(10 10 10 / 0.96) !important;
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
     border-bottom: 1px solid rgb(255 255 255 / 0.08) !important;
