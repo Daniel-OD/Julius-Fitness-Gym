@@ -3,11 +3,13 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Auth\ForcePasswordChange;
+use App\Filament\Office\Pages\CloseDay;
 use App\Filament\Office\Pages\Dashboard as OfficeDashboard;
 use App\Filament\Office\Pages\SellProducts;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\Settings;
 use App\Filament\Resources\CheckIns\CheckInResource;
+use App\Filament\Resources\DayClosings\DayClosingResource;
 use App\Filament\Resources\Enquiries\EnquiryResource;
 use App\Filament\Resources\Expenses\ExpenseResource;
 use App\Filament\Resources\FollowUps\FollowUpResource;
@@ -196,6 +198,12 @@ class AdminPanelProvider extends PanelProvider
         $billing = [
             ...InvoiceResource::getNavigationItems(),
             ...($isAdmin ? ExpenseResource::getNavigationItems() : []),
+            ...($isAdmin ? [
+                NavigationItem::make('close-day')
+                    ->label(fn (): string => __('app.closing.title'))
+                    ->url(fn (): string => CloseDay::getUrl(panel: 'office')),
+                ...DayClosingResource::getNavigationItems(),
+            ] : []),
         ];
 
         $memberships = [
