@@ -194,6 +194,8 @@ return [
             ],
         ],
         'sections' => [
+            'financial_year' => 'Financial year',
+            'financial_year_desc' => 'Used only by reports. Empty means 1 January to 31 December.',
             'general_information' => 'General Information',
             'contact_information' => 'Contact Information',
             'address' => 'Address',
@@ -784,6 +786,8 @@ return [
     ],
 
     'ui' => [
+        'plan_optional_details_hint' => 'Code and description. The code fills itself in.',
+        'discount_optional' => 'Discount (optional)',
         'enquiry_optional_details_hint' => 'Date of birth, gender, owner, address, preferences. None are required.',
         'user_optional_details_hint' => 'Phone, gender, date of birth, address. None are required.',
         'expense_optional_details_hint' => 'Vendor, due date and note.',

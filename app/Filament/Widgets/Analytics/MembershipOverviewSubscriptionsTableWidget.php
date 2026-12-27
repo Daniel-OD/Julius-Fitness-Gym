@@ -100,7 +100,7 @@ class MembershipOverviewSubscriptionsTableWidget extends TableWidget
 BLADE,
             [
                 'activeTab' => $this->activeTab,
-                'title' => __('app.navigation.groups.memberships'),
+                'title' => __('app.resources.subscriptions.plural'),
                 'expiringLabel' => __('app.status.expiring'),
                 'expiredLabel' => __('app.status.expired'),
             ],

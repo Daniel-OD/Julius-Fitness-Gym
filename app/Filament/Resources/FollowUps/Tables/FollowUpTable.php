@@ -47,10 +47,12 @@ class FollowUpTable
                 ->sortable()
                 ->toggleable(isToggledHiddenByDefault: true),
             TextColumn::make('enquiry.name')
+                ->wrap()
                 ->searchable()
                 ->label(__('app.resources.enquiries.singular'))
                 ->sortable(),
             TextColumn::make('user.name')
+                ->visibleFrom('md')
                 ->searchable()
                 ->label(__('app.fields.handled_by'))
                 ->placeholder(__('app.placeholders.na'))

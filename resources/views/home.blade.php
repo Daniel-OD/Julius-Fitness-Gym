@@ -221,9 +221,11 @@
                 <x-ui.button :href="$hasQr ? route('member.dashboard') : $plansSectionHref" variant="primary" size="lg">
                     {{ __($hasQr ? 'public.nav.portal' : 'public.plans.cta_now') }}
                 </x-ui.button>
-                <x-ui.button href="tel:+40000000000" variant="secondary" size="lg">
-                    {{ __('public.cta.call_us') }}
-                </x-ui.button>
+                @if ($gymPhone !== '')
+                    <x-ui.button :href="'tel:'.preg_replace('/[^0-9+]/', '', $gymPhone)" variant="secondary" size="lg">
+                        {{ __('public.cta.call_us') }}
+                    </x-ui.button>
+                @endif
             </div>
         </div>
     </section>
