@@ -100,3 +100,11 @@ it('lists the four services offered by the gym', function (string $locale, array
     'it' => ['it', ['Allenamento 1 a 1', 'Allenamento di gruppo', 'Lezione a circuito', 'Allenamento di forza']],
     'hu' => ['hu', ['1-1 edzés', 'Csoportos edzés', 'Köredzés', 'Erőedzés']],
 ]);
+
+it('links to the gym social pages in the footer', function (): void {
+    get(route('home'))
+        ->assertOk()
+        ->assertSee('https://www.facebook.com/JuliusFitnessGym/', false)
+        ->assertSee('https://www.instagram.com/fitgym.jibou/', false)
+        ->assertSee('https://www.tiktok.com/@fit.gym.jibou', false);
+});
