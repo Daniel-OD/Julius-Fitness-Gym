@@ -681,6 +681,7 @@ return [
         'lead' => 'Potential client',
         'member' => 'Member',
         'lost' => 'Lost',
+        'pending_payment' => 'Awaiting payment',
     ],
 
     'locales' => [
@@ -768,6 +769,7 @@ return [
     ],
 
     'empty' => [
+        'table' => 'Nothing here yet',
         'no_members' => 'No members registered yet',
         'no_subscriptions' => 'No subscriptions found',
         'no_checkins_today' => 'No check-ins recorded today',
@@ -1317,5 +1319,19 @@ return [
         'subtitle' => 'For gym staff only.',
         'member_link' => 'A member? Sign in to your member account',
         'from_member' => 'On the team? Sign in here',
+    ],
+    'expense_categories' => [
+        'rent' => 'Rent',
+        'utilities' => 'Utilities',
+        'supplies' => 'Supplies',
+        'maintenance' => 'Maintenance',
+        'marketing' => 'Marketing',
+        'equipment' => 'Equipment',
+        'payroll' => 'Payroll',
+        'other' => 'Other',
+    ],
+    'email_subjects' => [
+        'invoice' => 'Invoice {invoice_number} - {status}',
+        'receipt' => 'Payment received - {invoice_number}',
     ],
 ];
