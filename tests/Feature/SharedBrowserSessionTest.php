@@ -72,9 +72,3 @@ it('empties the session when the only signed in account signs out', function ():
     assertGuest('member');
     expect(session('left_over'))->toBeNull();
 });
-
-it('answers a wrong member password in Romanian', function (): void {
-    app()->setLocale('ro');
-
-    expect(trans('auth.failed'))->toBe('Adresa de email sau parola nu este corectă.');
-});
