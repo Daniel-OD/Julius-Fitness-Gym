@@ -1202,7 +1202,9 @@ return [
         'receipt_only' => 'Doar bon fiscal',
         'cancelled_at' => 'Anulată la :date, nu intră la total',
         'uninvoiced_note' => 'Fără factură, nu intră la total',
+        'subscription_deleted' => 'abonament șters',
         'kinds' => [
+            'gift' => 'Abonament cadou',
             'subscription' => 'Abonament',
             'refund' => 'Rambursare',
             'product' => 'Produse',

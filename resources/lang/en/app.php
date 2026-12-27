@@ -1202,7 +1202,9 @@ return [
         'receipt_only' => 'Fiscal receipt only',
         'cancelled_at' => 'Cancelled on :date, not in the total',
         'uninvoiced_note' => 'No invoice, not in the total',
+        'subscription_deleted' => 'subscription deleted',
         'kinds' => [
+            'gift' => 'Gift subscription',
             'subscription' => 'Subscription',
             'refund' => 'Refund',
             'product' => 'Products',

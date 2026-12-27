@@ -55,17 +55,23 @@ class DayLedger
     }
 
     /**
-     * Products that left without money that day, such as "2 × Apă (Cadou)".
+     * Products and subscriptions that left without money that day, such as "2 × Apă (Cadou)".
      *
      * @return list<string>
      */
     public function givenAway(string $date): array
     {
+        $subscriptions = collect($this->gifts($this->range($date, $date)))
+            ->map(fn (array $gift): string => "{$gift['client']}: {$gift['details']} (".__('app.closing.kinds.gift').')');
+
         return $this->stockMovements($date, $date)
             ->whereIn('type', StockMovementType::unpaid())
             ->groupBy(fn (StockMovement $movement): string => "{$movement->product_id}|{$movement->type->value}")
             ->map(fn (EloquentCollection $movements): string => abs((int) $movements->sum('quantity'))
                 ." × {$movements->first()?->product?->name} ({$movements->first()?->type->getLabel()})")
+            ->values()
+            ->toBase()
+            ->concat($subscriptions)
             ->values()
             ->all();
     }
@@ -90,7 +96,7 @@ class DayLedger
     {
         $range = $this->range($from, $to);
 
-        return collect([...$this->payments($range), ...$this->productSales($range), ...$this->uninvoiced($range)])
+        return collect([...$this->payments($range), ...$this->productSales($range), ...$this->uninvoiced($range), ...$this->gifts($range)])
             ->sortBy(fn (array $entry): int => $entry['at']->getTimestamp())
             ->values();
     }
@@ -182,6 +188,34 @@ class DayLedger
                 'invoice' => '',
                 'note' => (string) __('app.closing.uninvoiced_note'),
                 'user' => '',
+                'counts' => false,
+            ])
+            ->all();
+    }
+
+    /**
+     * Free subscriptions: listed with their normal value, never counted. A deleted one stays listed.
+     *
+     * @param  array{0: CarbonImmutable, 1: CarbonImmutable}  $range
+     * @return array<int, Entry>
+     */
+    private function gifts(array $range): array
+    {
+        return Subscription::withTrashed()
+            ->where('is_free', true)
+            ->whereBetween('free_granted_at', $range)
+            ->get()
+            ->map(/** @return Entry */ fn (Subscription $subscription): array => [
+                'at' => CarbonImmutable::parse($subscription->free_granted_at),
+                'kind' => 'gift',
+                'details' => (string) $subscription->plan()->withTrashed()->value('name'),
+                'client' => (string) $subscription->member()->withTrashed()->value('name'),
+                'amount' => (float) $subscription->free_value,
+                'method' => '',
+                'invoice' => '',
+                'note' => $subscription->free_reason
+                    .($subscription->trashed() ? ' ('.__('app.closing.subscription_deleted').')' : ''),
+                'user' => (string) User::withTrashed()->whereKey($subscription->free_granted_by)->value('name'),
                 'counts' => false,
             ])
             ->all();

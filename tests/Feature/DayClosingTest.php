@@ -7,6 +7,7 @@ use App\Filament\Resources\DayClosings\Pages\ListDayClosings;
 use App\Models\DayClosing;
 use App\Models\Invoice;
 use App\Models\Member;
+use App\Models\Plan;
 use App\Models\Product;
 use App\Models\Subscription;
 use App\Models\User;
@@ -165,4 +166,22 @@ it('shows what was given away, outside the takings, and exports the stock histor
         ->and(app(AccountantExport::class)->csv($today, $today))->toContain(__('app.products.movements'))->toContain('pentru Ion');
 
     Livewire::test(CloseDay::class)->assertSee(__('app.closing.unpaid'))->assertSee('2 × Apa plata');
+});
+
+it('lists a gift subscription with its value and reason, outside the takings', function (): void {
+    $admin = closingUser('super_admin');
+    $gift = Subscription::factory()
+        ->for(Member::factory()->create(['name' => 'Ion']))
+        ->for(Plan::factory()->create(['name' => 'Lunar', 'amount' => 200]))
+        ->create(['is_free' => true, 'free_reason' => 'premiu concurs']);
+    $gift->delete();
+    $today = today()->toDateString();
+    $entries = app(DayLedger::class)->entries($today, $today);
+
+    expect($entries->where('kind', 'uninvoiced'))->toBeEmpty()
+        ->and($entries->sole()['amount'])->toBe(200.0)
+        ->and($entries->sole()['user'])->toBe($admin->name)
+        ->and($entries->sole()['note'])->toContain('premiu concurs')
+        ->and(app(DayLedger::class)->totals($today))->toBe(['cash' => 0.0, 'card' => 0.0, 'other' => 0.0])
+        ->and(app(DayLedger::class)->givenAway($today))->toBe(['Ion: Lunar ('.__('app.closing.kinds.gift').')']);
 });
