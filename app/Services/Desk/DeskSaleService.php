@@ -31,7 +31,8 @@ class DeskSaleService
             $previous = $this->latestSubscription($member);
 
             if ($previous !== null) {
-                return $this->renewals->renew($previous, [
+                /** @var Invoice $invoice The desk only ever sells paid subscriptions. */
+                $invoice = $this->renewals->renew($previous, [
                     'plan_id' => $data['plan_id'],
                     'start_date' => $data['start_date'],
                     'invoice' => [
@@ -40,6 +41,8 @@ class DeskSaleService
                         'paid_amount' => $data['paid_amount'],
                     ],
                 ])['invoice'];
+
+                return $invoice;
             }
 
             return $this->renewals->sellFirst($member, $data['plan_id'], $data['start_date'], [

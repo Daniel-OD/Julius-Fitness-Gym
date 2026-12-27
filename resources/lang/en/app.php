@@ -27,6 +27,7 @@ return [
     ],
 
     'billing' => [
+        'free' => 'Free',
         'collected_breakdown' => 'Invoices: :invoiced · Without invoice: :uninvoiced',
         'uninvoiced_subscriptions' => 'Subscriptions without invoice',
         'uninvoiced_subscriptions_heading' => 'Subscriptions without invoice (selected period)',
@@ -364,6 +365,11 @@ return [
     ],
 
     'fields' => [
+        'is_free' => 'Free subscription (gift)',
+        'free_reason' => 'Reason',
+        'free_granted_by' => 'Given by',
+        'free_granted_at' => 'Given on',
+        'free_value' => 'Normal value',
         'add_subscription_now' => 'Also add a subscription now',
         'photo' => 'Photo',
         'role' => 'Role',
@@ -585,6 +591,7 @@ return [
     ],
 
     'placeholders' => [
+        'free_reason' => 'e.g. contest prize',
         'upload_photo' => 'Take or choose a photo',
         'dash' => '—',
         'na' => 'N/A',
@@ -747,6 +754,7 @@ return [
     ],
 
     'help' => [
+        'is_free' => 'No payment and no invoice. Who gave it stays on record.',
         'member_email_optional' => 'If filled in, the member gets an e-mail to set their password.',
         'member_plan_optional' => 'Leave empty to sell the subscription later.',
         'phone_format' => 'Include country code, e.g. +1 555 000 0000',
