@@ -198,6 +198,34 @@ class Settings extends Page implements HasForms
                                     ->columnSpanFull(),
                             ]),
                     ]),
+                Section::make(__('app.settings.sections.fiscal_details'))
+                    ->description(__('app.settings.sections.fiscal_details_desc'))
+                    ->collapsed()
+                    ->schema([
+                        Grid::make(['default' => 1, 'md' => 2])
+                            ->schema([
+                                TextInput::make('general.company_name')
+                                    ->label(__('app.settings.fields.company_name')),
+                                TextInput::make('general.company_cui')
+                                    ->label(__('app.settings.fields.company_cui')),
+                                TextInput::make('general.company_reg_com')
+                                    ->label(__('app.settings.fields.company_reg_com')),
+                                TextInput::make('general.company_capital')
+                                    ->label(__('app.settings.fields.company_capital')),
+                                TextInput::make('general.company_address')
+                                    ->label(__('app.settings.fields.company_address'))
+                                    ->columnSpanFull(),
+                                TextInput::make('general.company_city')
+                                    ->label(__('app.settings.fields.company_city')),
+                                TextInput::make('general.company_county')
+                                    ->label(__('app.settings.fields.company_county')),
+                                TextInput::make('general.company_iban')
+                                    ->label(__('app.settings.fields.company_iban')),
+                                Toggle::make('general.company_vat_payer')
+                                    ->label(__('app.settings.fields.company_vat_payer'))
+                                    ->columnSpanFull(),
+                            ]),
+                    ]),
                 Section::make(__('app.settings.sections.financial_year'))
                     ->description(__('app.settings.sections.financial_year_desc'))
                     ->collapsed()
