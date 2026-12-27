@@ -67,6 +67,7 @@ class OfficeExpiredSubscriptionsWidget extends TableWidget
     public function table(Table $table): Table
     {
         return $table
+            ->stackedOnMobile()
             ->heading(__('app.office.expired_subscriptions'))
             ->query(fn (): Builder => $this->getExpiredQuery())
             ->extraAttributes(['class' => 'office-expired-table'])
@@ -85,8 +86,7 @@ class OfficeExpiredSubscriptionsWidget extends TableWidget
                     ->wrap(),
                 TextColumn::make('end_date')
                     ->label(__('app.fields.end_date'))
-                    ->date()
-                    ->sortable(),
+                    ->date(),
                 TextColumn::make('days_since')
                     ->label(__('app.office.expired_since'))
                     ->alignEnd()

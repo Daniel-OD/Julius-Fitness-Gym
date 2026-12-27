@@ -913,6 +913,8 @@ return [
         'this_month' => 'This month',
         'today_count' => 'Check-ins today',
         'manual_checkin' => 'Manual check-in',
+        'empty' => 'No check-ins',
+        'choose_member' => 'Choose the member who is coming in.',
         'manual_checkin_done' => 'Check-in recorded',
         'manual_checkin_done_for' => ':name checked in',
         'confirm_checkin_heading' => 'Confirm check-in',

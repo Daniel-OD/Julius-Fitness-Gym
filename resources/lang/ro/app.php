@@ -913,6 +913,8 @@ return [
         'this_month' => 'Luna aceasta',
         'today_count' => 'Check-in-uri azi',
         'manual_checkin' => 'Check-in manual',
+        'empty' => 'Niciun check-in',
+        'choose_member' => 'Alege membrul care intră.',
         'manual_checkin_done' => 'Check-in înregistrat',
         'manual_checkin_done_for' => ':name — check-in înregistrat',
         'confirm_checkin_heading' => 'Confirmă check-in',

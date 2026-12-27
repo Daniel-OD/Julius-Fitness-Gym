@@ -29,6 +29,7 @@ class OfficePresentNowWidget extends TableWidget
     public function table(Table $table): Table
     {
         return $table
+            ->stackedOnMobile()
             ->heading(__('app.office.present_now'))
             ->query(fn (): Builder => app(CheckInService::class)->presentNowQuery())
             ->columns([
@@ -40,8 +41,7 @@ class OfficePresentNowWidget extends TableWidget
                 TextColumn::make('checked_in_at')
                     ->label(__('app.office.entry_time'))
                     ->time('H:i')
-                    ->alignRight()
-                    ->sortable(),
+                    ->alignRight(),
                 TextColumn::make('presence_status')
                     ->label(__('app.office.presence_status'))
                     ->state(function (CheckIn $record): string {

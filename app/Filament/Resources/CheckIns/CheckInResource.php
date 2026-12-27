@@ -141,6 +141,7 @@ class CheckInResource extends Resource
                 : null)
             ->extraAttributes(['class' => 'jf-checkins-table'])
             ->defaultSort('checked_in_at', 'desc')
+            ->emptyStateHeading(__('app.checkins.empty'))
             ->filters([
                 SelectFilter::make('method')
                     ->label(__('app.fields.method'))
@@ -229,12 +230,12 @@ class CheckInResource extends Resource
                     ->requiresConfirmation()
                     ->modalIcon('heroicon-o-check-circle')
                     ->modalIconColor('success')
-                    ->modalHeading(__('app.checkins.confirm_checkin_heading'))
+                    ->modalHeading(__('app.checkins.manual_checkin'))
                     ->modalDescription(function (array $data): HtmlString|string {
                         $memberId = (int) ($data['member_id'] ?? 0);
 
                         if ($memberId === 0) {
-                            return '';
+                            return __('app.checkins.choose_member');
                         }
 
                         $member = Member::query()->find($memberId);
