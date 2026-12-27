@@ -12,9 +12,11 @@ use App\Models\User;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
 
+use function Pest\Laravel\actingAs;
+
 beforeEach(function (): void {
     Filament::setCurrentPanel('admin');
-    $this->actingAs(adminPanelUser());
+    actingAs(adminPanelUser());
 });
 
 it('saves an enquiry from just a name and a phone number', function (): void {
