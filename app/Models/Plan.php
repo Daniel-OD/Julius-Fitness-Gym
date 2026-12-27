@@ -4,8 +4,10 @@ namespace App\Models;
 
 use App\Enums\Status;
 use App\Models\Concerns\CascadesSoftDeletes;
+use App\Models\Concerns\KeepsInvoices;
 use Database\Factories\PlanFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -36,6 +38,8 @@ class Plan extends Model
     /** @use HasFactory<PlanFactory> */
     use CascadesSoftDeletes, HasFactory, SoftDeletes;
 
+    use KeepsInvoices;
+
     protected $casts = [
         'status' => Status::class,
     ];
@@ -62,5 +66,13 @@ class Plan extends Model
     protected static function relationsToCascade(): array
     {
         return ['subscriptions'];
+    }
+
+    /**
+     * @return Builder<Invoice>
+     */
+    protected function keptInvoices(): Builder
+    {
+        return Invoice::withTrashed()->whereIn('subscription_id', Subscription::withTrashed()->where('plan_id', $this->id)->select('id'));
     }
 }

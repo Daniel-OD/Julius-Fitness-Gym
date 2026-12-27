@@ -337,6 +337,13 @@ return [
     ],
 
     'invoices' => [
+        'keep' => 'Are facturi, care trebuie păstrate. Nu se poate șterge definitiv.',
+        'keep_payments' => 'Plățile nu se șterg. Înregistrează o rambursare.',
+        'cancel_reason' => 'Motivul anulării',
+        'cancelled_at' => 'Anulată la',
+        'erase' => 'Șterge datele personale',
+        'erase_help' => 'Pentru o cerere GDPR. Se șterg telefonul, emailul, adresa, poza, data nașterii, datele de sănătate și contul. Numele și facturile rămân, cum cere legea contabilității. Nu se poate reveni.',
+        'erased' => 'Datele personale au fost șterse.',
         'missing' => [
             'invoice_number' => 'Număr factură',
             'invoice_date' => 'Data facturii',
@@ -1204,6 +1211,7 @@ return [
         'uninvoiced_note' => 'Fără factură, nu intră la total',
         'subscription_deleted' => 'abonament șters',
         'kinds' => [
+            'cancelled_invoice' => 'Factură anulată',
             'gift' => 'Abonament cadou',
             'subscription' => 'Abonament',
             'refund' => 'Rambursare',

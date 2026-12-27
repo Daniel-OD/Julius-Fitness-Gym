@@ -57,7 +57,7 @@ class InvoiceTransactionsController extends ApiController
     }
 
     /**
-     * Delete a transaction belonging to an invoice.
+     * Payments are never deleted.
      */
     public function destroy(Request $request, Invoice $invoice, InvoiceTransaction $transaction): Response
     {
@@ -65,8 +65,7 @@ class InvoiceTransactionsController extends ApiController
 
         abort_unless((int) $transaction->invoice_id === (int) $invoice->id, 404);
 
-        $transaction->delete();
-
-        return $this->noContent();
+        // Money that moved stays on record; a mistake is corrected with a refund.
+        abort(422, (string) __('app.invoices.keep_payments'));
     }
 }

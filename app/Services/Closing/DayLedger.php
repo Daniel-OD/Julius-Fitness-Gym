@@ -96,7 +96,7 @@ class DayLedger
     {
         $range = $this->range($from, $to);
 
-        return collect([...$this->payments($range), ...$this->productSales($range), ...$this->uninvoiced($range), ...$this->gifts($range)])
+        return collect([...$this->payments($range), ...$this->productSales($range), ...$this->uninvoiced($range), ...$this->gifts($range), ...$this->cancelledInvoices($range)])
             ->sortBy(fn (array $entry): int => $entry['at']->getTimestamp())
             ->values();
     }
@@ -128,7 +128,7 @@ class DayLedger
                     'invoice' => (string) $invoice?->number,
                     'note' => match (true) {
                         $invoice === null || $invoice->trashed() => (string) __('app.closing.invoice_deleted'),
-                        $invoice->status->value === 'cancelled' => (string) __('app.closing.invoice_cancelled'),
+                        $invoice->status->value === 'cancelled' => (string) __('app.closing.invoice_cancelled').($invoice->cancel_reason ? ": {$invoice->cancel_reason}" : ''),
                         default => '',
                     },
                     'user' => (string) User::withTrashed()->whereKey($transaction->created_by)->value('name'),
@@ -218,6 +218,37 @@ class DayLedger
                 'user' => (string) User::withTrashed()->whereKey($subscription->free_granted_by)->value('name'),
                 'counts' => false,
             ])
+            ->all();
+    }
+
+    /**
+     * Invoices cancelled in the period, with the reason and who did it.
+     *
+     * @param  array{0: CarbonImmutable, 1: CarbonImmutable}  $range
+     * @return array<int, Entry>
+     */
+    private function cancelledInvoices(array $range): array
+    {
+        return Invoice::withTrashed()
+            ->with('canceller')
+            ->whereBetween('cancelled_at', $range)
+            ->get()
+            ->map(/** @return Entry */ function (Invoice $invoice): array {
+                $subscription = Subscription::withTrashed()->find($invoice->subscription_id);
+
+                return [
+                    'at' => CarbonImmutable::parse($invoice->cancelled_at),
+                    'kind' => 'cancelled_invoice',
+                    'details' => (string) $subscription?->plan()->withTrashed()->value('name'),
+                    'client' => (string) $subscription?->member()->withTrashed()->value('name'),
+                    'amount' => (float) $invoice->total_amount,
+                    'method' => '',
+                    'invoice' => (string) $invoice->number,
+                    'note' => (string) $invoice->cancel_reason,
+                    'user' => (string) $invoice->canceller?->name,
+                    'counts' => false,
+                ];
+            })
             ->all();
     }
 }

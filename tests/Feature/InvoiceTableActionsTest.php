@@ -148,9 +148,11 @@ it('cancel_invoice action cancels an unpaid invoice', function (): void {
 
     Livewire::actingAs(invoiceAdmin())
         ->test(ListInvoices::class)
-        ->callTableAction('cancel_invoice', $invoice);
+        ->callTableAction('cancel_invoice', $invoice, data: ['cancel_reason' => 'Greșeală']);
 
-    expect($invoice->fresh()->status->value)->toBe('cancelled');
+    expect($invoice->fresh()->status->value)->toBe('cancelled')
+        ->and($invoice->fresh()->cancel_reason)->toBe('Greșeală')
+        ->and($invoice->fresh()->cancelled_by)->not->toBeNull();
 });
 
 it('cancel_invoice action is hidden for an invoice with a recorded payment', function (): void {

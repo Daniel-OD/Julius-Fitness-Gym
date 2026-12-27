@@ -93,7 +93,7 @@ abstract class ApiController extends Controller
         abort_unless(in_array(SoftDeletes::class, class_uses_recursive($modelClass), true), 404);
 
         $record = $this->softDeletedQuery($modelClass)->findOrFail($id);
-        $record->forceDelete();
+        abort_if($record->forceDelete() === false, 422, (string) __('app.invoices.keep'));
     }
 
     /**

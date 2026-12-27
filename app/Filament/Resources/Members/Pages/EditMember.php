@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Members\Pages;
 
+use App\Filament\Resources\Members\Actions\ErasePersonalDataAction;
 use App\Filament\Resources\Members\Actions\ResetMemberPasswordAction;
 use App\Filament\Resources\Members\MemberResource;
 use App\Models\Member;
@@ -25,7 +26,9 @@ class EditMember extends EditRecord
             ViewAction::make(),
             ResetMemberPasswordAction::make()->color('gray'),
             DeleteAction::make(),
-            ForceDeleteAction::make(),
+            ForceDeleteAction::make()
+                ->hidden(fn (Member $record): bool => $record->hasInvoices()),
+            ErasePersonalDataAction::make(),
             RestoreAction::make(),
         ];
     }

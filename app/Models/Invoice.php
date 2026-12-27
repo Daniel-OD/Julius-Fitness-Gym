@@ -35,6 +35,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'total_amount',
     'due_amount',
     'subscription_fee',
+    'cancel_reason',
 ])]
 /**
  * @property int $id
@@ -51,6 +52,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property float|null $total_amount
  * @property float|null $due_amount
  * @property float|null $subscription_fee
+ * @property string|null $cancel_reason
+ * @property int|null $cancelled_by
+ * @property Carbon|null $cancelled_at
  */
 class Invoice extends Model
 {
@@ -70,6 +74,7 @@ class Invoice extends Model
         'date' => 'date',
         'due_date' => 'date',
         'status' => Status::class,
+        'cancelled_at' => 'datetime',
     ];
 
     /**
@@ -86,6 +91,14 @@ class Invoice extends Model
     public function transactions(): HasMany
     {
         return $this->hasMany(InvoiceTransaction::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function canceller(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cancelled_by')->withTrashed();
     }
 
     public function getDisplayStatusLabel(): string
@@ -146,6 +159,19 @@ class Invoice extends Model
     protected static function boot(): void
     {
         parent::boot();
+
+        // Invoices are cancelled, never erased: the accounting trail has to stay whole.
+        static::forceDeleting(fn (): bool => false);
+
+        static::saving(function (self $invoice): void {
+            // A cancellation is final, and who and when are never taken from a form.
+            if ($invoice->getRawOriginal('status') === 'cancelled') {
+                $invoice->status = Status::Cancelled;
+            } elseif ($invoice->status->value === 'cancelled') {
+                $invoice->cancelled_by = auth()->id();
+                $invoice->cancelled_at = now();
+            }
+        });
 
         static::saving(function (self $invoice): void {
             if (! $invoice->number) {
