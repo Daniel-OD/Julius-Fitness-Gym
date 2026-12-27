@@ -3,8 +3,8 @@
 use App\Models\Member;
 use App\Models\User;
 use App\Support\FilamentSession;
+use App\Support\GuardSession;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Auth;
 use Spatie\Permission\Models\Role;
 
 use function Pest\Laravel\actingAs;
@@ -32,8 +32,8 @@ function signInStaffAndMember(): array
     actingAs($staff, 'web');
 
     withSession([
-        Auth::guard('web')->getName() => $staff->getKey(),
-        Auth::guard('member')->getName() => $member->getKey(),
+        GuardSession::loginKey('web') => $staff->getKey(),
+        GuardSession::loginKey('member') => $member->getKey(),
         FilamentSession::AUTHENTICATED_PANEL_KEY => 'admin',
         'left_over' => 'value',
     ]);

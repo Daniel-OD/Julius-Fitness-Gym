@@ -52,7 +52,7 @@ final class GuardSession
     /**
      * The session key under which a session guard remembers who is signed in.
      */
-    private static function loginKey(string $guard): string
+    public static function loginKey(string $guard): string
     {
         $sessionGuard = Auth::guard($guard);
         assert($sessionGuard instanceof SessionGuard);
