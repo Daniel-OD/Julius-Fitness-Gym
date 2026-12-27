@@ -158,3 +158,22 @@ it('updates gym name when set on the livewire data property', function (): void 
 
     expect(app(SettingsRepository::class)->get()['general']['gym_name'])->toBe($gymName);
 });
+
+it('saves the company details used on invoices', function (): void {
+    app(SettingsRepository::class)->put(['general' => ['locale' => 'ro']]);
+
+    Livewire::actingAs(settingsAdmin())
+        ->test(Settings::class)
+        ->fillForm([
+            'general' => [
+                'company_name' => 'Sala Test SRL',
+                'company_cui' => 'RO00000000',
+                'company_vat_payer' => true,
+            ],
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(app(SettingsRepository::class)->get()['general'])
+        ->toMatchArray(['company_name' => 'Sala Test SRL', 'company_cui' => 'RO00000000', 'company_vat_payer' => true]);
+});
