@@ -104,6 +104,15 @@ class Member extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Whether the member portal has a QR code to show: the email is confirmed
+     * and there is at least one subscription (otherwise the portal asks for a plan first).
+     */
+    public function hasQrAccess(): bool
+    {
+        return $this->hasVerifiedEmail() && $this->subscriptions()->exists();
+    }
+
+    /**
      * Ensure a check-in token exists (for legacy members created before QR support).
      */
     public function ensureCheckinToken(): void

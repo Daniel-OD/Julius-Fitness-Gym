@@ -17,7 +17,26 @@
 
     $schedule = trans('public.schedule.rows');
 
-    $plansSectionHref = auth('member')->check() ? route('member.plans') : '#abonamente';
+    $member = auth('member')->user();
+    $hasQr = (bool) $member?->hasQrAccess();
+
+    $plansSectionHref = $member ? route('member.plans') : '#abonamente';
+
+    // The main and second button under the headline, depending on who is looking.
+    [$heroPrimary, $heroSecondary] = match (true) {
+        $hasQr => [
+            [route('member.qr.show'), __('public.hero.cta_qr')],
+            [route('member.dashboard'), __('public.nav.portal')],
+        ],
+        $member && ! $member->hasVerifiedEmail() => [
+            [route('member.dashboard'), __('public.nav.portal')],
+            ['#servicii', __('public.hero.cta_explore')],
+        ],
+        default => [
+            [$plansSectionHref, __($member ? 'public.hero.cta_choose' : 'public.hero.cta_start')],
+            ['#servicii', __('public.hero.cta_explore')],
+        ],
+    };
 
     $planSignupUrl = fn ($plan) => auth('member')->check()
         ? route('member.plans')
@@ -46,11 +65,11 @@
                 {{ __('public.hero.subtitle') }}
             </p>
             <div class="mt-12 flex flex-col items-center justify-center gap-4 sm:flex-row">
-                <x-ui.button :href="$plansSectionHref" variant="primary" size="lg">
-                    {{ __('public.hero.cta_start') }}
+                <x-ui.button :href="$heroPrimary[0]" variant="primary" size="lg">
+                    {{ $heroPrimary[1] }}
                 </x-ui.button>
-                <x-ui.button href="#servicii" variant="secondary" size="lg">
-                    {{ __('public.hero.cta_explore') }}
+                <x-ui.button :href="$heroSecondary[0]" variant="secondary" size="lg">
+                    {{ $heroSecondary[1] }}
                 </x-ui.button>
             </div>
         </div>
@@ -65,22 +84,24 @@
         </a>
     </section>
 
-    <section class="border-y border-zinc-200 bg-zinc-100 dark:border-white/8 dark:bg-canvas">
-        <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-            <h2 class="jf-reveal text-center text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-white">{{ __('public.start.title') }}</h2>
-            <ol class="mx-auto mt-10 grid max-w-5xl grid-cols-1 gap-8 sm:grid-cols-3">
-                @foreach ($startSteps as $step)
-                    <li class="jf-reveal flex gap-4 sm:flex-col sm:items-center sm:text-center" style="transition-delay: {{ $loop->index * 60 }}ms">
-                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-brand-500/25 bg-brand-500/10 text-base font-bold text-brand-700 dark:text-brand-400" aria-hidden="true">{{ $loop->iteration }}</span>
-                        <div>
-                            <h3 class="font-semibold text-zinc-900 dark:text-white">{{ $step['title'] }}</h3>
-                            <p class="mt-1 text-sm text-zinc-600 dark:text-white/55">{{ $step['desc'] }}</p>
-                        </div>
-                    </li>
-                @endforeach
-            </ol>
-        </div>
-    </section>
+    @unless ($hasQr)
+        <section class="border-y border-zinc-200 bg-zinc-100 dark:border-white/8 dark:bg-canvas">
+            <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+                <h2 class="jf-reveal text-center text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-white">{{ __('public.start.title') }}</h2>
+                <ol class="mx-auto mt-10 grid max-w-5xl grid-cols-1 gap-8 sm:grid-cols-3">
+                    @foreach ($startSteps as $step)
+                        <li class="jf-reveal flex gap-4 sm:flex-col sm:items-center sm:text-center" style="transition-delay: {{ $loop->index * 60 }}ms">
+                            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-brand-500/25 bg-brand-500/10 text-base font-bold text-brand-700 dark:text-brand-400" aria-hidden="true">{{ $loop->iteration }}</span>
+                            <div>
+                                <h3 class="font-semibold text-zinc-900 dark:text-white">{{ $step['title'] }}</h3>
+                                <p class="mt-1 text-sm text-zinc-600 dark:text-white/55">{{ $step['desc'] }}</p>
+                            </div>
+                        </li>
+                    @endforeach
+                </ol>
+            </div>
+        </section>
+    @endunless
 
     <section id="servicii" class="mx-auto max-w-7xl scroll-mt-24 px-4 py-28 sm:px-6 lg:px-8">
         <div class="jf-reveal mx-auto max-w-2xl text-center">
@@ -192,13 +213,13 @@
 
     <section id="contact" class="scroll-mt-24 px-4 pb-28 sm:px-6 lg:px-8">
         <div class="jf-reveal mx-auto max-w-5xl overflow-hidden rounded-3xl border border-zinc-200 bg-white px-6 py-20 text-center sm:px-14 dark:border-white/10 dark:bg-surface-elevated">
-            <h2 class="text-4xl font-bold tracking-tight text-zinc-900 sm:text-5xl dark:text-white">{{ __('public.cta.title') }}</h2>
+            <h2 class="text-4xl font-bold tracking-tight text-zinc-900 sm:text-5xl dark:text-white">{{ __($hasQr ? 'public.cta.member_title' : 'public.cta.title') }}</h2>
             <p class="mx-auto mt-5 max-w-lg text-lg text-zinc-600 dark:text-white/50">
-                {{ __('public.cta.subtitle') }}
+                {{ __($hasQr ? 'public.cta.member_subtitle' : 'public.cta.subtitle') }}
             </p>
             <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
-                <x-ui.button :href="$plansSectionHref" variant="primary" size="lg">
-                    {{ __('public.plans.cta_now') }}
+                <x-ui.button :href="$hasQr ? route('member.dashboard') : $plansSectionHref" variant="primary" size="lg">
+                    {{ __($hasQr ? 'public.nav.portal' : 'public.plans.cta_now') }}
                 </x-ui.button>
                 <x-ui.button href="tel:+40000000000" variant="secondary" size="lg">
                     {{ __('public.cta.call_us') }}
