@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\StockMovementType;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -32,6 +33,31 @@ class Product extends Model
         'made_in_house' => 'boolean',
         'stock' => 'integer',
     ];
+
+    /**
+     * Change the stock and write it down. Drinks made at the gym only get the history line.
+     */
+    public function moveStock(StockMovementType $type, int $quantity, ?string $note = null, ?int $saleId = null): void
+    {
+        if (! $this->made_in_house) {
+            $this->increment('stock', $quantity);
+        }
+
+        $this->recordMovement($type, $quantity, $note, $saleId);
+    }
+
+    public function recordMovement(StockMovementType $type, int $quantity, ?string $note = null, ?int $saleId = null): void
+    {
+        StockMovement::create([
+            'product_id' => $this->id,
+            'product_sale_id' => $saleId,
+            'type' => $type,
+            'quantity' => $quantity,
+            'stock_after' => $this->made_in_house ? null : $this->stock,
+            'note' => $note,
+            'created_by' => auth()->id(),
+        ]);
+    }
 
     /**
      * @param  Builder<Product>  $query

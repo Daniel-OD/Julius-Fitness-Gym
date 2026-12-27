@@ -2,6 +2,7 @@
 
 namespace App\Filament\Office\Pages;
 
+use App\Enums\StockMovementType;
 use App\Filament\Office\Actions\DeskActions;
 use App\Helpers\Helpers;
 use App\Models\Product;
@@ -32,6 +33,11 @@ class SellProducts extends Page
     public string $search = '';
 
     public string $paymentMethod = 'cash';
+
+    /** Why the products leave without money; only used when paymentMethod is "free". */
+    public string $reason = '';
+
+    public string $note = '';
 
     #[\Override]
     public static function canAccess(): bool
@@ -97,8 +103,23 @@ class SellProducts extends Page
             return;
         }
 
+        $reason = StockMovementType::tryFrom($this->reason);
+
+        if ($this->paymentMethod === 'free' && ! in_array($reason, StockMovementType::unpaid(), true)) {
+            Notification::make()->title(__('app.products.choose_reason'))->warning()->send();
+
+            return;
+        }
+
         try {
-            $sale = $sales->sell(array_map(intval(...), $this->cart), $this->paymentMethod);
+            $quantities = array_map(intval(...), $this->cart);
+            $sale = null;
+
+            if ($this->paymentMethod === 'free') {
+                $sales->giveAway($quantities, $reason, mb_substr(trim($this->note), 0, 255) ?: null);
+            } else {
+                $sale = $sales->sell($quantities, $this->paymentMethod);
+            }
         } catch (InvalidArgumentException) {
             $this->cart = array_intersect_key($this->cart, array_flip(Product::query()->pluck('id')->all()));
             Notification::make()->title(__('app.products.changed'))->warning()->send();
@@ -110,10 +131,12 @@ class SellProducts extends Page
             ->map(fn (Product $product): string => __('app.products.left', ['name' => $product->name, 'stock' => $product->stock]))
             ->implode(', ');
 
-        $this->reset('cart', 'code', 'search', 'paymentMethod');
+        $this->reset('cart', 'code', 'search', 'paymentMethod', 'reason', 'note');
 
         Notification::make()
-            ->title(__('app.products.sold', ['total' => Helpers::formatCurrency((float) $sale->total)]))
+            ->title($sale === null
+                ? __('app.products.given')
+                : __('app.products.sold', ['total' => Helpers::formatCurrency((float) $sale->total)]))
             ->body($runningOut === '' ? null : __('app.products.running_out').': '.$runningOut)
             ->success()
             ->send();

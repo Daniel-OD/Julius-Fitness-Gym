@@ -2,8 +2,10 @@
 
 namespace App\Services\Products;
 
+use App\Enums\StockMovementType;
 use App\Models\Product;
 use App\Models\ProductSale;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -22,14 +24,8 @@ class ProductSaleService
             throw new InvalidArgumentException('Unknown payment method.');
         }
 
-        $quantities = array_filter($quantities, fn (int $quantity): bool => $quantity > 0);
-
         return DB::transaction(function () use ($quantities, $paymentMethod): ProductSale {
-            $products = Product::query()->whereKey(array_keys($quantities))->lockForUpdate()->get();
-
-            if ($products->isEmpty() || $products->count() !== count($quantities)) {
-                throw new InvalidArgumentException('A product in the cart is no longer sold.');
-            }
+            $products = $this->lockedProducts($quantities);
 
             $sale = ProductSale::create([
                 'total' => $products->sum(fn (Product $product): float => round((float) $product->price * $quantities[$product->id], 2)),
@@ -45,12 +41,29 @@ class ProductSaleService
                     'quantity' => $quantities[$product->id],
                 ]);
 
-                if (! $product->made_in_house) {
-                    $product->decrement('stock', $quantities[$product->id]);
-                }
+                $product->moveStock(StockMovementType::Sale, -$quantities[$product->id], saleId: $sale->id);
             }
 
             return $sale;
+        });
+    }
+
+    /**
+     * Take products out without money: a gift, staff consumption or expired goods.
+     * Not a sale, so it never shows up in the takings.
+     *
+     * @param  array<int, int>  $quantities  product id => pieces
+     */
+    public function giveAway(array $quantities, StockMovementType $reason, ?string $note = null): void
+    {
+        if (! in_array($reason, StockMovementType::unpaid(), true)) {
+            throw new InvalidArgumentException('Unknown reason.');
+        }
+
+        DB::transaction(function () use ($quantities, $reason, $note): void {
+            foreach ($this->lockedProducts($quantities) as $product) {
+                $product->moveStock($reason, -$quantities[$product->id], $note);
+            }
         });
     }
 
@@ -67,12 +80,25 @@ class ProductSaleService
             }
 
             foreach ($sale->items()->with('product')->get() as $item) {
-                if ($item->product !== null && ! $item->product->made_in_house) {
-                    $item->product->increment('stock', $item->quantity);
-                }
+                $item->product?->moveStock(StockMovementType::SaleCancelled, $item->quantity, saleId: $sale->id);
             }
 
             $sale->update(['cancelled_at' => now()]);
         });
+    }
+
+    /**
+     * @param  array<int, int>  $quantities
+     * @return Collection<int, Product>
+     */
+    private function lockedProducts(array $quantities): Collection
+    {
+        $products = Product::query()->whereKey(array_keys($quantities))->lockForUpdate()->get();
+
+        if ($products->isEmpty() || $products->count() !== count($quantities) || min($quantities) < 1) {
+            throw new InvalidArgumentException('A product in the cart is no longer sold.');
+        }
+
+        return $products;
     }
 }
