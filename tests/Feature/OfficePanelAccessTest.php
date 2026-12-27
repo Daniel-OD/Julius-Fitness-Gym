@@ -9,6 +9,8 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
 
+use function Pest\Laravel\actingAs;
+
 uses(RefreshDatabase::class);
 
 function employeeUser(): User
@@ -131,7 +133,7 @@ it('employee role seeder is idempotent', function (): void {
 
 it('has one check-in entry in the reception menu, with an icon', function (): void {
     Filament::setCurrentPanel(Filament::getPanel('office'));
-    test()->actingAs(employeeUser());
+    actingAs(employeeUser());
 
     $items = collect(Filament::getPanel('office')->getNavigation())
         ->flatMap(fn ($group) => $group->getItems());
