@@ -74,6 +74,22 @@ html.fi .fi-body {
     }
 }
 
+/* Grey helper texts that stay readable in both themes. */
+html.fi:not(.dark) .fi-in-placeholder,
+html.fi:not(.dark) .fi-select-input-placeholder,
+html.fi:not(.dark) .fi-sidebar-group-label {
+    color: var(--jf-light-text-secondary) !important;
+}
+
+html.fi.dark .fi-in-placeholder {
+    color: #9ca3af !important;
+}
+
+html.fi .fi-input-wrp .fi-link {
+    display: inline-flex;
+    align-items: center;
+}
+
 /* Finger sized controls on touch screens. */
 @media (pointer: coarse) {
     html.fi .fi-btn.fi-btn,
@@ -82,8 +98,15 @@ html.fi .fi-body {
     html.fi .fi-select-input-btn,
     html.fi .fi-input-wrp select.fi-select-input,
     html.fi .fi-ta-header-cell-sort-btn,
+    html.fi .fi-fo-radio label,
+    html.fi .fi-input-wrp .fi-link,
     html.fi .fi-ta-actions .fi-link {
         min-height: 2.75rem;
+    }
+
+    html.fi .fi-select-input-value-remove-btn {
+        min-height: 2rem;
+        min-width: 2rem;
     }
 
     html.fi .fi-topbar .fi-icon-btn,
@@ -226,7 +249,7 @@ html.fi:not(.dark) .fi-input-wrp textarea::placeholder {
 }
 
 html.fi:not(.dark) .fi-btn.fi-outlined,
-html.fi:not(.dark) .fi-btn:not(.fi-color-primary):not(.fi-outlined) {
+html.fi:not(.dark) .fi-btn:not(.fi-color):not(.fi-outlined) {
     border-color: var(--jf-light-border) !important;
     color: var(--jf-light-text);
 }

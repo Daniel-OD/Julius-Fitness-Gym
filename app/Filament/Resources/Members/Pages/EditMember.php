@@ -23,7 +23,7 @@ class EditMember extends EditRecord
     {
         return [
             ViewAction::make(),
-            ResetMemberPasswordAction::make(),
+            ResetMemberPasswordAction::make()->color('gray'),
             DeleteAction::make(),
             ForceDeleteAction::make(),
             RestoreAction::make(),

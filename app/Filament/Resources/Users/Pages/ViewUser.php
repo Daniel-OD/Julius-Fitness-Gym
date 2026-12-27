@@ -30,7 +30,7 @@ class ViewUser extends ViewRecord
     {
         return [
             EditAction::make(),
-            ResetUserPasswordAction::make(),
+            ResetUserPasswordAction::make()->color('gray'),
             DeleteAction::make(),
         ];
     }

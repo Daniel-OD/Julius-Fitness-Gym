@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Filament\Schemas\Schema;
 
 use function Pest\Laravel\actingAs;
 
@@ -28,4 +29,10 @@ it('keeps the name and the state on phones and moves the rest to wider screens',
     foreach ($tables as $path => $column) {
         expect(file_get_contents(base_path($path)))->toContain($column);
     }
+});
+
+it('shows dates with the month name after the day and a Romanian loading label', function () {
+    expect(trans('filament::loading.label', [], 'ro'))->toBe('Se încarcă...');
+
+    expect(Schema::make()->getDefaultDateDisplayFormat())->toBe('d M Y');
 });

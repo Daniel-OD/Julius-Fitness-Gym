@@ -12,6 +12,8 @@ use App\Support\MailConfigurator;
 use App\Support\Studio;
 use DateTimeInterface;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse as LoginResponseContract;
+use Filament\Schemas\Schema;
+use Filament\Tables\Table;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Console\AboutCommand;
@@ -47,6 +49,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureMemberPhotoUrls();
         $this->configureLocalExecutionTimeLimit();
         $this->configureMailFromSettings();
+        $this->configureDateDisplay();
 
         RateLimiter::for('api-login', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(60)->by($request->user()?->id ?: $request->ip()));
@@ -125,5 +128,19 @@ class AppServiceProvider extends ServiceProvider
         } catch (\Throwable $exception) {
             report($exception);
         }
+    }
+
+    /**
+     * Show dates as day, month name, year, which reads the same way in Romanian and English.
+     */
+    private function configureDateDisplay(): void
+    {
+        Table::configureUsing(fn (Table $table) => $table
+            ->defaultDateDisplayFormat('d M Y')
+            ->defaultDateTimeDisplayFormat('d M Y H:i'));
+
+        Schema::configureUsing(fn (Schema $schema) => $schema
+            ->defaultDateDisplayFormat('d M Y')
+            ->defaultDateTimeDisplayFormat('d M Y H:i'));
     }
 }
