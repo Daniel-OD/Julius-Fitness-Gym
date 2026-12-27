@@ -63,10 +63,6 @@
                                 {{ $activeSubscription->end_date?->translatedFormat('d M Y') }}
                             </dd>
                         </div>
-                        <div class="flex justify-between gap-4">
-                            <dt class="text-zinc-500 dark:text-zinc-400">{{ __('app.widgets.days_left') }}</dt>
-                            <dd class="font-medium">{{ $daysRemaining }}</dd>
-                        </div>
                     </dl>
 
                     <p class="inline-flex rounded-full px-3 py-1 text-xs font-semibold {{ $badgeClasses($subscriptionBadgeTone) }}">
@@ -86,8 +82,8 @@
             @endif
         </section>
 
-        {{-- CARD 2: QR code --}}
-        <section class="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-zinc-950">
+        {{-- CARD 2: QR code, first on phones because members open it at the door --}}
+        <section class="order-first lg:order-none rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-zinc-950">
             <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 {{ __('app.members.qr.title') }}
             </h2>
@@ -101,7 +97,7 @@
 
             <div class="mt-5 flex flex-col gap-2">
                 <a href="{{ route('member.qr.show') }}"
-                    class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200">
+                    class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1v-4zM14 4a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V4zM14 15a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1v-4a1 1 0 00-1-1h-4z" />
                     </svg>
@@ -109,11 +105,11 @@
                 </a>
                 <div class="flex gap-2">
                     <a href="{{ route('member.qr.download') }}"
-                        class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-zinc-200 px-4 py-2.5 text-sm font-semibold text-zinc-900 transition hover:bg-zinc-50 dark:border-white/15 dark:text-white dark:hover:bg-white/5">
+                        class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-zinc-200 px-4 py-3 text-sm font-semibold text-zinc-900 transition hover:bg-zinc-50 dark:border-white/15 dark:text-white dark:hover:bg-white/5">
                         {{ __('app.members.qr.download') }}
                     </a>
                     <button type="button" onclick="window.print()"
-                        class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-zinc-200 px-4 py-2.5 text-sm font-semibold text-zinc-900 transition hover:bg-zinc-50 dark:border-white/15 dark:text-white dark:hover:bg-white/5">
+                        class="hidden flex-1 items-center justify-center gap-2 rounded-xl border border-zinc-200 px-4 py-3 text-sm font-semibold text-zinc-900 transition hover:bg-zinc-50 dark:border-white/15 dark:text-white dark:hover:bg-white/5 sm:inline-flex">
                         {{ __('app.members.qr.print') }}
                     </button>
                 </div>
@@ -164,7 +160,7 @@
                                     </td>
                                     <td class="py-3 text-right">
                                         <a href="{{ route('member.invoices.pdf', $invoice) }}"
-                                            class="text-sm font-medium text-zinc-900 underline-offset-2 hover:underline dark:text-white">
+                                            class="inline-flex min-h-11 min-w-11 items-center justify-end text-sm font-medium text-zinc-900 underline-offset-2 hover:underline dark:text-white">
                                             <span class="sm:hidden">PDF</span>
                                             <span class="hidden sm:inline">{{ __('app.member_portal.download_pdf') }}</span>
                                         </a>
@@ -177,6 +173,13 @@
             @endif
         </section>
     </div>
+
+    <p class="mt-6 text-center sm:hidden">
+        <a href="{{ route('member.password.edit') }}"
+            class="inline-flex min-h-11 items-center px-3 text-sm font-medium text-zinc-600 hover:underline dark:text-zinc-300">
+            {{ __('app.member_portal.change_password_link') }}
+        </a>
+    </p>
 
     @push('head')
         <style>

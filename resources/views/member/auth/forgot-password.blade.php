@@ -25,7 +25,7 @@
                         {{ __('app.fields.email') }}
                     </label>
                     <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus autocomplete="username"
-                        class="block w-full rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-white/10 dark:bg-zinc-950 dark:text-white dark:focus:border-brand-400 dark:focus:ring-brand-400" />
+                        class="block w-full rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-base text-zinc-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-white/10 dark:bg-zinc-950 dark:text-white dark:focus:border-brand-400 dark:focus:ring-brand-400" />
                     @error('email')
                         <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
                     @enderror
@@ -37,7 +37,7 @@
             </form>
 
             <p class="mt-6 text-center text-sm text-zinc-500 dark:text-zinc-400">
-                <a href="{{ route('member.login') }}" class="font-medium text-zinc-900 hover:underline dark:text-white">
+                <a href="{{ route('member.login') }}" class="inline-flex min-h-11 items-center px-2 font-medium text-zinc-900 hover:underline dark:text-white">
                     {{ __('app.member_portal.back_to_login') }}
                 </a>
             </p>

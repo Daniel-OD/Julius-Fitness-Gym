@@ -44,7 +44,7 @@
                         <div class="flex justify-between gap-4">
                             <dt class="text-zinc-500 dark:text-zinc-400">{{ __('app.fields.amount') }}</dt>
                             <dd class="font-semibold text-zinc-900 dark:text-white">
-                                {{ number_format((float) $plan->amount, 2) }} lei
+                                {{ \App\Helpers\Helpers::formatCurrency((float) $plan->amount) }}
                             </dd>
                         </div>
                         <div class="flex justify-between gap-4">

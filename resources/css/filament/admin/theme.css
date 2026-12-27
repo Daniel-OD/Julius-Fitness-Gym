@@ -47,6 +47,23 @@ html.fi .fi-body {
     background-color: #ff5a1f !important;
 }
 
+/* White on this orange is only 3.1:1, so primary buttons use dark text like the public site. */
+.fi-btn.fi-color-primary:not(.fi-outlined),
+.fi-btn.fi-color-primary:not(.fi-outlined) .fi-icon,
+.fi-btn.fi-color-primary:not(.fi-outlined) .fi-btn-label {
+    color: #09090b !important;
+}
+
+/* Finger sized controls on touch screens. */
+@media (pointer: coarse) {
+    html.fi .fi-btn.fi-btn,
+    html.fi .fi-tabs-item,
+    html.fi .fi-input-wrp input.fi-input,
+    html.fi .fi-select-input-btn {
+        min-height: 2.75rem;
+    }
+}
+
 .fi-btn.fi-color-primary:not(.fi-outlined):hover {
     box-shadow: 0 0 24px rgb(255 90 31 / 0.35);
 }

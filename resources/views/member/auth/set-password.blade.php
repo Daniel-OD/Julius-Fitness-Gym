@@ -52,7 +52,7 @@
                         {{ __('app.fields.email') }}
                     </label>
                     <input type="email" id="email" name="email" value="{{ old('email', $email) }}" required @readonly($formAction)
-                        class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-600 dark:border-white/15 dark:bg-zinc-900/50 dark:text-zinc-300" />
+                        class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-base text-zinc-600 dark:border-white/15 dark:bg-zinc-900/50 dark:text-zinc-300" />
                     @error('email')
                         <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
                     @enderror
@@ -63,8 +63,8 @@
                     <label for="password" class="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                         {{ __('app.fields.password') }}
                     </label>
-                    <input type="password" id="password" name="password" required autofocus autocomplete="new-password"
-                        class="w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-2 focus:ring-zinc-200 dark:border-white/15 dark:bg-zinc-900 dark:text-white dark:focus:border-white/30 dark:focus:ring-white/10" />
+                    <x-ui.password-input id="password" required autofocus autocomplete="new-password"
+                        class="w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-base text-zinc-900 placeholder-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-2 focus:ring-zinc-200 dark:border-white/15 dark:bg-zinc-900 dark:text-white dark:focus:border-white/30 dark:focus:ring-white/10" />
                     @error('password')
                         <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
                     @enderror
@@ -75,9 +75,9 @@
                         class="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                         {{ __('app.member_portal.password_confirmation') }}
                     </label>
-                    <input type="password" id="password_confirmation" name="password_confirmation" required
+                    <x-ui.password-input id="password_confirmation" required
                         autocomplete="new-password"
-                        class="w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-2 focus:ring-zinc-200 dark:border-white/15 dark:bg-zinc-900 dark:text-white dark:focus:border-white/30 dark:focus:ring-white/10" />
+                        class="w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-base text-zinc-900 placeholder-zinc-400 outline-none transition focus:border-zinc-400 focus:ring-2 focus:ring-zinc-200 dark:border-white/15 dark:bg-zinc-900 dark:text-white dark:focus:border-white/30 dark:focus:ring-white/10" />
                 </div>
 
                 @endif
@@ -90,7 +90,7 @@
         </div>
 
         <p class="mt-6 text-center text-sm text-zinc-500 dark:text-zinc-400">
-            <a href="{{ route('member.login') }}" class="font-medium text-zinc-900 hover:underline dark:text-white">
+            <a href="{{ route('member.login') }}" class="inline-flex min-h-11 items-center px-2 font-medium text-zinc-900 hover:underline dark:text-white">
                 {{ __('app.member_portal.back_to_login') }}
             </a>
         </p>

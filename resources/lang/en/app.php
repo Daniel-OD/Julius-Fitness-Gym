@@ -492,6 +492,8 @@ return [
     ],
 
     'member_portal' => [
+        'show_password' => 'Show',
+        'hide_password' => 'Hide',
         'login_title' => 'Member login · :gym',
         'login_subtitle' => 'Sign in to view your membership',
         'login_button' => 'Sign in',

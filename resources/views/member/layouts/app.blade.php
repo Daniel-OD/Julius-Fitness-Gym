@@ -28,7 +28,7 @@
 <body class="jf-min-h-screen bg-zinc-50 font-sans text-zinc-900 antialiased dark:bg-black dark:text-white">
     <header class="border-b border-zinc-200 bg-white/80 backdrop-blur dark:border-white/10 dark:bg-zinc-950/80">
         <div class="jf-safe-x mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-            <a href="{{ route('member.dashboard') }}" class="flex min-w-0 items-center gap-3">
+            <a href="{{ route('member.dashboard') }}" class="flex min-h-11 min-w-0 items-center gap-3">
                 @if ($logoUrl)
                     <img src="{{ $logoUrl }}" alt="{{ $gymName }}" class="h-9 w-9 shrink-0 rounded-lg object-cover" />
                 @endif
@@ -38,13 +38,13 @@
             @auth('member')
                 <div class="flex items-center gap-2">
                     <a href="{{ route('member.password.edit') }}"
-                        class="rounded-full border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-100 dark:border-white/15 dark:text-zinc-300 dark:hover:bg-white/5">
+                        class="hidden min-h-11 items-center rounded-full border border-zinc-200 px-4 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-100 dark:border-white/15 dark:text-zinc-300 dark:hover:bg-white/5 sm:inline-flex">
                         {{ __('app.member_portal.change_password_link') }}
                     </a>
                     <form method="POST" action="{{ route('member.logout') }}">
                         @csrf
                         <button type="submit"
-                            class="rounded-full border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-100 dark:border-white/15 dark:text-zinc-300 dark:hover:bg-white/5">
+                            class="min-h-11 rounded-full border border-zinc-200 px-4 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-100 dark:border-white/15 dark:text-zinc-300 dark:hover:bg-white/5">
                             {{ __('app.actions.logout') }}
                         </button>
                     </form>

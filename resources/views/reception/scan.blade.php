@@ -56,7 +56,7 @@
                     placeholder="{{ __('app.reception.manual_placeholder') }}"
                     class="w-full rounded-full border border-white/20 bg-white/10 px-4 py-2.5 text-sm text-white placeholder-zinc-400 focus:border-white/50 focus:outline-none">
                 <button type="submit"
-                    class="shrink-0 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-zinc-200">
+                    class="shrink-0 rounded-full bg-white px-5 py-3 text-sm font-semibold text-black transition-colors hover:bg-zinc-200">
                     {{ __('app.reception.submit') }}
                 </button>
             </form>

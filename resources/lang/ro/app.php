@@ -492,6 +492,8 @@ return [
     ],
 
     'member_portal' => [
+        'show_password' => 'Arată',
+        'hide_password' => 'Ascunde',
         'login_title' => 'Autentificare membru · :gym',
         'login_subtitle' => 'Conectează-te pentru a vedea abonamentul tău',
         'login_button' => 'Autentificare',
