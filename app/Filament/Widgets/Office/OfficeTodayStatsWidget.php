@@ -4,6 +4,7 @@ namespace App\Filament\Widgets\Office;
 
 use App\Helpers\Helpers;
 use App\Models\CheckIn;
+use App\Models\ProductSale;
 use App\Services\Analytics\AnalyticsService;
 use App\Support\Analytics\AnalyticsDateRange;
 use App\Support\AppConfig;
@@ -27,7 +28,8 @@ class OfficeTodayStatsWidget extends StatsOverviewWidget
      */
     protected int|array|null $columns = [
         'default' => 1,
-        'sm' => 3,
+        'sm' => 2,
+        'lg' => 4,
     ];
 
     /**
@@ -50,6 +52,11 @@ class OfficeTodayStatsWidget extends StatsOverviewWidget
 
         $collectedToday = app(AnalyticsService::class)->financialMetrics($range)['collected'];
 
+        $productsByMethod = ProductSale::query()->today()
+            ->selectRaw('payment_method, sum(total) as total')
+            ->groupBy('payment_method')
+            ->pluck('total', 'payment_method');
+
         return [
             Stat::make(__('app.office.checkins_today'), (string) $checkInsToday)
                 ->description(__('app.office.checkins_today_hint'))
@@ -71,6 +78,15 @@ class OfficeTodayStatsWidget extends StatsOverviewWidget
                 ->icon('heroicon-o-banknotes')
                 ->color('warning')
                 ->extraAttributes(['class' => 'office-stat office-stat--collections']),
+
+            Stat::make(__('app.products.sold_today'), Helpers::formatCurrency((float) $productsByMethod->sum()))
+                ->description(__('app.products.cash_card', [
+                    'cash' => Helpers::formatCurrency((float) $productsByMethod->get('cash', 0)),
+                    'card' => Helpers::formatCurrency((float) $productsByMethod->get('card', 0)),
+                ]))
+                ->icon('heroicon-o-shopping-bag')
+                ->color('success')
+                ->extraAttributes(['class' => 'office-stat office-stat--checkin']),
         ];
     }
 }

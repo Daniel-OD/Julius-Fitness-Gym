@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Auth\ForcePasswordChange;
 use App\Filament\Office\Pages\Dashboard as OfficeDashboard;
+use App\Filament\Office\Pages\SellProducts;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\Settings;
 use App\Filament\Resources\CheckIns\CheckInResource;
@@ -13,6 +14,8 @@ use App\Filament\Resources\FollowUps\FollowUpResource;
 use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Filament\Resources\Members\MemberResource;
 use App\Filament\Resources\Plans\PlanResource;
+use App\Filament\Resources\Products\ProductResource;
+use App\Filament\Resources\ProductSales\ProductSaleResource;
 use App\Filament\Resources\Roles\RoleResource;
 use App\Filament\Resources\Services\ServiceResource;
 use App\Filament\Resources\Subscriptions\SubscriptionResource;
@@ -124,6 +127,12 @@ class AdminPanelProvider extends PanelProvider
             )
             ->renderHook(
                 PanelsRenderHook::BODY_END,
+                fn (): HtmlString => new HtmlString(Blade::render(
+                    '@vite(\'resources/js/barcode-scanner.js\')<div id="barcode-scanner-labels" hidden data-hint="{{ __(\'app.products.scan_hint\') }}" data-close="{{ __(\'app.products.close\') }}" data-error="{{ __(\'app.products.camera_error\') }}"></div>'
+                )),
+            )
+            ->renderHook(
+                PanelsRenderHook::BODY_END,
                 fn (): HtmlString => new HtmlString(
                     filament()->getCurrentPanel()?->getId() === 'admin'
                         ? Blade::render('@livewire(\App\Filament\Livewire\SidebarQuickActions::class, [], key(\'sidebar-quick-actions\'))')
@@ -196,6 +205,16 @@ class AdminPanelProvider extends PanelProvider
             ...CheckInResource::getNavigationItems(),
         ];
 
+        $products = $isAdmin
+            ? [
+                NavigationItem::make('sell-products')
+                    ->label(fn (): string => __('app.products.sell'))
+                    ->url(fn (): string => SellProducts::getUrl(panel: 'office')),
+                ...ProductResource::getNavigationItems(),
+                ...ProductSaleResource::getNavigationItems(),
+            ]
+            : [];
+
         $groups = array_values(array_filter([
             $this->makeNavigationGroup(
                 __('app.navigation.quick_actions'),
@@ -211,6 +230,11 @@ class AdminPanelProvider extends PanelProvider
                 __('app.navigation.groups.memberships'),
                 'heroicon-o-user-group',
                 $memberships,
+            ),
+            $this->makeNavigationGroup(
+                __('app.products.plural'),
+                'heroicon-o-shopping-bag',
+                $products,
             ),
             $this->makeNavigationGroup(
                 __('app.navigation.groups.billing'),

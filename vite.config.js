@@ -10,6 +10,7 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/js/app.js',
                 'resources/js/reception-scan.js',
+                'resources/js/barcode-scanner.js',
                 'resources/css/filament/admin/theme.css',
             ],
             refresh: true,
