@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Status;
+use App\Models\Concerns\KeepsInvoices;
 use App\Observers\SubscriptionObserver;
 use Database\Factories\SubscriptionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -48,6 +49,8 @@ class Subscription extends Model
 {
     /** @use HasFactory<SubscriptionFactory> */
     use HasFactory, SoftDeletes;
+
+    use KeepsInvoices;
 
     protected $casts = [
         'start_date' => 'date',
@@ -147,5 +150,13 @@ class Subscription extends Model
     {
         // A free subscription has no invoice on purpose and is worth no income.
         return $query->whereDoesntHave('invoices')->where('is_free', false);
+    }
+
+    /**
+     * @return Builder<Invoice>
+     */
+    protected function keptInvoices(): Builder
+    {
+        return Invoice::withTrashed()->where('subscription_id', $this->id);
     }
 }

@@ -312,7 +312,13 @@ class InvoiceTable
                             ->label(__('app.actions.cancel'))
                             ->color('danger')
                             ->icon('heroicon-s-x-circle')
-                            ->action(fn (Invoice $record) => tap($record, function ($record): void {
+                            ->schema([
+                                TextInput::make('cancel_reason')
+                                    ->label(__('app.invoices.cancel_reason'))
+                                    ->required()
+                                    ->maxLength(255),
+                            ])
+                            ->action(fn (Invoice $record, array $data) => tap($record, function ($record) use ($data): void {
                                 if ($record->transactions()->where('type', 'payment')->exists()) {
                                     Notification::make()
                                         ->title(__('app.notifications.cannot_cancel'))
@@ -323,7 +329,7 @@ class InvoiceTable
                                     return;
                                 }
 
-                                $record->update(['status' => 'cancelled']);
+                                $record->update(['status' => 'cancelled', 'cancel_reason' => $data['cancel_reason']]);
                                 Notification::make()
                                     ->title(__('app.notifications.invoice_cancelled'))
                                     ->danger()

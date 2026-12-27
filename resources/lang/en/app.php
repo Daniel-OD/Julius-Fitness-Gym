@@ -337,6 +337,13 @@ return [
     ],
 
     'invoices' => [
+        'keep' => 'It has invoices, which must be kept. It cannot be deleted permanently.',
+        'keep_payments' => 'Payments are not deleted. Record a refund.',
+        'cancel_reason' => 'Reason for cancelling',
+        'cancelled_at' => 'Cancelled on',
+        'erase' => 'Erase personal data',
+        'erase_help' => 'For a GDPR request. Phone, email, address, photo, date of birth, health notes and the account are erased. The name and the invoices stay, as accounting law requires. This cannot be undone.',
+        'erased' => 'Personal data erased.',
         'missing' => [
             'invoice_number' => 'Invoice number',
             'invoice_date' => 'Invoice date',
@@ -1204,6 +1211,7 @@ return [
         'uninvoiced_note' => 'No invoice, not in the total',
         'subscription_deleted' => 'subscription deleted',
         'kinds' => [
+            'cancelled_invoice' => 'Cancelled invoice',
             'gift' => 'Gift subscription',
             'subscription' => 'Subscription',
             'refund' => 'Refund',
