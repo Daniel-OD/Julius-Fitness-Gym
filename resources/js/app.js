@@ -108,6 +108,45 @@ function initFormSubmitGuard() {
     });
 }
 
+function initInstallApp() {
+    const installed = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const agent = window.navigator.userAgent;
+    // iPadOS identifies itself as a Mac, but it has a touch screen.
+    const isIos = /iPhone|iPad|iPod/.test(agent) || (/Macintosh/.test(agent) && window.navigator.maxTouchPoints > 1);
+    const platform = isIos ? 'ios' : /Android/.test(agent) ? 'android' : null;
+
+    if (installed || !platform) {
+        return;
+    }
+
+    document.querySelectorAll('[data-install-app]').forEach((wrapper) => {
+        const dialog = wrapper.querySelector('[data-install-app-dialog]');
+
+        wrapper.hidden = false;
+        dialog.querySelector(`[data-install-app-steps="${platform}"]`).hidden = false;
+
+        wrapper.querySelector('[data-install-app-button]').addEventListener('click', async () => {
+            const prompt = window.jfInstallPrompt;
+
+            if (!prompt) {
+                dialog.showModal();
+
+                return;
+            }
+
+            // Chrome allows each saved offer to be shown only once.
+            window.jfInstallPrompt = null;
+            await prompt.prompt();
+        });
+    });
+
+    window.addEventListener('appinstalled', () => {
+        document.querySelectorAll('[data-install-app]').forEach((wrapper) => {
+            wrapper.hidden = true;
+        });
+    });
+}
+
 function initEmailConfirm() {
     document.querySelectorAll('form[data-confirm-email]').forEach((form) => {
         const dialog = document.getElementById(form.dataset.confirmEmail);
@@ -186,4 +225,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initFormSubmitGuard();
     initEmailConfirm();
     initReveal();
+    initInstallApp();
 });

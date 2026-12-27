@@ -101,6 +101,7 @@
                             {{ __('public.nav.membership_cta') }}
                         </x-ui.button>
                     @endauth
+                    <x-ui.install-app />
                 </div>
             </div>
         </nav>
@@ -121,6 +122,7 @@
                     <p class="mt-4 max-w-xs text-sm leading-relaxed text-zinc-600 dark:text-white/55">
                         {{ __('public.footer.tagline') }}
                     </p>
+                    <x-ui.install-app class="mt-4 max-w-xs" />
                 </div>
                 <div>
                     <h4 class="text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-white/55">{{ __('public.footer.gym') }}</h4>
