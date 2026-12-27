@@ -1,4 +1,5 @@
 @php
+    $hasQr = (bool) auth('member')->user()?->hasQrAccess();
     $membershipCta = auth('member')->check()
         ? route('member.plans')
         : url('/#abonamente');
@@ -59,6 +60,11 @@
                     <x-ui.button :href="route('member.dashboard')" variant="ghost" size="md">
                         {{ __('public.nav.portal') }}
                     </x-ui.button>
+                    @if ($hasQr)
+                        <x-ui.button :href="route('member.qr.show')" variant="primary" size="md">
+                            {{ __('public.hero.cta_qr') }}
+                        </x-ui.button>
+                    @endif
                 @else
                     @if (Route::has('member.login'))
                         <x-ui.button :href="route('member.login')" variant="ghost" size="md">
@@ -88,7 +94,12 @@
                         <x-public.locale-switcher />
                     </div>
                     @auth('member')
-                        <x-ui.button :href="route('member.dashboard')" variant="ghost" size="md" class="w-full justify-center">
+                        @if ($hasQr)
+                            <x-ui.button :href="route('member.qr.show')" variant="primary" size="md" class="w-full justify-center">
+                                {{ __('public.hero.cta_qr') }}
+                            </x-ui.button>
+                        @endif
+                        <x-ui.button :href="route('member.dashboard')" variant="secondary" size="md" class="w-full justify-center">
                             {{ __('public.nav.portal') }}
                         </x-ui.button>
                     @else

@@ -20,7 +20,7 @@ return [
         'contact' => 'Contact',
         'login' => 'Sign in',
         'membership_cta' => 'Subscribe',
-        'portal' => 'Portal',
+        'portal' => 'My account',
         'menu' => 'Menu',
     ],
 
@@ -39,6 +39,8 @@ return [
         'subtitle' => 'Strength. Conditioning. Community. The gym where every rep counts.',
         'cta_start' => 'Start membership',
         'cta_explore' => 'Explore',
+        'cta_qr' => 'My QR code',
+        'cta_choose' => 'Choose a membership',
     ],
 
     'start' => [
@@ -121,6 +123,8 @@ return [
         'title' => 'Ready to start?',
         'subtitle' => 'Create your account or drop in for a visit. The first step is the hardest.',
         'call_us' => 'Call us',
+        'member_title' => 'See you at the gym',
+        'member_subtitle' => 'Have a question? Call us or ask at the front desk.',
     ],
 
     'install' => [

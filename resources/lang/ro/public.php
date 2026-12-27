@@ -20,7 +20,7 @@ return [
         'contact' => 'Contact',
         'login' => 'Autentificare',
         'membership_cta' => 'Abonament',
-        'portal' => 'Portal',
+        'portal' => 'Contul meu',
         'menu' => 'Meniu',
     ],
 
@@ -39,6 +39,8 @@ return [
         'subtitle' => 'Forță. Condiționare. Comunitate. Sala unde fiecare repetiție contează.',
         'cta_start' => 'Începe abonamentul',
         'cta_explore' => 'Explorează',
+        'cta_qr' => 'Codul meu QR',
+        'cta_choose' => 'Alege un abonament',
     ],
 
     'start' => [
@@ -121,6 +123,8 @@ return [
         'title' => 'Gata să începi?',
         'subtitle' => 'Creează-ți contul sau vino la o vizită. Primul pas e cel mai greu.',
         'call_us' => 'Sună-ne',
+        'member_title' => 'Ne vedem la sală',
+        'member_subtitle' => 'Ai o întrebare? Sună-ne sau întreabă la recepție.',
     ],
 
     'install' => [
