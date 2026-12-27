@@ -86,22 +86,22 @@ return [
 
     'schedule' => [
         'title' => 'Gym hours',
-        'subtitle' => 'Open daily. Train on your schedule.',
+        'subtitle' => 'Monday to Saturday.',
         'rows' => [
             [
                 'days' => 'Monday – Friday',
-                'hours' => '06:00 – 23:00',
+                'hours' => '08:00 – 22:00',
                 'note' => 'Gym + morning and evening classes',
             ],
             [
                 'days' => 'Saturday',
-                'hours' => '08:00 – 20:00',
-                'note' => 'Classes: 10:00 · 12:00 · 18:00',
+                'hours' => '08:00 – 16:00',
+                'note' => 'Gym access',
             ],
             [
                 'days' => 'Sunday',
-                'hours' => '08:00 – 18:00',
-                'note' => 'Gym access · limited classes',
+                'hours' => 'Closed',
+                'note' => 'The gym is closed',
             ],
         ],
     ],
@@ -151,9 +151,9 @@ return [
         'support' => 'Support',
         'hours_title' => 'Hours',
         'hours' => [
-            'weekdays' => 'Mon–Fri: 06:00 – 23:00',
-            'saturday' => 'Sat: 08:00 – 20:00',
-            'sunday' => 'Sun: 08:00 – 18:00',
+            'weekdays' => 'Mon–Fri: 08:00 – 22:00',
+            'saturday' => 'Sat: 08:00 – 16:00',
+            'sunday' => 'Sun: closed',
         ],
     ],
 ];

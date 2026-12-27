@@ -86,22 +86,22 @@ return [
 
     'schedule' => [
         'title' => 'Program sală',
-        'subtitle' => 'Deschis zilnic. Antrenează-te când vrei.',
+        'subtitle' => 'Luni până sâmbătă.',
         'rows' => [
             [
                 'days' => 'Luni – Vineri',
-                'hours' => '06:00 – 23:00',
+                'hours' => '08:00 – 22:00',
                 'note' => 'Sală + clase dimineața și seara',
             ],
             [
                 'days' => 'Sâmbătă',
-                'hours' => '08:00 – 20:00',
-                'note' => 'Clase: 10:00 · 12:00 · 18:00',
+                'hours' => '08:00 – 16:00',
+                'note' => 'Acces sală',
             ],
             [
                 'days' => 'Duminică',
-                'hours' => '08:00 – 18:00',
-                'note' => 'Acces sală · clase limitate',
+                'hours' => 'Închis',
+                'note' => 'Sala este închisă',
             ],
         ],
     ],
@@ -151,9 +151,9 @@ return [
         'support' => 'Suport',
         'hours_title' => 'Program',
         'hours' => [
-            'weekdays' => 'Lun–Vin: 06:00 – 23:00',
-            'saturday' => 'Sâm: 08:00 – 20:00',
-            'sunday' => 'Dum: 08:00 – 18:00',
+            'weekdays' => 'Lun–Vin: 08:00 – 22:00',
+            'saturday' => 'Sâm: 08:00 – 16:00',
+            'sunday' => 'Dum: închis',
         ],
     ],
 ];

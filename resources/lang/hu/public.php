@@ -84,22 +84,22 @@ return [
 
     'schedule' => [
         'title' => 'Nyitvatartás',
-        'subtitle' => 'Mindennap nyitva. Edződj, amikor akarsz.',
+        'subtitle' => 'Hétfőtől szombatig.',
         'rows' => [
             [
                 'days' => 'Hétfő – Péntek',
-                'hours' => '06:00 – 23:00',
+                'hours' => '08:00 – 22:00',
                 'note' => 'Terem + reggeli és esti órák',
             ],
             [
                 'days' => 'Szombat',
-                'hours' => '08:00 – 20:00',
-                'note' => 'Órák: 10:00 · 12:00 · 18:00',
+                'hours' => '08:00 – 16:00',
+                'note' => 'Terembelépés',
             ],
             [
                 'days' => 'Vasárnap',
-                'hours' => '08:00 – 18:00',
-                'note' => 'Terem hozzáférés · korlátozott órák',
+                'hours' => 'Zárva',
+                'note' => 'Az edzőterem zárva tart',
             ],
         ],
     ],
@@ -129,9 +129,9 @@ return [
         'support' => 'Támogatás',
         'hours_title' => 'Nyitvatartás',
         'hours' => [
-            'weekdays' => 'H–P: 06:00 – 23:00',
-            'saturday' => 'Szo: 08:00 – 20:00',
-            'sunday' => 'V: 08:00 – 18:00',
+            'weekdays' => 'H–P: 08:00 – 22:00',
+            'saturday' => 'Szo: 08:00 – 16:00',
+            'sunday' => 'V: zárva',
         ],
     ],
 ];

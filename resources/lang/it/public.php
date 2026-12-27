@@ -84,22 +84,22 @@ return [
 
     'schedule' => [
         'title' => 'Orari palestra',
-        'subtitle' => 'Aperto ogni giorno. Allenati quando vuoi.',
+        'subtitle' => 'Da lunedì a sabato.',
         'rows' => [
             [
                 'days' => 'Lunedì – Venerdì',
-                'hours' => '06:00 – 23:00',
+                'hours' => '08:00 – 22:00',
                 'note' => 'Palestra + corsi mattina e sera',
             ],
             [
                 'days' => 'Sabato',
-                'hours' => '08:00 – 20:00',
-                'note' => 'Corsi: 10:00 · 12:00 · 18:00',
+                'hours' => '08:00 – 16:00',
+                'note' => 'Accesso alla sala',
             ],
             [
                 'days' => 'Domenica',
-                'hours' => '08:00 – 18:00',
-                'note' => 'Accesso palestra · corsi limitati',
+                'hours' => 'Chiuso',
+                'note' => 'La palestra è chiusa',
             ],
         ],
     ],
@@ -129,9 +129,9 @@ return [
         'support' => 'Supporto',
         'hours_title' => 'Orari',
         'hours' => [
-            'weekdays' => 'Lun–Ven: 06:00 – 23:00',
-            'saturday' => 'Sab: 08:00 – 20:00',
-            'sunday' => 'Dom: 08:00 – 18:00',
+            'weekdays' => 'Lun–Ven: 08:00 – 22:00',
+            'saturday' => 'Sab: 08:00 – 16:00',
+            'sunday' => 'Dom: chiuso',
         ],
     ],
 ];
