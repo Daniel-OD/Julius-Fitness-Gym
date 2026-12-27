@@ -212,10 +212,24 @@ class Helpers
 
         $currencies = collect($currencyResponse->data)
             ->pluck('name', 'code')
-            ->mapWithKeys(fn (mixed $name, mixed $key): array => [Data::string($key) => Data::string($name)])
+            ->mapWithKeys(fn (mixed $name, mixed $key): array => [
+                Data::string($key) => self::currencyName(Data::string($key), Data::string($name)),
+            ])
             ->all();
 
         return $currencies !== [] ? $currencies : self::fallbackCurrencies();
+    }
+
+    /**
+     * The currency name in the current language, from the ICU data shipped with ext-intl.
+     */
+    public static function currencyName(string $code, string $fallback): string
+    {
+        $names = \ResourceBundle::create(app()->getLocale(), 'ICUDATA-curr')?->get('Currencies');
+        $entry = $names instanceof \ResourceBundle ? $names->get($code) : null;
+        $name = $entry instanceof \ResourceBundle ? $entry->get(1) : null;
+
+        return is_string($name) && $name !== '' ? mb_ucfirst($name) : $fallback;
     }
 
     public static function getCurrencyCode(): string

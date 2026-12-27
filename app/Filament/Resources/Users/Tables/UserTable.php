@@ -52,7 +52,8 @@ class UserTable
                     ->label(__('app.fields.contact'))
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('gender')->visibleFrom('md')
+                TextColumn::make('gender')
+                    ->toggleable(isToggledHiddenByDefault: true)->visibleFrom('md')
                     ->label(__('app.fields.gender'))
                     ->searchable()
                     ->formatStateUsing(fn (?string $state): string => match ($state) {

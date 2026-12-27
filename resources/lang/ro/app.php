@@ -76,7 +76,7 @@ return [
         'quick_actions' => 'Acțiuni rapide',
         'groups' => [
             'sales' => 'Vânzări',
-            'memberships' => 'Abonamente',
+            'memberships' => 'Sală',
             'billing' => 'Facturare',
             'administration' => 'Administrare',
         ],
@@ -194,6 +194,8 @@ return [
             ],
         ],
         'sections' => [
+            'financial_year' => 'An fiscal',
+            'financial_year_desc' => 'Folosit doar la rapoarte. Gol înseamnă 1 ianuarie – 31 decembrie.',
             'general_information' => 'Informații generale',
             'contact_information' => 'Date de contact',
             'address' => 'Adresă',
@@ -784,6 +786,8 @@ return [
     ],
 
     'ui' => [
+        'plan_optional_details_hint' => 'Codul și descrierea. Codul se completează singur.',
+        'discount_optional' => 'Reducere (opțional)',
         'enquiry_optional_details_hint' => 'Data nașterii, gen, responsabil, adresă, preferințe. Nu sunt obligatorii.',
         'user_optional_details_hint' => 'Telefon, gen, data nașterii, adresă. Nu sunt obligatorii.',
         'expense_optional_details_hint' => 'Furnizor, termen și notă.',

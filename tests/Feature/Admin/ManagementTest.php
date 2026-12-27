@@ -36,12 +36,13 @@ it('creates a service', function (): void {
     expect(Service::query()->where('name', 'Pilates')->exists())->toBeTrue();
 });
 
-it('requires a name and description for a service', function (): void {
+it('requires only a name for a service', function (): void {
     Service::factory()->create();
 
     Livewire::test(ListServices::class)
         ->callAction('create', ['name' => null, 'description' => null])
-        ->assertHasActionErrors(['name', 'description']);
+        ->assertHasActionErrors(['name'])
+        ->assertHasNoActionErrors(['description']);
 });
 
 it('creates a plan', function (): void {
