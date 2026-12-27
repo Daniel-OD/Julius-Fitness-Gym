@@ -1052,6 +1052,29 @@ return [
         'grace_entry_scanned' => 'Scanned at',
     ],
 
+    'desk' => [
+        'new' => 'New member',
+        'sell' => 'Sell subscription',
+        'take' => 'Collect a balance',
+        'member' => 'Member',
+        'search' => 'Search by name, phone or code',
+        'invoice' => 'To collect',
+        'amount' => 'Amount received',
+        'method' => 'Paid with',
+        'cash' => 'Cash',
+        'card' => 'Card (POS)',
+        'card_hint' => 'Take the card on the POS terminal, then save here.',
+        'total' => 'To pay: :amount',
+        'owes' => 'Note: already owes :amount. Use "Collect a balance" for that.',
+        'none' => 'Nobody owes anything.',
+        'saved' => 'Saved',
+        'sold' => 'Subscription saved for :name. Received: :paid. Still to pay: :due.',
+        'added' => ':name was added.',
+        'taken' => 'Received :paid from :name. Still to pay: :due.',
+        'stale' => 'This invoice has nothing left to pay.',
+        'save' => 'Save',
+    ],
+
     'role_access' => [
         'title' => 'Role: :name',
         'name' => 'Name',
@@ -1059,8 +1082,12 @@ return [
         'intro' => [
             'default' => 'Choose what this role can do in each area.',
             'super_admin' => 'Has access to everything. There is nothing to choose.',
-            'employee' => 'Employees only work on the reception screen, so there is a single choice here.',
+            'employee' => 'Employees only work in the reception screen. Choose what they can do there.',
             'client' => 'Clients only use their own portal. There is nothing to choose.',
+        ],
+        'desk_sales' => [
+            'label' => 'Add members and take payments',
+            'help' => 'New member, subscription and cash or card (POS) payment, from the reception screen',
         ],
         'levels' => [
             'none' => 'Nothing',

@@ -32,7 +32,13 @@ class RoleForm
                     'super_admin', 'employee', 'client' => $record->name,
                     default => 'default',
                 }))
-                ->schema(array_map(self::area(...), array_keys(RoleAccess::AREAS)))
+                ->schema([
+                    ...array_map(self::area(...), array_keys(RoleAccess::AREAS)),
+                    Toggle::make('desk_sales')
+                        ->label(__('app.role_access.desk_sales.label'))
+                        ->helperText(__('app.role_access.desk_sales.help'))
+                        ->visible(fn (?Role $record): bool => $record?->name === 'employee'),
+                ])
                 ->columnSpanFull(),
         ]);
     }

@@ -16,6 +16,9 @@ final class RoleAccess
 
     public const EDIT = 'edit';
 
+    /** Front desk: add members, sell subscriptions and take cash or card (POS) payments in /office. */
+    public const DESK_SALES = 'Use:DeskSales';
+
     /** Area key => models whose permissions it controls. */
     public const AREAS = [
         'reception' => ['CheckIn'],

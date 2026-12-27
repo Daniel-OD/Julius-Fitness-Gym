@@ -1052,6 +1052,29 @@ return [
         'grace_entry_scanned' => 'Scanat la',
     ],
 
+    'desk' => [
+        'new' => 'Membru nou',
+        'sell' => 'Vinde abonament',
+        'take' => 'Încasează o datorie',
+        'member' => 'Membru',
+        'search' => 'Caută după nume, telefon sau cod',
+        'invoice' => 'De încasat',
+        'amount' => 'Sumă primită',
+        'method' => 'Plată cu',
+        'cash' => 'Cash',
+        'card' => 'Card (POS)',
+        'card_hint' => 'Trece cardul la POS, apoi salvează aici.',
+        'total' => 'De plată: :amount',
+        'owes' => 'Atenție: are deja :amount de plată. Pentru aceea folosește „Încasează o datorie”.',
+        'none' => 'Nu are nimeni nimic de plată.',
+        'saved' => 'Salvat',
+        'sold' => 'Abonament salvat pentru :name. Încasat: :paid. Rest de plată: :due.',
+        'added' => ':name a fost adăugat.',
+        'taken' => 'Încasat :paid de la :name. Rest de plată: :due.',
+        'stale' => 'Factura nu mai are nimic de plată.',
+        'save' => 'Salvează',
+    ],
+
     'role_access' => [
         'title' => 'Rol: :name',
         'name' => 'Nume',
@@ -1059,8 +1082,12 @@ return [
         'intro' => [
             'default' => 'Alege pentru fiecare zonă ce poate face acest rol.',
             'super_admin' => 'Are acces la tot. Nu e nimic de ales.',
-            'employee' => 'Angajații lucrează doar în ecranul de recepție, așa că aici e o singură alegere.',
+            'employee' => 'Angajații lucrează doar în ecranul de recepție. Alege ce pot face acolo.',
             'client' => 'Clienții folosesc doar portalul lor. Nu e nimic de ales.',
+        ],
+        'desk_sales' => [
+            'label' => 'Înscrie membri și încasează',
+            'help' => 'Membru nou, abonament și plată cash sau card (POS), din ecranul de recepție',
         ],
         'levels' => [
             'none' => 'Nimic',
