@@ -18,6 +18,7 @@ use App\Filament\Resources\Products\ProductResource;
 use App\Filament\Resources\ProductSales\ProductSaleResource;
 use App\Filament\Resources\Roles\RoleResource;
 use App\Filament\Resources\Services\ServiceResource;
+use App\Filament\Resources\StockMovements\StockMovementResource;
 use App\Filament\Resources\Subscriptions\SubscriptionResource;
 use App\Filament\Resources\Users\UserResource;
 use App\Http\Middleware\EnforceFilamentPanelSession;
@@ -212,6 +213,7 @@ class AdminPanelProvider extends PanelProvider
                     ->url(fn (): string => SellProducts::getUrl(panel: 'office')),
                 ...ProductResource::getNavigationItems(),
                 ...ProductSaleResource::getNavigationItems(),
+                ...StockMovementResource::getNavigationItems(),
             ]
             : [];
 

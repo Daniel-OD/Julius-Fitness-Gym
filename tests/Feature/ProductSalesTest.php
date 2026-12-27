@@ -1,12 +1,16 @@
 <?php
 
+use App\Enums\StockMovementType;
 use App\Filament\Office\Pages\SellProducts;
 use App\Filament\Resources\Products\Pages\ManageProducts;
 use App\Filament\Resources\ProductSales\Pages\ListProductSales;
+use App\Filament\Resources\StockMovements\Pages\ListStockMovements;
 use App\Filament\Widgets\Office\OfficeQuickActionsWidget;
 use App\Models\Product;
 use App\Models\ProductSale;
+use App\Models\StockMovement;
 use App\Models\User;
+use App\Services\Products\ProductSaleService;
 use Database\Seeders\EmployeeRoleSeeder;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
@@ -103,6 +107,7 @@ it('keeps employees without desk sales and out of product management', function 
 
     get('/admin/products')->assertForbidden();
     get('/admin/product-sales')->assertForbidden();
+    get('/admin/stock-movements')->assertForbidden();
 
     Role::findByName('employee')->revokePermissionTo('Use:DeskSales');
     get('/office/products')->assertForbidden();
@@ -148,4 +153,65 @@ it('cancels a sale once, putting the pieces back', function (): void {
 
     expect($water->refresh()->stock)->toBe(10)
         ->and(ProductSale::query()->today()->count())->toBe(0);
+});
+
+it('gives products for free with a reason, without counting money', function (): void {
+    $employee = productSeller();
+    $water = Product::factory()->create(['stock' => 10]);
+    $coffee = Product::factory()->madeInHouse()->create();
+
+    Livewire::test(SellProducts::class)
+        ->call('add', $water->id)
+        ->call('add', $coffee->id)
+        ->set('paymentMethod', 'free')
+        ->call('sell')
+        ->assertNotified()
+        ->assertSet('paymentMethod', 'free')
+        ->set('reason', 'sale')
+        ->call('sell')
+        ->set('reason', 'gift')
+        ->set('note', 'Concurs')
+        ->call('sell')
+        ->assertSet('cart', []);
+
+    expect(ProductSale::count())->toBe(0)
+        ->and($water->refresh()->stock)->toBe(9)
+        ->and(StockMovement::count())->toBe(2);
+
+    $movement = StockMovement::query()->where('product_id', $water->id)->sole();
+
+    expect($movement->type)->toBe(StockMovementType::Gift)
+        ->and($movement->quantity)->toBe(-1)
+        ->and($movement->stock_after)->toBe(9)
+        ->and($movement->note)->toBe('Concurs')
+        ->and($movement->created_by)->toBe($employee->id);
+});
+
+it('keeps a trace of opening stock, deliveries, corrections, sales and cancellations', function (): void {
+    productAdmin();
+
+    Livewire::test(ManageProducts::class)
+        ->callAction('create', ['name' => 'Baton', 'price' => 9, 'stock' => 5]);
+    $bar = Product::sole();
+
+    Livewire::test(ManageProducts::class)
+        ->callAction(TestAction::make('addStock')->table($bar), ['quantity' => 10, 'note' => 'Factura 12'])
+        ->callAction(TestAction::make('correctStock')->table($bar), ['stock' => 14])
+        ->assertHasFormErrors(['note'])
+        ->setActionData(['note' => 'Numărat'])
+        ->callMountedAction()
+        ->assertHasNoFormErrors()
+        ->callAction(TestAction::make('edit')->table($bar), ['name' => 'Baton mare', 'price' => 10]);
+
+    $sales = app(ProductSaleService::class);
+    $sales->cancel($sales->sell([$bar->id => 2], 'cash'));
+
+    expect($bar->refresh()->stock)->toBe(14)
+        ->and(StockMovement::query()->orderBy('id')->get()->map(fn (StockMovement $m): array => [$m->type->value, $m->quantity, $m->stock_after])->all())
+        ->toBe([['initial', 5, 5], ['delivery', 10, 15], ['correction', -1, 14], ['sale', -2, 12], ['sale_cancelled', 2, 14]]);
+
+    Livewire::test(ListStockMovements::class)
+        ->assertCanSeeTableRecords(StockMovement::all())
+        ->filterTable('period', ['from' => today()->addDay()->toDateString()])
+        ->assertCountTableRecords(0);
 });

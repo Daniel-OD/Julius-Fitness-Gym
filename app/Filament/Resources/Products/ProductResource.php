@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Products;
 
+use App\Enums\StockMovementType;
 use App\Filament\Resources\Products\Pages\ManageProducts;
 use App\Helpers\Helpers;
 use App\Models\Product;
@@ -96,7 +97,8 @@ class ProductResource extends Resource
                 ->integer()
                 ->default(0)
                 ->required()
-                ->visible(fn (Get $get): bool => ! $get('made_in_house')),
+                // Later changes go through "new delivery" or "correct stock", which keep a trace.
+                ->visible(fn (Get $get, string $operation): bool => $operation === 'create' && ! $get('made_in_house')),
         ]);
     }
 
@@ -134,8 +136,34 @@ class ProductResource extends Resource
                     ->icon('heroicon-o-plus-circle')
                     ->visible(fn (Product $record): bool => ! $record->made_in_house)
                     ->modalWidth('sm')
-                    ->schema([self::quantityField()])
-                    ->action(fn (Product $record, array $data) => self::receive($record, (int) $data['quantity'])),
+                    ->schema([self::quantityField(), self::documentField()])
+                    ->action(fn (Product $record, array $data) => self::receive($record, (int) $data['quantity'], $data['note'] ?? null)),
+                Action::make('correctStock')
+                    ->iconButton()
+                    ->label(__('app.products.correct_stock'))
+                    ->icon('heroicon-o-scale')
+                    ->color('gray')
+                    ->visible(fn (Product $record): bool => ! $record->made_in_house)
+                    ->modalWidth('sm')
+                    ->fillForm(fn (Product $record): array => ['stock' => $record->stock])
+                    ->schema([
+                        TextInput::make('stock')
+                            ->label(__('app.products.counted'))
+                            ->integer()
+                            ->minValue(0)
+                            ->required(),
+                        TextInput::make('note')
+                            ->label(__('app.products.reason'))
+                            ->maxLength(255)
+                            ->required(),
+                    ])
+                    ->action(function (Product $record, array $data): void {
+                        $difference = (int) $data['stock'] - $record->refresh()->stock;
+
+                        if ($difference !== 0) {
+                            $record->moveStock(StockMovementType::Correction, $difference, $data['note']);
+                        }
+                    }),
                 EditAction::make()
                     ->iconButton()
                     ->modalWidth('md')
@@ -154,9 +182,16 @@ class ProductResource extends Resource
             ->required();
     }
 
-    public static function receive(Product $product, int $quantity): void
+    public static function documentField(): TextInput
     {
-        $product->increment('stock', $quantity);
+        return TextInput::make('note')
+            ->label(__('app.products.document'))
+            ->maxLength(255);
+    }
+
+    public static function receive(Product $product, int $quantity, ?string $note = null): void
+    {
+        $product->moveStock(StockMovementType::Delivery, $quantity, $note);
 
         Notification::make()
             ->title(__('app.products.stock_added', ['name' => $product->name, 'stock' => $product->stock]))

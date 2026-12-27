@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Products\Pages;
 
+use App\Enums\StockMovementType;
 use App\Filament\Resources\Products\ProductResource;
 use App\Models\Product;
 use App\Support\Filament\BarcodeScanAction;
@@ -43,13 +44,19 @@ class ManageProducts extends ManageRecords
                         ->searchable()
                         ->required(),
                     ProductResource::quantityField(),
+                    ProductResource::documentField(),
                 ])
-                ->action(fn (array $data) => ProductResource::receive(Product::findOrFail($data['product_id']), (int) $data['quantity'])),
+                ->action(fn (array $data) => ProductResource::receive(Product::findOrFail($data['product_id']), (int) $data['quantity'], $data['note'] ?? null)),
             CreateAction::make()
                 ->label(__('app.products.new'))
                 ->icon('heroicon-m-plus')
                 ->modalWidth('md')
-                ->mutateDataUsing(fn (array $data): array => self::normalise($data)),
+                ->mutateDataUsing(fn (array $data): array => self::normalise($data))
+                ->after(function (Product $record): void {
+                    if ($record->stock !== 0) {
+                        $record->recordMovement(StockMovementType::Initial, $record->stock);
+                    }
+                }),
         ];
     }
 
