@@ -109,6 +109,7 @@ return [
         'subtitle' => 'Prezzi chiari. Nessuna sorpresa.',
         'no_plans' => 'Nessun piano attivo al momento.',
         'popular' => 'Popolare',
+        'day' => 'giorno',
         'days' => 'giorni',
         'per_visit' => '/ visita',
         'per_month' => '/ mese',

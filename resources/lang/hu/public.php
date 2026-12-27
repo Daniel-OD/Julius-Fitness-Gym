@@ -109,6 +109,7 @@ return [
         'subtitle' => 'Átlátható árak. Nincs meglepetés.',
         'no_plans' => 'Jelenleg nincs aktív bérlet.',
         'popular' => 'Népszerű',
+        'day' => 'nap',
         'days' => 'nap',
         'per_visit' => '/ látogatás',
         'per_month' => '/ hónap',

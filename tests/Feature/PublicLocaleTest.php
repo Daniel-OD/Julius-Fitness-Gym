@@ -1,7 +1,9 @@
 <?php
 
 use App\Contracts\SettingsRepository;
+use App\Enums\Status;
 use App\Models\Member;
+use App\Models\Plan;
 use App\Support\PublicLocale;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -117,4 +119,16 @@ it('shows the current opening hours', function (): void {
         ->assertSee('Dum: închis')
         ->assertDontSee('23:00')
         ->assertDontSee('Deschis zilnic');
+});
+
+it('labels short plans by their real length', function (): void {
+    Plan::factory()->create(['status' => Status::Active, 'days' => 14, 'amount' => 100]);
+    Plan::factory()->create(['status' => Status::Active, 'days' => 1, 'amount' => 20]);
+
+    get(route('home'))
+        ->assertOk()
+        ->assertSee('/ 14 zile')
+        ->assertSee('1 zi')
+        ->assertDontSee('1 zile')
+        ->assertDontSee('/ lună');
 });

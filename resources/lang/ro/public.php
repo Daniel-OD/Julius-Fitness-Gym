@@ -111,6 +111,7 @@ return [
         'subtitle' => 'Prețuri clare. Fără surprize.',
         'no_plans' => 'Nu există planuri active momentan.',
         'popular' => 'Popular',
+        'day' => 'zi',
         'days' => 'zile',
         'per_visit' => '/ vizită',
         'per_month' => '/ lună',

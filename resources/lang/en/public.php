@@ -111,6 +111,7 @@ return [
         'subtitle' => 'Clear pricing. No surprises.',
         'no_plans' => 'No active plans available at the moment.',
         'popular' => 'Popular',
+        'day' => 'day',
         'days' => 'days',
         'per_visit' => '/ visit',
         'per_month' => '/ month',

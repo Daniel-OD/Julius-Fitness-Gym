@@ -34,3 +34,7 @@ Thumbs.db
 .env.bak*
 /tests/Browser/Screenshots
 /tests/Browser/Traces
+
+# dompdf font cache, generated on the server
+/storage/fonts/*
+!/storage/fonts/.gitignore

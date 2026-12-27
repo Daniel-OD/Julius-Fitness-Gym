@@ -44,7 +44,7 @@
 
     $planPeriod = fn ($plan) => match (true) {
         ($plan->days ?? 0) <= 1 => __('public.plans.per_visit'),
-        ($plan->days ?? 0) <= 31 => __('public.plans.per_month'),
+        ($plan->days ?? 0) >= 28 && $plan->days <= 31 => __('public.plans.per_month'),
         default => __('public.plans.per_days', ['days' => $plan->days]),
     };
 @endphp
@@ -196,7 +196,7 @@
                                     stroke-linejoin="round">
                                     <path d="M20 6 9 17l-5-5" />
                                 </svg>
-                                {{ $plan->days }} {{ __('public.plans.days') }}
+                                {{ $plan->days }} {{ (int) $plan->days === 1 ? __('public.plans.day') : __('public.plans.days') }}
                             </li>
                         </ul>
                         <div class="mt-10">
