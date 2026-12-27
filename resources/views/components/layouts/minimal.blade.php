@@ -15,7 +15,7 @@
         <div class="mb-6 flex items-center justify-between gap-4 sm:mb-8">
             <a href="{{ url('/') }}"
                 class="inline-flex min-h-11 items-center text-sm font-medium text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white">
-                Julius Fitness
+                Julius Fitness Gym
             </a>
             <button type="button" data-theme-toggle
                 class="min-h-11 rounded-full border border-zinc-200 px-4 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-100 dark:border-white/15 dark:text-zinc-300 dark:hover:bg-white/5"

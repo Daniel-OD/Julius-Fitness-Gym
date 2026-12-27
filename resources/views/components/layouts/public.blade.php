@@ -21,11 +21,13 @@
         <div class="jf-safe-x mx-auto flex h-14 max-w-7xl items-center gap-2 px-4 sm:h-16 sm:gap-4 sm:px-6 lg:px-8">
             <a href="{{ url('/') }}" class="flex min-w-0 items-center gap-2.5">
                 <x-application-mark class="h-9 w-9 shrink-0" />
-                <span class="truncate text-sm font-semibold tracking-tight text-zinc-900 dark:text-white">Julius Fitness</span>
+                <span class="truncate text-sm font-semibold tracking-tight text-zinc-900 dark:text-white">Julius Fitness Gym</span>
             </a>
 
+            <x-ui.theme-toggle class="ml-auto lg:hidden" />
+
             <button type="button" data-public-nav-toggle
-                class="jf-touch-target ml-auto inline-flex items-center justify-center rounded-full border border-zinc-200 p-2 text-zinc-700 dark:border-white/15 dark:text-white lg:hidden"
+                class="jf-touch-target inline-flex items-center justify-center rounded-full border border-zinc-200 p-2 text-zinc-700 dark:border-white/15 dark:text-white lg:hidden"
                 aria-expanded="false" aria-controls="public-mobile-nav" aria-label="{{ __('public.nav.menu') }}">
                 <svg class="h-5 w-5" data-public-nav-icon-open viewBox="0 0 24 24" fill="none" stroke="currentColor"
                     stroke-width="2" stroke-linecap="round">
@@ -128,7 +130,7 @@
                 <div class="col-span-2 md:col-span-1">
                     <div class="flex items-center gap-2.5">
                         <x-application-mark class="h-8 w-8 shrink-0" />
-                        <span class="font-semibold tracking-tight text-zinc-900 dark:text-white">Julius Fitness</span>
+                        <span class="font-semibold tracking-tight text-zinc-900 dark:text-white">Julius Fitness Gym</span>
                     </div>
                     <p class="mt-4 max-w-xs text-sm leading-relaxed text-zinc-600 dark:text-white/55">
                         {{ __('public.footer.tagline') }}
