@@ -135,6 +135,34 @@
                     <p class="mt-4 max-w-xs text-sm leading-relaxed text-zinc-600 dark:text-white/55">
                         {{ __('public.footer.tagline') }}
                     </p>
+                    <ul class="mt-4 flex gap-2">
+                        <li>
+                            <a href="https://www.facebook.com/JuliusFitnessGym/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"
+                                class="flex h-11 w-11 items-center justify-center rounded-full border border-zinc-200 text-zinc-600 transition-colors hover:text-zinc-900 dark:border-white/10 dark:text-white/55 dark:hover:text-white">
+                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                                </svg>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.instagram.com/fitgym.jibou/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"
+                                class="flex h-11 w-11 items-center justify-center rounded-full border border-zinc-200 text-zinc-600 transition-colors hover:text-zinc-900 dark:border-white/10 dark:text-white/55 dark:hover:text-white">
+                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="2" y="2" width="20" height="20" rx="5" />
+                                    <circle cx="12" cy="12" r="4" />
+                                    <path d="M17.5 6.5h.01" />
+                                </svg>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.tiktok.com/@fit.gym.jibou" target="_blank" rel="noopener noreferrer" aria-label="TikTok"
+                                class="flex h-11 w-11 items-center justify-center rounded-full border border-zinc-200 text-zinc-600 transition-colors hover:text-zinc-900 dark:border-white/10 dark:text-white/55 dark:hover:text-white">
+                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
+                                </svg>
+                            </a>
+                        </li>
+                    </ul>
                     <x-ui.install-app class="mt-4 max-w-xs" />
                 </div>
                 <div>
