@@ -5,9 +5,11 @@ namespace App\Filament\Pages;
 use App\Contracts\SettingsRepository;
 use App\Helpers\Helpers;
 use App\Mail\TestMailConfigurationMail;
+use App\Models\User;
 use App\Support\MailConfigurator;
 use Carbon\Carbon;
 use Filament\Actions\Action;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
@@ -90,6 +92,15 @@ class Settings extends Page implements HasForms
         $settings['mail'] = $mail;
 
         return $settings;
+    }
+
+    /** Only administrators may open the settings, also by direct address. */
+    #[\Override]
+    public static function canAccess(): bool
+    {
+        $user = Filament::auth()->user();
+
+        return $user instanceof User && $user->isAdministrator();
     }
 
     #[\Override]
