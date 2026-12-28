@@ -5,6 +5,7 @@ import { START_URL, staysInApp } from './navigation.js';
 test('pages of the gym site stay in the app', () => {
     assert.ok(staysInApp(START_URL));
     assert.ok(staysInApp('https://juliusgym.ro/member/dashboard'));
+    assert.ok(staysInApp('https://beta.juliusgym.ro/member/login'));
     assert.ok(staysInApp('https://WWW.juliusgym.ro:443/member?tab=1'));
 });
 

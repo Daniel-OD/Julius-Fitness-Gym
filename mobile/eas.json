@@ -7,6 +7,9 @@
       "distribution": "internal",
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_START_URL": "https://beta.juliusgym.ro/member/login"
       }
     }
   }
