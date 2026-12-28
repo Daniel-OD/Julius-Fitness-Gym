@@ -48,3 +48,6 @@ docker-compose.yml
 .DS_Store
 Thumbs.db
 *.log
+
+# Mobile app (built by Expo, not part of the web image)
+/mobile

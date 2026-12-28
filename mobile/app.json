@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "Julius Gym",
+    "slug": "julius-gym",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "android": {
+      "package": "ro.juliusgym.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#16222e",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "ro.juliusgym.app"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "62f98f88-4bed-416a-97c1-4fcebb742335"
+      }
+    }
+  }
+}
