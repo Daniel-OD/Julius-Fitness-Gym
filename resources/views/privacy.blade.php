@@ -9,7 +9,7 @@
 
         <h2>Cine suntem</h2>
         <p>FITGYM DIAMANU S.R.L., CUI 35587227, nr. în registrul comerțului J2016000080315, cu sediul în Str. Wesselényi Miklós 2, Jibou, administrează Julius Fitness Gym (Str. Tudor Vladimirescu 2, Jibou) și este operatorul datelor tale.</p>
-        <p>Pentru orice cerere despre date ne poți scrie la <a href="mailto:contact@juliusgym.ro">contact@juliusgym.ro</a> {!! $confirm('adresa primește mesaje') !!}, poți cere la recepție sau ne poți trimite o scrisoare la sediu.</p>
+        <p>Pentru orice cerere despre date ne poți scrie la <a href="mailto:contact@juliusgym.ro">contact@juliusgym.ro</a> {!! $confirm('testarea adresei') !!}, poți cere la recepție sau ne poți trimite o scrisoare la sediu.</p>
 
         <h2>Ce date prelucrăm, de ce și în ce temei</h2>
         <ul>
@@ -23,6 +23,9 @@
         </ul>
         <p>Datele vin de la tine sau sunt completate de personal la recepție. Fără nume și date de contact nu îți putem face cont sau abonament; celelalte sunt opționale.</p>
 
+        <h2>Supraveghere video</h2>
+        <p>Sala are camere video, pentru siguranța persoanelor și a bunurilor (interes legitim). Camerele sunt în {!! $confirm('ce zone') !!} și nu filmează în vestiare sau toalete {!! $confirm('nicio cameră în aceste spații') !!}. Imaginile se păstrează {!! $confirm('câte zile') !!} și le poate vedea {!! $confirm('cine') !!}. Autoritățile le primesc când legea o cere.</p>
+
         <h2>Cine primește datele</h2>
         <p>Personalul sălii, în limita atribuțiilor. Furnizorii care ne ajută: găzduirea serverului, trimiterea emailurilor, serviciile de contabilitate și întreținerea aplicației. Autoritățile primesc date când legea o cere. Paginile publice încarcă fonturi de la Google, care primește astfel adresa IP a vizitatorului. Unii furnizori pot prelucra date în afara Spațiului Economic European, caz în care se aplică garanțiile cerute de lege (decizie de adecvare sau clauze contractuale standard). Nu vindem datele.</p>
 
@@ -30,7 +33,8 @@
         <ul>
             <li>Cont și profil: cât ești membru și cel mult 5 ani după încheierea ultimului abonament.</li>
             <li>Facturi și documente contabile: 5 ani, socotiți de la 1 iulie a anului următor, conform legii contabilității.</li>
-            <li>Intrările în sală și cererile de informații: cel mult 5 ani.</li>
+            <li>Intrările și ieșirile din sală: un an.</li>
+            <li>Cererile de informații: cel mult 5 ani.</li>
             <li>Copiile de siguranță: cel mult 5 ani.</li>
         </ul>
 

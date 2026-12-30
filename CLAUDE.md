@@ -38,6 +38,7 @@ php artisan shield:generate --resource=SomeResource --panel=admin
 php artisan gym:invoices --mark-overdue
 php artisan gym:subscriptions --mark-expired --mark-expiring
 php artisan gym:subscription-expiry-notifications
+php artisan gym:prune-personal-data    # apply the privacy retention periods
 
 # Backup / restore / install (app/Console/Commands)
 php artisan app:backup            # zip database + settings to configured folder
