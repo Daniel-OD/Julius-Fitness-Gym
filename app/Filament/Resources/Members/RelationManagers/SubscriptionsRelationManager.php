@@ -50,7 +50,7 @@ class SubscriptionsRelationManager extends RelationManager
             ->headerActions([
                 CreateAction::make()
                     ->icon('heroicon-s-plus')
-                    ->modalHeading(__('app.actions.new', ['resource' => __('app.resources.subscriptions.singular')]))
+                    ->modalHeading(__('app.actions.new', ['resource' => mb_strtolower(__('app.resources.subscriptions.singular'))]))
                     ->modalWidth('6xl')
                     ->closeModalByClickingAway(false)
                     ->createAnother(false),

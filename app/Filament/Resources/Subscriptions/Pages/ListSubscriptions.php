@@ -20,7 +20,7 @@ class ListSubscriptions extends ListRecords
         return [
             CreateAction::make()
                 ->icon('heroicon-m-plus')
-                ->label(__('app.actions.new', ['resource' => SubscriptionResource::getModelLabel()]))
+                ->label(__('app.actions.new', ['resource' => mb_strtolower(SubscriptionResource::getModelLabel())]))
                 ->visible(Subscription::exists()),
         ];
     }

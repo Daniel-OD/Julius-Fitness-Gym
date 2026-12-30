@@ -495,7 +495,7 @@ return [
 
     'actions' => [
         'back' => 'Înapoi',
-        'new' => 'Nou',
+        'new' => 'Adaugă :resource',
         'save' => 'Salvează',
         'save_add_another' => 'Salvează și adaugă altul',
         'edit' => 'Editează',

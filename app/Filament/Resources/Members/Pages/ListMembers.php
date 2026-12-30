@@ -24,7 +24,7 @@ class ListMembers extends ListRecords
     {
         return [
             Action::make('new_member')
-                ->label(__('app.actions.new', ['resource' => MemberResource::getModelLabel()]))
+                ->label(__('app.actions.new', ['resource' => mb_strtolower(MemberResource::getModelLabel())]))
                 ->icon('heroicon-m-plus')
                 ->modalWidth('4xl')
                 ->extraModalWindowAttributes(['class' => 'jf-onboarding-wizard'])

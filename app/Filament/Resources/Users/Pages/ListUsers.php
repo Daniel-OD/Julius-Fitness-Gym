@@ -20,7 +20,7 @@ class ListUsers extends ListRecords
         return [
             CreateAction::make()
                 ->icon('heroicon-m-plus')
-                ->label(__('app.actions.new', ['resource' => UserResource::getModelLabel()])),
+                ->label(__('app.actions.new', ['resource' => mb_strtolower(UserResource::getModelLabel())])),
         ];
     }
 

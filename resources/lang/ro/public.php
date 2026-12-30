@@ -28,7 +28,7 @@ return [
         'light_mode' => 'Luminos',
         'dark_mode' => 'Întunecat',
         'toggle_theme' => 'Comută tema',
-        'scroll' => 'Scroll',
+        'scroll' => 'Derulează',
         'currency' => 'lei',
     ],
 
@@ -123,6 +123,7 @@ return [
     'cta' => [
         'title' => 'Gata să începi?',
         'subtitle' => 'Creează-ți contul sau vino la o vizită. Primul pas e cel mai greu.',
+        'subtitle_closed' => 'Vino la o vizită sau sună-ne. Primul pas e cel mai greu.',
         'call_us' => 'Sună-ne',
         'member_title' => 'Ne vedem la sală',
         'member_subtitle' => 'Ai o întrebare? Sună-ne sau întreabă la recepție.',

@@ -63,6 +63,13 @@
                 font-weight: 600;
                 font-size: 13px;
             }
+
+            @media (prefers-color-scheme: dark) {
+                body { background: #09090b; color: #fafafa; }
+                .card, .btn { background: #18181b; border-color: #27272a; color: #fafafa; }
+                p, .meta { color: #a1a1aa; }
+                ul { color: #fafafa; }
+            }
         </style>
     </head>
     <body>

@@ -121,6 +121,7 @@ return [
     'cta' => [
         'title' => 'Készen állsz?',
         'subtitle' => 'Hozd létre a fiókodat, vagy látogass el hozzánk. Az első lépés a legnehezebb.',
+        'subtitle_closed' => 'Látogass el hozzánk vagy hívj fel minket. Az első lépés a legnehezebb.',
         'call_us' => 'Hívj minket',
     ],
 

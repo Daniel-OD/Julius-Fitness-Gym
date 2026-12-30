@@ -109,7 +109,7 @@ class SubscriptionForm
                     ->columnSpanFull()
                     ->schema([
                         Select::make('member_id')
-                            ->columnSpan(2)
+                            ->columnSpan(['lg' => 2])
                             ->relationship('member', 'name')
                             ->label(__('app.fields.member'))
                             ->placeholder(__('app.placeholders.select_member'))
@@ -117,10 +117,10 @@ class SubscriptionForm
                             ->hiddenOn([SubscriptionsRelationManager::class, CreateMember::class])
                             ->required(),
                         Select::make('plan_id')
-                            ->columnSpan(fn ($livewire): int => ($livewire instanceof SubscriptionsRelationManager ||
+                            ->columnSpan(fn ($livewire): array => ['lg' => ($livewire instanceof SubscriptionsRelationManager ||
                                 $livewire instanceof CreateMember)
                                 ? 4
-                                : 2)
+                                : 2])
                             ->relationship('plan', 'name')
                             ->placeholder(__('app.placeholders.select_plan'))
                             ->searchable(['code', 'name'])
