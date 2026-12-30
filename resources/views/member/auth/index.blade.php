@@ -168,10 +168,19 @@
                     <x-ui.button type="submit" variant="primary" size="md" class="w-full">
                         {{ __('app.member.auth.create_account') }}
                     </x-ui.button>
+
+                    <p class="text-center text-sm text-zinc-500 dark:text-zinc-400">
+                        {{ __('app.member_data.register_notice') }}
+                        <a href="{{ route('privacy') }}" class="underline">{{ __('app.member_data.privacy_link') }}</a>
+                    </p>
                 </form>
             </div>
         </div>
     </div>
+
+    <p class="mt-4 text-center text-sm">
+        <a href="{{ route('privacy') }}" class="inline-flex min-h-11 items-center px-2 text-zinc-500 underline dark:text-zinc-400">{{ __('app.member_data.privacy_link') }}</a>
+    </p>
 
     <x-ui.email-confirm-dialog id="confirm-register-email" :confirm-label="__('app.member_portal.confirm_email_register')" />
 </x-layouts.minimal>

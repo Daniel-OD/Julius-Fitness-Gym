@@ -128,6 +128,7 @@ return [
         'tagline' => 'Allenati in modo intelligente. Resta costante. Ottieni risultati.',
         'gym' => 'Palestra',
         'support' => 'Supporto',
+        'privacy' => 'Privacy',
         'hours_title' => 'Orari',
         'hours' => [
             'weekdays' => 'Lun–Ven: 08:00 – 22:00',

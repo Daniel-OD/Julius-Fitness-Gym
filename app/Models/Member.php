@@ -47,6 +47,7 @@ use Illuminate\Support\Str;
  * @property Status|null $status
  * @property int|null $user_id
  * @property string|null $last_checkin_at
+ * @property Carbon|null $deletion_requested_at
  */
 #[Fillable([
     'photo', 'name', 'email', 'password', 'contact',
@@ -72,6 +73,7 @@ class Member extends Authenticatable implements MustVerifyEmail
     protected function casts(): array
     {
         return [
+            'deletion_requested_at' => 'datetime',
             'dob' => 'date',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',

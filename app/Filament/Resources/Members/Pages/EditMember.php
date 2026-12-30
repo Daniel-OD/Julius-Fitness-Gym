@@ -34,6 +34,16 @@ class EditMember extends EditRecord
     }
 
     #[\Override]
+    public function getSubheading(): ?string
+    {
+        $requestedAt = $this->record->deletion_requested_at;
+
+        return $requestedAt === null
+            ? null
+            : __('app.member_data.staff_notice', ['date' => $requestedAt->format('d.m.Y')]);
+    }
+
+    #[\Override]
     public function getTitle(): string
     {
         return __('app.actions.edit', ['resource' => MemberResource::getModelLabel()]);

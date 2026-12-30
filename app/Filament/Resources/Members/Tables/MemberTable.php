@@ -51,7 +51,9 @@ class MemberTable
                     ->label(__('app.fields.member'))
                     ->searchable(['name', 'code', 'email'])
                     ->sortable()
-                    ->description(fn (Member $record): string => $record->code)
+                    ->description(fn (Member $record): string => $record->deletion_requested_at === null
+                        ? $record->code
+                        : $record->code.' · '.__('app.member_data.badge'))
                     ->weight(FontWeight::SemiBold)
                     ->wrap()
                     ->grow()
@@ -162,6 +164,10 @@ class MemberTable
             ])
             ->filters([
                 TrashedFilter::make(),
+                Filter::make('deletion_requested')
+                    ->label(__('app.member_data.filter'))
+                    ->toggle()
+                    ->query(fn (Builder $query): Builder => $query->whereNotNull('deletion_requested_at')),
                 Filter::make('date')
                     ->schema([
                         DatePicker::make('date_from')

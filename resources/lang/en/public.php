@@ -150,6 +150,7 @@ return [
         'tagline' => 'Train smart. Stay consistent. Get results.',
         'gym' => 'Gym',
         'support' => 'Support',
+        'privacy' => 'Privacy',
         'hours_title' => 'Hours',
         'hours' => [
             'weekdays' => 'Mon–Fri: 08:00 – 22:00',

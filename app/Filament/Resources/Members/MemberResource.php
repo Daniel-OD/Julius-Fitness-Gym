@@ -45,6 +45,23 @@ class MemberResource extends Resource
         return static::getPluralModelLabel();
     }
 
+    /**
+     * Erasure requests waiting for an answer, so staff see them without looking.
+     */
+    #[\Override]
+    public static function getNavigationBadge(): ?string
+    {
+        $pending = Member::query()->whereNotNull('deletion_requested_at')->count();
+
+        return $pending > 0 ? (string) $pending : null;
+    }
+
+    #[\Override]
+    public static function getNavigationBadgeColor(): string
+    {
+        return 'danger';
+    }
+
     #[\Override]
     public static function getGloballySearchableAttributes(): array
     {

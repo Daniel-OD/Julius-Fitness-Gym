@@ -150,6 +150,7 @@ return [
         'tagline' => 'Antrenează inteligent. Rămâi constant. Obține rezultate.',
         'gym' => 'Sală',
         'support' => 'Suport',
+        'privacy' => 'Confidențialitate',
         'hours_title' => 'Program',
         'hours' => [
             'weekdays' => 'Lun–Vin: 08:00 – 22:00',
