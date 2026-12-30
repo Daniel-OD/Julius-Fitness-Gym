@@ -6,6 +6,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
 
 use function Pest\Laravel\actingAs;
+use function Pest\Laravel\assertAuthenticatedAs;
 use function Pest\Laravel\assertGuest;
 use function Pest\Laravel\get;
 use function Pest\Laravel\post;
@@ -62,7 +63,7 @@ it('opens the staff app on the user\'s own panel without signing them out', func
         ->get(route('staff.app'))
         ->assertRedirect(Filament::getPanel('office')->getUrl());
 
-    $this->assertAuthenticatedAs($employee, 'web');
+    assertAuthenticatedAs($employee, 'web');
 });
 
 it('lands on the team login after signing out of a panel', function (): void {
