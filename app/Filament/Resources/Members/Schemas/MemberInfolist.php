@@ -77,9 +77,6 @@ class MemberInfolist
                                     ->formatStateUsing(fn (string $state): string => self::optionLabel('goal', $state))
                                     ->label(__('app.fields.goal'))
                                     ->placeholder(__('app.placeholders.na')),
-                                TextEntry::make('health_issue')
-                                    ->label(__('app.fields.health_issues'))
-                                    ->placeholder(__('app.placeholders.na')),
                             ])->columnSpan(4)->columns(3),
                     ])->columns(5),
                 Section::make(__('app.ui.location'))
