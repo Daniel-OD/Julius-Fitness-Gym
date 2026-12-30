@@ -2,15 +2,12 @@
 
 namespace App\Models;
 
-use App\Observers\InvoiceTransactionObserver;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
-#[ObservedBy(InvoiceTransactionObserver::class)]
 #[Fillable([
     'invoice_id',
     'type',

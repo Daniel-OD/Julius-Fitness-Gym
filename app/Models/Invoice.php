@@ -4,21 +4,19 @@ namespace App\Models;
 
 use App\Enums\Status;
 use App\Helpers\Helpers;
-use App\Observers\InvoiceObserver;
+use App\Services\Invoices\InvoiceIssuer;
 use App\Services\Subscriptions\PendingSubscriptionActivator;
 use App\Support\AppConfig;
 use App\Support\Billing\InvoiceCalculator;
 use Carbon\Carbon;
 use Database\Factories\InvoiceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[ObservedBy(InvoiceObserver::class)]
 #[Fillable([
     'number',
     'subscription_id',
@@ -55,6 +53,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $cancel_reason
  * @property int|null $cancelled_by
  * @property Carbon|null $cancelled_at
+ * @property Carbon|null $issued_at
  */
 class Invoice extends Model
 {
@@ -75,6 +74,7 @@ class Invoice extends Model
         'due_date' => 'date',
         'status' => Status::class,
         'cancelled_at' => 'datetime',
+        'issued_at' => 'datetime',
     ];
 
     /**
@@ -104,6 +104,14 @@ class Invoice extends Model
     public function getDisplayStatusLabel(): string
     {
         return $this->status->getLabel();
+    }
+
+    /**
+     * Whether this record is a real invoice, with a document that can be shown and sent.
+     */
+    public function isIssued(): bool
+    {
+        return $this->issued_at !== null;
     }
 
     public function syncFromTransactions(): void
@@ -153,6 +161,7 @@ class Invoice extends Model
         $this->refresh();
 
         app(PendingSubscriptionActivator::class)->activateIfSettled($this);
+        app(InvoiceIssuer::class)->issueIfPaidOnline($this);
     }
 
     #[\Override]
@@ -177,7 +186,10 @@ class Invoice extends Model
             if (! $invoice->number) {
                 $invoice->number = Helpers::generateLastNumber('invoice', Invoice::class, $invoice->date);
             }
-            Helpers::updateLastNumber('invoice', $invoice->number, $invoice->date);
+            // An issued invoice is numbered in its own series, which must not move this counter.
+            if (! $invoice->isIssued()) {
+                Helpers::updateLastNumber('invoice', $invoice->number, $invoice->date);
+            }
 
             $taxRate = Helpers::getTaxRate() ?: 0;
             $summary = InvoiceCalculator::summary(

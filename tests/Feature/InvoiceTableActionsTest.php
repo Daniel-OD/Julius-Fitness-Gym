@@ -178,6 +178,7 @@ it('email_invoice action queues the invoice issued email job', function (): void
     Bus::fake();
 
     $invoice = makeInvoiceForTable(150.0, 'issued');
+    $invoice->forceFill(['issued_at' => now()])->saveQuietly();
 
     Livewire::actingAs(invoiceAdmin())
         ->test(ListInvoices::class)
@@ -192,6 +193,7 @@ it('email_receipt action queues the payment receipt email job', function (): voi
     Bus::fake();
 
     $invoice = makeInvoiceForTable(150.0, 'paid');
+    $invoice->forceFill(['issued_at' => now()])->saveQuietly();
     $invoice->update(['paid_amount' => 150, 'due_amount' => 0]);
     $transaction = InvoiceTransaction::create([
         'invoice_id' => $invoice->id,

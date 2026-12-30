@@ -257,6 +257,12 @@ class Settings extends Page implements HasForms
                     $this->guidePanel('invoice'),
                     Grid::make(3)
                         ->schema([
+                            TextInput::make('invoice.series')
+                                ->placeholder('WEB')
+                                ->label(__('app.settings.fields.invoice_series'))
+                                ->helperText(__('app.settings.hints.invoice_series'))
+                                ->alphaNum()
+                                ->maxLength(10),
                             TextInput::make('invoice.prefix')
                                 ->placeholder(__('app.settings.placeholders.prefix'))
                                 ->label(__('app.settings.fields.prefix')),
@@ -296,10 +302,6 @@ class Settings extends Page implements HasForms
                                         ->inlineLabel(),
                                     Toggle::make('notifications.email.auto_send_invoice_issued')
                                         ->label(__('app.settings.fields.auto_send_invoice_issued'))
-                                        ->default(false)
-                                        ->inlineLabel(),
-                                    Toggle::make('notifications.email.auto_send_payment_receipt')
-                                        ->label(__('app.settings.fields.auto_send_payment_receipt'))
                                         ->default(false)
                                         ->inlineLabel(),
                                     Toggle::make('notifications.email.subscription_expiring')

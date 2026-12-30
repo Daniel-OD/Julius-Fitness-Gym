@@ -57,6 +57,10 @@ final class InvoiceDocument
     {
         $missing = [];
 
+        if (! $invoice->isIssued()) {
+            $missing[] = __('app.invoices.missing.online_payment');
+        }
+
         if (! filled($invoice->number)) {
             $missing[] = __('app.invoices.missing.invoice_number');
         }

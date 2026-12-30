@@ -45,6 +45,7 @@ class InvoiceTable
                 TextColumn::make('number')
                     ->visibleFrom('md')
                     ->label(__('app.fields.invoice_number'))
+                    ->description(fn (Invoice $record): ?string => $record->isIssued() ? (string) __('app.invoices.document_issued') : null)
                     ->sortable(),
                 TextColumn::make('subscription.member.name')
                     ->label(__('app.fields.member'))
@@ -392,7 +393,7 @@ class InvoiceTable
 
                                 return null;
                             })
-                            ->visible(fn (Invoice $record): bool => auth()->user()?->can('update', $record) ?? false),
+                            ->visible(fn (Invoice $record): bool => $record->isIssued() && (auth()->user()?->can('update', $record) ?? false)),
                         Action::make('email_receipt')
                             ->label(__('app.actions.email_receipt'))
                             ->icon('heroicon-o-envelope-open')
@@ -467,13 +468,13 @@ class InvoiceTable
 
                                 return null;
                             })
-                            ->visible(fn (Invoice $record): bool => (auth()->user()?->can('update', $record) ?? false) && (float) ($record->paid_amount ?? 0) > 0),
+                            ->visible(fn (Invoice $record): bool => $record->isIssued() && (auth()->user()?->can('update', $record) ?? false) && (float) ($record->paid_amount ?? 0) > 0),
                         Action::make('preview_invoice')
                             ->label(__('app.actions.view_pdf'))
                             ->icon('heroicon-o-document-text')
                             ->url(fn (Invoice $record): string => route('invoices.preview', $record))
                             ->openUrlInNewTab()
-                            ->visible(fn (Invoice $record): bool => auth()->user()?->can('view', $record) ?? false),
+                            ->visible(fn (Invoice $record): bool => $record->isIssued() && (auth()->user()?->can('view', $record) ?? false)),
                         Action::make('download_invoice')
                             ->label(__('app.actions.download'))
                             ->icon('heroicon-o-arrow-down-tray')
@@ -491,7 +492,7 @@ class InvoiceTable
 
                                 return null;
                             })
-                            ->visible(fn (Invoice $record): bool => auth()->user()?->can('view', $record) ?? false),
+                            ->visible(fn (Invoice $record): bool => $record->isIssued() && (auth()->user()?->can('view', $record) ?? false)),
                         ViewAction::make()
                             ->url(fn ($record): string => InvoiceResource::getUrl('view', ['record' => $record])),
                         EditAction::make()

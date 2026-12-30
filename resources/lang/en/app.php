@@ -219,6 +219,7 @@ return [
         ],
         'fields' => [
             'admin_guide_enabled' => 'Show admin guide on pages',
+            'invoice_series' => 'Invoice series',
             'company_name' => 'Company name',
             'company_cui' => 'Tax ID (CUI)',
             'company_reg_com' => 'Trade register number',
@@ -297,6 +298,7 @@ return [
             'press_enter_to_add' => 'Press Enter to add.',
             'type_category' => 'Type a category and press Enter.',
             'type_discount' => 'Type a discount and press Enter.',
+            'invoice_series' => 'For invoices issued for online payments.',
             'tokens_invoice' => 'Available tokens: {member_name}, {invoice_number}, {gym_name}',
             'tokens_receipt' => 'Available tokens: {member_name}, {invoice_number}, {amount}, {gym_name}',
             'backup_path' => 'Enter the full path to your Google Drive or iCloud synced folder.',
@@ -346,7 +348,9 @@ return [
         'erase' => 'Erase personal data',
         'erase_help' => 'For a GDPR request. Phone, email, address, photo, date of birth, health notes and the account are erased. The name and the invoices stay, as accounting law requires. This cannot be undone.',
         'erased' => 'Personal data erased.',
+        'document_issued' => 'Invoice issued',
         'missing' => [
+            'online_payment' => 'An invoice is issued only for an online payment',
             'invoice_number' => 'Invoice number',
             'invoice_date' => 'Invoice date',
             'subscription' => 'Subscription',
@@ -552,6 +556,7 @@ return [
         'subscription_badge_ok' => ':days days remaining',
         'subscription_badge_soon' => 'Expires in :days days',
         'subscription_badge_urgent' => 'Only :days days left',
+        'payments' => 'Payments',
         'no_invoices' => 'No invoices yet',
         'unpaid' => 'Unpaid',
         'download_pdf' => 'Download PDF',

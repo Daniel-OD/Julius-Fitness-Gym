@@ -125,7 +125,7 @@ class DayLedger
                     'client' => (string) $subscription?->member()->withTrashed()->value('name'),
                     'amount' => ($refund ? -1 : 1) * (float) $transaction->amount,
                     'method' => PaymentMethod::normalize($transaction->payment_method),
-                    'invoice' => (string) $invoice?->number,
+                    'invoice' => $invoice?->isIssued() ? (string) $invoice->number : '',
                     'note' => match (true) {
                         $invoice === null || $invoice->trashed() => (string) __('app.closing.invoice_deleted'),
                         $invoice->status->value === 'cancelled' => (string) __('app.closing.invoice_cancelled').($invoice->cancel_reason ? ": {$invoice->cancel_reason}" : ''),
@@ -243,7 +243,7 @@ class DayLedger
                     'client' => (string) $subscription?->member()->withTrashed()->value('name'),
                     'amount' => (float) $invoice->total_amount,
                     'method' => '',
-                    'invoice' => (string) $invoice->number,
+                    'invoice' => $invoice->isIssued() ? (string) $invoice->number : '',
                     'note' => (string) $invoice->cancel_reason,
                     'user' => (string) $invoice->canceller?->name,
                     'counts' => false,
