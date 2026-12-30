@@ -14,7 +14,7 @@
         @if ($sells)
             {{ $this->newMemberAction }}
             {{ $this->sellSubscriptionAction }}
-            <x-filament::button tag="a" size="xl" color="success" icon="heroicon-o-shopping-bag" class="jf-desk-tile"
+            <x-filament::button tag="a" size="xl" color="gray" icon="heroicon-o-shopping-bag" class="jf-desk-tile jf-desk-tile--products"
                 :href="\App\Filament\Office\Pages\SellProducts::getUrl(panel: 'office')">
                 {{ __('app.products.sell') }}
             </x-filament::button>

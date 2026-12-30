@@ -1570,6 +1570,29 @@ html.fi .jf-desk-tiles .jf-desk-tile:not(.fi-color) .fi-icon {
     color: #ff5a1f;
 }
 
+/* Money for goods keeps its green, on the icon only, so the scanner is the one filled tile. */
+html.fi .jf-desk-tiles .jf-desk-tile--products:not(.fi-color) .fi-icon {
+    color: #009966;
+}
+
+/* A ring that is easy to find with a keyboard or a barcode reader. */
+html.fi .jf-desk-tiles .fi-btn.jf-desk-tile:focus-visible {
+    outline: 3px solid #ff5a1f;
+    outline-offset: 3px;
+}
+
+/* A finger needs to see that the tap landed. */
+html.fi .jf-desk-tiles .fi-btn.jf-desk-tile:active {
+    transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.fi .jf-desk-tiles .fi-btn.jf-desk-tile:active {
+        transform: none;
+        opacity: 0.8;
+    }
+}
+
 .jf-desk-closing {
     display: flex;
     justify-content: center;
