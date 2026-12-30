@@ -32,6 +32,7 @@ use App\Support\AppLocale;
 use App\Support\Filament\InitialsAvatarProvider;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Enums\ThemeMode;
+use Filament\Facades\Filament;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -111,6 +112,14 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn (): View => view('filament.staff-app.head'),
+            )
+            ->renderHook(
+                PanelsRenderHook::BODY_END,
+                fn (): string => Filament::auth()->check() ? view('filament.staff-app.dialog')->render() : '',
+            )
             ->renderHook(
                 PanelsRenderHook::SIMPLE_PAGE_START,
                 fn (): View => view('filament.auth.team-banner'),

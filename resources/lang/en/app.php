@@ -1342,7 +1342,11 @@ return [
         'title' => 'Staff sign in',
         'subtitle' => 'For gym staff only.',
         'member_link' => 'A member? Sign in to your member account',
-        'from_member' => 'On the team? Sign in here',
+    ],
+    'staff_app' => [
+        'name' => 'Julius Staff',
+        'button' => 'Install the staff app',
+        'title' => 'Add Julius Staff to your home screen',
     ],
     'expense_categories' => [
         'rent' => 'Rent',

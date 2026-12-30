@@ -19,6 +19,7 @@ use App\Http\Controllers\MemberPhotoController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicLocaleController;
 use App\Http\Controllers\Reception\ReceptionScanController;
+use App\Http\Controllers\StaffAppController;
 use App\Http\Middleware\EnsurePublicSignupOpen;
 use Illuminate\Support\Facades\Route;
 
@@ -35,6 +36,9 @@ Route::middleware('throttle:10,1')->group(function (): void {
 Route::get('/', HomeController::class)->name('home');
 Route::view('/confidentialitate', 'privacy')->name('privacy')->middleware(EnsurePublicSignupOpen::class);
 Route::get('/locale/{locale}', PublicLocaleController::class)->name('public.locale');
+
+// Where the installed staff app opens (public/staff.webmanifest).
+Route::get('/echipa', StaffAppController::class)->name('staff.app');
 
 // Signed, expiring links to member photos (no extension in the path, so PHP serves them).
 Route::get('/member-photo', MemberPhotoController::class)
