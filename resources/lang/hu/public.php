@@ -128,6 +128,7 @@ return [
         'tagline' => 'Edződj okosan. Maradj következetes. Érj el eredményt.',
         'gym' => 'Terem',
         'support' => 'Támogatás',
+        'privacy' => 'Adatvédelem',
         'hours_title' => 'Nyitvatartás',
         'hours' => [
             'weekdays' => 'H–P: 08:00 – 22:00',

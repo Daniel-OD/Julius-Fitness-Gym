@@ -8,7 +8,8 @@ use App\Services\Members\MemberPersonalData;
 use Filament\Actions\Action;
 
 /**
- * Takes the place of permanent deletion for a member who has invoices.
+ * Takes the place of permanent deletion for a member who has invoices, and answers
+ * an erasure request sent from the member portal.
  */
 final class ErasePersonalDataAction
 {
@@ -19,8 +20,10 @@ final class ErasePersonalDataAction
             ->icon('heroicon-o-shield-exclamation')
             ->color('danger')
             ->requiresConfirmation()
-            ->modalDescription(__('app.invoices.erase_help'))
-            ->visible(fn (Member $record): bool => $record->hasInvoices())
+            ->modalDescription(fn (Member $record): string => $record->hasInvoices()
+                ? __('app.invoices.erase_help')
+                : __('app.member_data.erase_all_help'))
+            ->visible(fn (Member $record): bool => $record->hasInvoices() || $record->deletion_requested_at !== null)
             ->authorize(fn (Member $record): bool => auth()->user()?->can('forceDelete', $record) ?? false)
             ->successNotificationTitle(__('app.invoices.erased'))
             ->action(function (Action $action, Member $record): void {

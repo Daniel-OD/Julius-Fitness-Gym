@@ -7,6 +7,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\Member\AuthController as MemberAuthController;
 use App\Http\Controllers\Member\DashboardController as MemberDashboardController;
+use App\Http\Controllers\Member\DataController as MemberDataController;
 use App\Http\Controllers\Member\ForgotPasswordController;
 use App\Http\Controllers\Member\InvoiceController as MemberInvoiceController;
 use App\Http\Controllers\Member\PasswordController as MemberPasswordController;
@@ -31,6 +32,7 @@ Route::middleware('throttle:10,1')->group(function (): void {
 });
 
 Route::get('/', HomeController::class)->name('home');
+Route::view('/confidentialitate', 'privacy')->name('privacy');
 Route::get('/locale/{locale}', PublicLocaleController::class)->name('public.locale');
 
 // Signed, expiring links to member photos (no extension in the path, so PHP serves them).
@@ -80,6 +82,18 @@ Route::prefix('member')->group(function (): void {
     Route::post('logout', [MemberAuthController::class, 'logout'])
         ->middleware('member.auth')
         ->name('member.logout');
+
+    // Privacy rights do not depend on a confirmed email.
+    Route::middleware('member.auth')->group(function (): void {
+        Route::get('data', [MemberDataController::class, 'show'])->name('member.data');
+        Route::get('data/download', [MemberDataController::class, 'download'])
+            ->middleware('throttle:6,1')
+            ->name('member.data.download');
+        Route::post('data/deletion', [MemberDataController::class, 'requestDeletion'])
+            ->middleware('throttle:6,1')
+            ->name('member.data.deletion');
+        Route::delete('data/deletion', [MemberDataController::class, 'cancelDeletion'])->name('member.data.deletion.cancel');
+    });
 
     Route::middleware(['member.auth', 'member.verified'])->group(function (): void {
         Route::get('dashboard', [MemberDashboardController::class, 'index'])->name('member.dashboard');

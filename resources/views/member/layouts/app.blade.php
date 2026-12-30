@@ -56,6 +56,13 @@
 
     <main class="jf-safe-x jf-safe-b mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
         @yield('content')
+
+        <footer class="mt-10 flex flex-wrap justify-center gap-x-6 text-sm text-zinc-500 dark:text-zinc-400">
+            @auth('member')
+                <a href="{{ route('member.data') }}" class="inline-flex min-h-11 items-center underline">{{ __('app.member_data.title') }}</a>
+            @endauth
+            <a href="{{ route('privacy') }}" class="inline-flex min-h-11 items-center underline">{{ __('app.member_data.privacy_link') }}</a>
+        </footer>
     </main>
 </body>
 
