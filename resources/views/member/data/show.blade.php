@@ -12,7 +12,9 @@
             <h1 class="text-2xl font-semibold tracking-tight">{{ __('app.member_data.title') }}</h1>
             <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
                 {{ __('app.member_data.intro') }}
-                <a href="{{ route('privacy') }}" class="underline">{{ __('app.member_data.privacy_link') }}</a>
+                @if (\App\Support\PublicSignup::open())
+                    <a href="{{ route('privacy') }}" class="underline">{{ __('app.member_data.privacy_link') }}</a>
+                @endif
             </p>
         </div>
 

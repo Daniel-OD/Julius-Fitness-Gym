@@ -40,7 +40,7 @@
 
     $planSignupUrl = fn ($plan) => auth('member')->check()
         ? route('member.plans')
-        : route('member.register', ['plan' => $plan->id]);
+        : (\App\Support\PublicSignup::open() ? route('member.register', ['plan' => $plan->id]) : route('member.login'));
 
     $planPeriod = fn ($plan) => match (true) {
         ($plan->days ?? 0) <= 1 => __('public.plans.per_visit'),

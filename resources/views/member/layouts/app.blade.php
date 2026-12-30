@@ -61,7 +61,9 @@
             @auth('member')
                 <a href="{{ route('member.data') }}" class="inline-flex min-h-11 items-center underline">{{ __('app.member_data.title') }}</a>
             @endauth
-            <a href="{{ route('privacy') }}" class="inline-flex min-h-11 items-center underline">{{ __('app.member_data.privacy_link') }}</a>
+            @if (\App\Support\PublicSignup::open())
+                <a href="{{ route('privacy') }}" class="inline-flex min-h-11 items-center underline">{{ __('app.member_data.privacy_link') }}</a>
+            @endif
         </footer>
     </main>
 </body>

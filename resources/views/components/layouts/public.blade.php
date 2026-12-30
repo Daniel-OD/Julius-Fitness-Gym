@@ -177,7 +177,9 @@
                     <h4 class="text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-white/55">{{ __('public.footer.support') }}</h4>
                     <ul class="mt-4 space-y-2 text-sm text-zinc-600 dark:text-white/55">
                         <li><a href="#contact" class="transition-colors hover:text-zinc-900 dark:hover:text-white">{{ __('public.nav.contact') }}</a></li>
-                        <li><a href="{{ route('privacy') }}" class="transition-colors hover:text-zinc-900 dark:hover:text-white">{{ __('public.footer.privacy') }}</a></li>
+                        @if (\App\Support\PublicSignup::open())
+                            <li><a href="{{ route('privacy') }}" class="transition-colors hover:text-zinc-900 dark:hover:text-white">{{ __('public.footer.privacy') }}</a></li>
+                        @endif
                     </ul>
                 </div>
                 <div>
