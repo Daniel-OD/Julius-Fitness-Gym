@@ -123,6 +123,7 @@ return [
     'cta' => [
         'title' => 'Ready to start?',
         'subtitle' => 'Create your account or drop in for a visit. The first step is the hardest.',
+        'subtitle_closed' => 'Come for a visit or give us a call. The first step is the hardest.',
         'call_us' => 'Call us',
         'member_title' => 'See you at the gym',
         'member_subtitle' => 'Have a question? Call us or ask at the front desk.',

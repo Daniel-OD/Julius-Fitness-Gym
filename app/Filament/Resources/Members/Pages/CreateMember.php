@@ -73,7 +73,7 @@ class CreateMember extends CreateRecord
     #[\Override]
     public function getTitle(): string
     {
-        return __('app.actions.new', ['resource' => MemberResource::getModelLabel()]);
+        return __('app.actions.new', ['resource' => mb_strtolower(MemberResource::getModelLabel())]);
     }
 
     #[\Override]

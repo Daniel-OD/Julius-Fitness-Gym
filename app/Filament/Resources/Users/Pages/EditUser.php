@@ -21,7 +21,7 @@ class EditUser extends EditRecord
     #[\Override]
     public function getTitle(): string
     {
-        return __('app.actions.edit', ['resource' => UserResource::getModelLabel()]);
+        return __('app.actions.edit').': '.$this->getRecordTitle();
     }
 
     #[\Override]

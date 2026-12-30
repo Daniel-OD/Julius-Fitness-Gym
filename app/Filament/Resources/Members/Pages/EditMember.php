@@ -46,7 +46,7 @@ class EditMember extends EditRecord
     #[\Override]
     public function getTitle(): string
     {
-        return __('app.actions.edit', ['resource' => MemberResource::getModelLabel()]);
+        return __('app.actions.edit').': '.$this->getRecordTitle();
     }
 
     #[\Override]

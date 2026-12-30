@@ -2177,3 +2177,23 @@ html.dark .jf-panel-switch-item.jf-active {
 @media (display-mode: standalone) {
     .jf-team-member-link { display: none; }
 }
+
+/* Headings and empty states break into even lines. */
+html.fi :is(h1, h2, h3) {
+    text-wrap: balance;
+}
+
+/* White on the default success green is 3.7:1; one step darker passes. */
+html.fi .fi-btn.fi-color-success:not(.fi-outlined) {
+    background-color: var(--color-emerald-700);
+    color: #fff;
+}
+
+html.fi .fi-btn.fi-color-success:not(.fi-outlined) .fi-btn-icon,
+html.fi .fi-btn.fi-color-success:not(.fi-outlined) .fi-icon {
+    color: #fff;
+}
+
+html.fi .fi-btn.fi-color-success:not(.fi-outlined):hover {
+    background-color: var(--color-emerald-800);
+}

@@ -121,6 +121,7 @@ return [
     'cta' => [
         'title' => 'Pronto a iniziare?',
         'subtitle' => 'Crea il tuo account o vieni a trovarci. Il primo passo è il più difficile.',
+        'subtitle_closed' => 'Vieni a trovarci o chiamaci. Il primo passo è il più difficile.',
         'call_us' => 'Chiamaci',
     ],
 

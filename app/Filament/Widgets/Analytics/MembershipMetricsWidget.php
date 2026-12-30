@@ -40,7 +40,7 @@ class MembershipMetricsWidget extends StatsOverviewWidget
                 return [
                     'label' => '0%',
                     'icon' => 'heroicon-o-minus',
-                    'class' => 'text-gray-500',
+                    'class' => 'text-gray-600 dark:text-gray-400',
                 ];
             }
 
@@ -58,7 +58,7 @@ class MembershipMetricsWidget extends StatsOverviewWidget
             return [
                 'label' => '0%',
                 'icon' => 'heroicon-o-minus',
-                'class' => 'text-gray-500',
+                'class' => 'text-gray-600 dark:text-gray-400',
             ];
         }
 

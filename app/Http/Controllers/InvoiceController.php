@@ -33,8 +33,8 @@ class InvoiceController extends Controller
 
         try {
             $pdfBytes = $renderer->render($invoice);
-        } catch (InvoiceDocumentNotRenderable) {
-            abort(422);
+        } catch (InvoiceDocumentNotRenderable $exception) {
+            return response()->view('invoices.error', $exception->viewData, 422);
         }
 
         return response($pdfBytes, 200, [

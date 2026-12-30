@@ -495,7 +495,7 @@ return [
 
     'actions' => [
         'back' => 'Back',
-        'new' => 'New',
+        'new' => 'Add :resource',
         'save' => 'Save',
         'save_add_another' => 'Save & add another',
         'edit' => 'Edit',

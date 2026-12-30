@@ -14,7 +14,7 @@ class CreateSubscription extends CreateRecord
     #[\Override]
     public function getTitle(): string
     {
-        return __('app.actions.new', ['resource' => SubscriptionResource::getModelLabel()]);
+        return __('app.actions.new', ['resource' => mb_strtolower(SubscriptionResource::getModelLabel())]);
     }
 
     #[\Override]
