@@ -1342,7 +1342,11 @@ return [
         'title' => 'Autentificare echipă',
         'subtitle' => 'Doar pentru personalul sălii.',
         'member_link' => 'Ești membru? Intră în contul de membru',
-        'from_member' => 'Ești din echipă? Intră aici',
+    ],
+    'staff_app' => [
+        'name' => 'Julius Echipă',
+        'button' => 'Instalează aplicația echipei',
+        'title' => 'Adaugă Julius Echipă pe ecranul principal',
     ],
     'expense_categories' => [
         'rent' => 'Chirie',

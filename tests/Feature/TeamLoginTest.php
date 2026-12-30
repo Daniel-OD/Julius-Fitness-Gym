@@ -36,9 +36,9 @@ it('looks like the team login and links to the member one', function (string $ur
         ->assertDontSee(route('member.register'));
 })->with(['/staff/login', '/office/login']);
 
-it('links the member login to the team login', function (): void {
+it('keeps the team login off the member login', function (): void {
     get(route('member.login'))
         ->assertOk()
-        ->assertSee(route('filament.admin.auth.login'))
+        ->assertDontSee(route('filament.admin.auth.login'))
         ->assertDontSee('jf-team-banner');
 });

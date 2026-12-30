@@ -2139,6 +2139,45 @@ html.dark .jf-panel-switch-item.jf-active {
     }
 }
 
+/* Staff app: install button in the account menu, its steps, and nothing about members inside the app. */
+.jf-install-entry { display: none; padding: 0.25rem 0.5rem 0.5rem; }
+.jf-can-install .jf-install-entry { display: block; }
+
+.jf-install-button {
+    display: flex; width: 100%; min-height: 2.75rem; align-items: center; justify-content: center; gap: 0.5rem;
+    border-radius: 0.5rem; font-size: 0.875rem; font-weight: 600; border: 1px solid var(--gray-300);
+}
+.jf-install-button svg { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
+.dark .jf-install-button { border-color: var(--gray-700); }
+
+.jf-install-dialog {
+    margin: auto; width: min(22rem, calc(100vw - 2rem)); overflow: visible; padding: 0; text-align: left;
+    border-radius: 1rem; border: 1px solid var(--gray-200); background: white; color: var(--gray-900);
+}
+.dark .jf-install-dialog { border-color: var(--gray-800); background: var(--gray-950); color: white; }
+.jf-install-dialog::backdrop { background: rgb(0 0 0 / 0.7); }
+.jf-install-body { max-height: calc(100dvh - 7rem); overflow-y: auto; padding: 1.25rem; }
+.jf-install-body h2 { font-size: 1rem; font-weight: 600; }
+.jf-install-body ol { margin-top: 1rem; padding-left: 1.25rem; list-style: decimal; font-size: 0.875rem; line-height: 1.6; }
+.jf-install-body ol[hidden] { display: none; }
+.jf-install-body li + li { margin-top: 0.5rem; }
+.jf-install-body li svg {
+    display: inline-block; width: 1.5rem; height: 1.5rem; margin-left: 0.25rem; padding: 0.25rem;
+    vertical-align: middle; border-radius: 0.375rem; background: rgb(127 127 127 / 0.18);
+}
+.jf-install-hint { margin-top: 1rem; font-size: 0.75rem; line-height: 1.6; color: var(--gray-500); }
+.jf-install-close {
+    width: 100%; min-height: 2.75rem; margin-top: 1.25rem; border-radius: 0.75rem; font-size: 0.875rem;
+    font-weight: 600; background: var(--gray-900); color: white;
+}
+.dark .jf-install-close { background: white; color: black; }
+.jf-install-arrow { position: absolute; right: 0.5rem; bottom: -3rem; width: 2.5rem; height: 2.5rem; color: white; }
+.jf-install-arrow[hidden] { display: none; }
+
+@media (display-mode: standalone) {
+    .jf-team-member-link { display: none; }
+}
+
 /* Headings and empty states break into even lines. */
 html.fi :is(h1, h2, h3) {
     text-wrap: balance;
