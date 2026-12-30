@@ -12,7 +12,7 @@ class CreateEnquiry extends CreateRecord
     #[\Override]
     public function getTitle(): string
     {
-        return __('app.actions.new', ['resource' => EnquiryResource::getModelLabel()]);
+        return __('app.actions.new', ['resource' => mb_strtolower(EnquiryResource::getModelLabel())]);
     }
 
     #[\Override]

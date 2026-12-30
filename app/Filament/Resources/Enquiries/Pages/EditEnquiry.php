@@ -20,7 +20,7 @@ class EditEnquiry extends EditRecord
     #[\Override]
     public function getTitle(): string
     {
-        return __('app.actions.edit', ['resource' => EnquiryResource::getModelLabel()]);
+        return __('app.actions.edit').': '.$this->getRecordTitle();
     }
 
     #[\Override]

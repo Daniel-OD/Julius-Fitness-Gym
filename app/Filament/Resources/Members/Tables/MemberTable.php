@@ -159,7 +159,7 @@ class MemberTable
             ->emptyStateActions([
                 CreateAction::make()
                     ->icon('heroicon-o-plus')
-                    ->label(__('app.actions.new', ['resource' => __('app.resources.members.singular')]))
+                    ->label(__('app.actions.new', ['resource' => mb_strtolower(__('app.resources.members.singular'))]))
                     ->hidden(fn (): bool => Member::exists()),
             ])
             ->filters([

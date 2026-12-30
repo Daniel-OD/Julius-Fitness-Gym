@@ -148,16 +148,16 @@ class SubscriptionTable
             ->emptyStateActions([
                 CreateAction::make()
                     ->icon('heroicon-o-plus')
-                    ->label(__('app.actions.new', ['resource' => __('app.resources.subscriptions.singular')]))
+                    ->label(__('app.actions.new', ['resource' => mb_strtolower(__('app.resources.subscriptions.singular'))]))
                     ->visible(fn (): bool => Member::exists() && Plan::exists()),
                 Action::make('create_member')
                     ->icon('heroicon-o-plus')
-                    ->label(__('app.actions.new', ['resource' => __('app.resources.members.singular')]))
+                    ->label(__('app.actions.new', ['resource' => mb_strtolower(__('app.resources.members.singular'))]))
                     ->url(fn (): string => route('filament.admin.resources.members.create'))
                     ->hidden(fn () => Member::exists()),
                 Action::make('create_plan')
                     ->icon('heroicon-o-plus')
-                    ->label(__('app.actions.new', ['resource' => __('app.resources.plans.singular')]))
+                    ->label(__('app.actions.new', ['resource' => mb_strtolower(__('app.resources.plans.singular'))]))
                     ->url(fn (): string => PlanResource::getUrl('index'))
                     ->hidden(fn () => Plan::exists()),
             ])

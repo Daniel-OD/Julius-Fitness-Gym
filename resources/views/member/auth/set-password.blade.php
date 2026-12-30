@@ -1,35 +1,13 @@
 @php
     use App\Helpers\Helpers;
-    use Illuminate\Support\Facades\Storage;
 
     $settings = Helpers::getSettings();
     $gymName = data_get($settings, 'general.gym_name') ?: config('app.name');
-    $logoPath = data_get($settings, 'general.gym_logo');
-
-    if (is_array($logoPath)) {
-        $logoPath = $logoPath[0] ?? null;
-    }
-
-    $logoUrl = is_string($logoPath) && filled($logoPath)
-        ? Storage::disk('public')->url($logoPath)
-        : null;
 @endphp
 
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full scroll-smooth">
-
-<head>
-    <x-layouts.partials.head-meta :title="__('app.member_portal.set_password_title', ['gym' => $gymName])" />
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-
-<body class="jf-min-h-screen bg-zinc-50 font-sans text-zinc-900 antialiased dark:bg-black dark:text-white">
-    <div class="jf-safe-x jf-safe-b mx-auto flex min-h-full max-w-sm flex-col justify-center px-4 py-10 sm:px-6">
+<x-layouts.minimal :title="__('app.member_portal.set_password_title', ['gym' => $gymName])">
+    <div class="mx-auto w-full max-w-md">
         <div class="mb-8 text-center">
-            @if ($logoUrl)
-                <img src="{{ $logoUrl }}" alt="{{ $gymName }}"
-                    class="mx-auto mb-4 h-16 w-16 rounded-2xl object-cover shadow-sm" />
-            @endif
             <h1 class="text-2xl font-semibold tracking-tight">{{ $gymName }}</h1>
             <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
                 {{ $formAction ? __('app.member_portal.set_password_intro') : __('app.member_portal.set_password_request_intro') }}
@@ -82,10 +60,9 @@
 
                 @endif
 
-                <button type="submit"
-                    class="inline-flex w-full items-center justify-center rounded-xl bg-zinc-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200">
+                <x-ui.button type="submit" variant="primary" size="md" class="w-full">
                     {{ $formAction ? __('app.member_portal.set_password_button') : __('app.member_portal.set_password_request_button') }}
-                </button>
+                </x-ui.button>
             </form>
         </div>
 
@@ -95,6 +72,4 @@
             </a>
         </p>
     </div>
-</body>
-
-</html>
+</x-layouts.minimal>

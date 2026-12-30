@@ -215,7 +215,7 @@
         <div class="jf-reveal mx-auto max-w-5xl overflow-hidden rounded-3xl border border-zinc-200 bg-white px-6 py-20 text-center sm:px-14 dark:border-white/10 dark:bg-surface-elevated">
             <h2 class="text-4xl font-bold tracking-tight text-zinc-900 sm:text-5xl dark:text-white">{{ __($hasQr ? 'public.cta.member_title' : 'public.cta.title') }}</h2>
             <p class="mx-auto mt-5 max-w-lg text-lg text-zinc-600 dark:text-white/50">
-                {{ __($hasQr ? 'public.cta.member_subtitle' : 'public.cta.subtitle') }}
+                {{ __($hasQr ? 'public.cta.member_subtitle' : (\App\Support\PublicSignup::open() ? 'public.cta.subtitle' : 'public.cta.subtitle_closed')) }}
             </p>
             <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
                 <x-ui.button :href="$hasQr ? route('member.dashboard') : $plansSectionHref" variant="primary" size="lg">

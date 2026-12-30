@@ -8,7 +8,7 @@
                 {{ __('app.member.plans.subtitle') }}
             </p>
         </div>
-        <form method="POST" action="{{ route('member.logout') }}">
+        <form method="POST" action="{{ route('member.logout') }}" class="shrink-0">
             @csrf
             <x-ui.button type="submit" variant="ghost" size="sm">
                 {{ __('app.member.auth.logout') }}

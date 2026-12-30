@@ -154,7 +154,7 @@ class FollowUpTable
             })
             ->emptyStateActions([
                 Action::make('create_enquiry')
-                    ->label(__('app.actions.new', ['resource' => __('app.resources.enquiries.singular')]))
+                    ->label(__('app.actions.new', ['resource' => mb_strtolower(__('app.resources.enquiries.singular'))]))
                     ->url(fn (): string => route('filament.admin.resources.enquiries.create'))
                     ->icon('heroicon-o-plus')
                     ->hidden(fn () => Enquiry::exists()),
