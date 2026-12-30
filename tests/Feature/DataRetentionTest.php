@@ -30,8 +30,10 @@ it('keeps gym visits for one year', function (): void {
 it('removes former members and enquiries after five years', function (): void {
     $former = Member::factory()->create();
     Subscription::factory()->for($former)->create(['start_date' => today(), 'end_date' => today()->addMonth()]);
-    $invoiced = Invoice::factory()->create()->subscription->member;
-    $invoiced->subscriptions()->update(['end_date' => today()->addMonth()]);
+    // Named explicitly: the subscription factory otherwise reuses an existing member.
+    $invoiced = Member::factory()->create();
+    $subscription = Subscription::factory()->for($invoiced)->create(['start_date' => today(), 'end_date' => today()->addMonth()]);
+    Invoice::factory()->for($subscription)->create();
     $loyal = Member::factory()->create();
     Subscription::factory()->for($loyal)->create(['start_date' => today(), 'end_date' => today()->addYears(4)]);
     $enquiry = Enquiry::factory()->create();
