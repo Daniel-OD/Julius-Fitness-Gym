@@ -28,7 +28,7 @@ class MemberDataExport
         return [
             'profil' => [
                 ...$member->only([
-                    'code', 'name', 'email', 'contact', 'emergency_contact', 'health_issue', 'gender',
+                    'code', 'name', 'email', 'contact', 'emergency_contact', 'gender',
                     'address', 'country', 'state', 'city', 'pincode', 'source', 'goal',
                 ]),
                 'status' => $member->status?->value,
@@ -36,6 +36,8 @@ class MemberDataExport
                 'created_at' => $member->created_at?->toDateTimeString(),
                 'email_verified_at' => $member->email_verified_at?->toDateTimeString(),
                 'deletion_requested_at' => $member->deletion_requested_at?->toDateTimeString(),
+                // No longer collected, but shown while an older record still holds it.
+                ...array_filter(['health_issue' => $member->health_issue]),
             ],
             'poza' => $this->photo($member),
             'abonamente' => $subscriptions->map(fn (Subscription $subscription): array => [

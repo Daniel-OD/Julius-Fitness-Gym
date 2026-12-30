@@ -197,10 +197,6 @@ class MemberForm
                         DatePicker::make('dob')
                             ->label(__('app.fields.dob'))
                             ->placeholder(__('app.placeholders.date_example')),
-                        TextInput::make('health_issue')
-                            ->label(__('app.fields.health_issues'))
-                            ->maxLength(500)
-                            ->placeholder(__('app.placeholders.health_issues')),
                         Select::make('source')
                             ->options([
                                 'promotions' => __('app.options.source.promotions'),
