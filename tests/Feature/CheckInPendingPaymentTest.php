@@ -18,6 +18,7 @@ use function Pest\Laravel\artisan;
 use function Pest\Laravel\getJson;
 
 beforeEach(function (): void {
+    $this->actingAs(frontDeskUser());
     Queue::fake();
     request()->setLaravelSession(app('session.store'));
     Helpers::setTestSettingsOverride([

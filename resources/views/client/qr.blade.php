@@ -4,9 +4,8 @@
         <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{{ $member->code }}</p>
 
         <div class="mt-10 w-full max-w-xs rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm">
-            <div class="mx-auto aspect-square w-full max-w-[260px] [&_svg]:h-full [&_svg]:w-full">
-                {!! $qrSvg !!}
-            </div>
+            <x-live-qr :svg="$qrSvg" :url="route('client.qr.live')"
+                class="mx-auto aspect-square w-full max-w-[260px] [&_svg]:h-full [&_svg]:w-full" />
         </div>
 
         <div class="mt-8">

@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Database\Seeders\EmployeeRoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -50,6 +51,19 @@ function adminPanelUser(): User
 
     $user = User::factory()->create(['must_change_password' => false]);
     $user->assignRole($role);
+
+    return $user;
+}
+
+/**
+ * A front-desk employee, the only one whose phone may record a member's QR link.
+ */
+function frontDeskUser(): User
+{
+    (new EmployeeRoleSeeder)->run();
+
+    $user = User::factory()->create(['must_change_password' => false]);
+    $user->assignRole('employee');
 
     return $user;
 }

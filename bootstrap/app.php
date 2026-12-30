@@ -36,6 +36,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Render (and similar) terminate TLS at the edge — required for signed Livewire upload URLs.
         $middleware->trustProxies(at: '*');
 
+        // The self-service screen stays open for days, longer than a session. Its
+        // scans are authorised by its own SameSite=Lax cookie instead.
+        $middleware->preventRequestForgery(except: ['kiosk/scan']);
+
         $middleware->web(append: [
             SetAppLocale::class,
             SignOutDeactivatedUser::class,

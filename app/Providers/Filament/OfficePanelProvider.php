@@ -65,6 +65,11 @@ class OfficePanelProvider extends AdminPanelProvider
                 ->icon('heroicon-o-qr-code')
                 ->url(fn (): string => route('reception.scan'), shouldOpenInNewTab: true)
                 ->visible(fn (): bool => auth()->user()?->can('viewAny', CheckIn::class) ?? false),
+            NavigationItem::make('kiosk')
+                ->label(fn (): string => __('app.kiosk.nav'))
+                ->icon('heroicon-o-device-tablet')
+                ->url(fn (): string => route('reception.kiosk'))
+                ->visible(fn (): bool => auth()->user()?->can('viewAny', CheckIn::class) ?? false),
         ]);
 
         return $builder->items($items);

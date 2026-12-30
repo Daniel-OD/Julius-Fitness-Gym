@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Reception;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Reception\ScanRequest;
+use App\Services\CheckIns\CheckInCodeService;
+use App\Services\CheckIns\CheckInResult;
 use App\Services\CheckIns\CheckInService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -13,6 +15,7 @@ class ReceptionScanController extends Controller
 {
     public function __construct(
         private readonly CheckInService $checkIns,
+        private readonly CheckInCodeService $codes,
     ) {}
 
     /**
@@ -28,9 +31,10 @@ class ReceptionScanController extends Controller
      */
     public function store(ScanRequest $request): JsonResponse
     {
-        $result = $this->checkIns->recordScan(
-            $this->extractToken($request->string('code')->trim()->value()),
-        );
+        $code = $request->string('code')->trim()->value();
+        $result = $this->codes->isLiveCode($code)
+            ? $this->scanLiveCode($code)
+            : $this->checkIns->recordScan($this->extractToken($code));
 
         return response()->json([
             'result' => $result->result,
@@ -51,9 +55,24 @@ class ReceptionScanController extends Controller
         ], $result->httpStatus);
     }
 
+    private function scanLiveCode(string $code): CheckInResult
+    {
+        if (! $this->checkIns->isEnabled()) {
+            return new CheckInResult('error', __('app.checkin.disabled'), 503);
+        }
+
+        ['member' => $member, 'problem' => $problem] = $this->codes->redeem($code);
+
+        if ($problem !== null || $member === null) {
+            return new CheckInResult('error', __('app.checkin.code_'.($problem ?? 'invalid')), 422, $member);
+        }
+
+        return $this->checkIns->recordEntry($member);
+    }
+
     /**
-     * Member QR codes encode the public check-in URL; hardware scanners may
-     * send the bare token instead. Accept both.
+     * Printed and downloaded QR codes encode the public check-in URL; hardware
+     * scanners may send the bare token instead. Accept both.
      */
     private function extractToken(string $code): string
     {

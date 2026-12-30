@@ -3,6 +3,7 @@
 namespace App\Services\Members;
 
 use App\Models\Member;
+use App\Services\CheckIns\CheckInCodeService;
 use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
 
@@ -42,6 +43,27 @@ class MemberQrCodeService
         }
 
         return $output;
+    }
+
+    /**
+     * The changing code, for screens. Printed codes use svgForMember().
+     */
+    public function liveSvgForMember(Member $member): string
+    {
+        $member->ensureCheckinToken();
+
+        return $this->svg(app(CheckInCodeService::class)->issue($member));
+    }
+
+    /**
+     * @return array{svg: string, expires_in: int}
+     */
+    public function livePayload(Member $member): array
+    {
+        return [
+            'svg' => $this->liveSvgForMember($member),
+            'expires_in' => app(CheckInCodeService::class)->secondsUntilRenewal(),
+        ];
     }
 
     public function svgForMember(Member $member): string
