@@ -8,6 +8,7 @@ return new class extends Migration
     /**
      * On PostgreSQL, turning the status enum into a string kept the old check
      * constraint, so "pending_payment" and "cancelled" were refused.
+     * There is no down(): rows with the newer statuses would violate the old one.
      */
     public function up(): void
     {
@@ -15,9 +16,4 @@ return new class extends Migration
             DB::statement('ALTER TABLE subscriptions DROP CONSTRAINT IF EXISTS subscriptions_status_check');
         }
     }
-
-    /**
-     * The constraint is not restored: rows with the newer statuses would violate it.
-     */
-    public function down(): void {}
 };
