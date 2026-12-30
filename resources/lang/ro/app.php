@@ -958,6 +958,8 @@ return [
     ],
 
     'kiosk' => [
+        'desk_offline' => 'Fără conexiune, scanarea nu s-a înregistrat.',
+        'desk_reload' => 'Scanarea nu s-a înregistrat. Reîncarcă pagina.',
         'nav' => 'Ecran cu cititor QR',
         'title' => 'Scanează codul',
         'subtitle' => 'Pune codul QR din telefon în fața cititorului',
