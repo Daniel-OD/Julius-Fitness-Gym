@@ -3,11 +3,12 @@
 use App\Http\Controllers\Member\Auth\RegisterController;
 use App\Http\Controllers\Member\Auth\VerifyEmailController;
 use App\Http\Controllers\Member\MemberPlanController;
+use App\Http\Middleware\EnsurePublicSignupOpen;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('member')->name('member.')->group(function (): void {
 
-    Route::middleware('guest:member')->group(function (): void {
+    Route::middleware([EnsurePublicSignupOpen::class, 'guest:member'])->group(function (): void {
         Route::get('/register', [RegisterController::class, 'showRegister'])->name('register');
         Route::post('/register', [RegisterController::class, 'register']);
     });

@@ -57,6 +57,10 @@ final class InvoiceDocument
     {
         $missing = [];
 
+        if (! $invoice->isIssued()) {
+            $missing[] = __('app.invoices.missing.online_payment');
+        }
+
         if (! filled($invoice->number)) {
             $missing[] = __('app.invoices.missing.invoice_number');
         }
@@ -134,7 +138,7 @@ final class InvoiceDocument
     }
 
     /**
-     * Resolve the configured gym logo into a data URI (best for PDF rendering).
+     * Resolve the gym logo into a data URI (best for PDF rendering), falling back to the bundled one.
      *
      * @param  array<string, mixed>  $settings
      */
@@ -149,20 +153,19 @@ final class InvoiceDocument
             $path = $raw[0];
         }
 
-        if (! $path) {
+        $file = $path ? public_path('storage/'.ltrim($path, '/')) : null;
+
+        if (! $file || ! file_exists($file)) {
+            $file = public_path('images/brand/julius-fitness-logo.png');
+        }
+
+        if (! file_exists($file)) {
             return null;
         }
 
-        $relative = ltrim($path, '/');
+        $mime = mime_content_type($file) ?: 'image/png';
+        $data = base64_encode((string) file_get_contents($file));
 
-        $publicStoragePath = public_path('storage/'.$relative);
-        if (file_exists($publicStoragePath)) {
-            $mime = mime_content_type($publicStoragePath) ?: 'image/png';
-            $data = base64_encode((string) file_get_contents($publicStoragePath));
-
-            return "data:{$mime};base64,{$data}";
-        }
-
-        return null;
+        return "data:{$mime};base64,{$data}";
     }
 }

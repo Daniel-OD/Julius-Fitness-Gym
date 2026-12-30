@@ -76,6 +76,7 @@ class OfficeExpiringSoonWidget extends TableWidget
     public function table(Table $table): Table
     {
         return $table
+            ->stackedOnMobile()
             ->heading(__('app.office.expiring_soon'))
             ->query(fn (): Builder => $this->getExpiringSoonQuery())
             ->columns([
@@ -89,8 +90,7 @@ class OfficeExpiringSoonWidget extends TableWidget
                     ->wrap(),
                 TextColumn::make('end_date')
                     ->label(__('app.fields.end_date'))
-                    ->date()
-                    ->sortable(),
+                    ->date(),
                 TextColumn::make('days_left')
                     ->label(__('app.widgets.days_left'))
                     ->badge()

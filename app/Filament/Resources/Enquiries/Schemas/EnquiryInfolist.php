@@ -10,6 +10,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontWeight;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\HtmlString;
 
 class EnquiryInfolist
@@ -43,7 +44,8 @@ class EnquiryInfolist
                         TextEntry::make('name')->label(__('app.fields.name')),
                         TextEntry::make('email')->label(__('app.fields.email'))->copyable(),
                         TextEntry::make('contact')->label(__('app.fields.contact'))->copyable(),
-                        TextEntry::make('gender')->label(__('app.fields.gender')),
+                        TextEntry::make('gender')
+                            ->formatStateUsing(fn (string $state): string => self::optionLabel('gender', $state))->label(__('app.fields.gender')),
                         TextEntry::make('dob')
                             ->label(__('app.fields.dob'))
                             ->date(),
@@ -107,11 +109,23 @@ class EnquiryInfolist
                                     ->columnSpanFull()
                                     ->placeholder(__('app.placeholders.na')),
                                 TextEntry::make('source')
+                                    ->formatStateUsing(fn (string $state): string => self::optionLabel('source', $state))
                                     ->label(__('app.fields.source')),
                                 TextEntry::make('goal')
+                                    ->formatStateUsing(fn (string $state): string => self::optionLabel('goal', $state))
                                     ->label(__('app.fields.goal')),
                             ]),
                     ]),
             ]);
+    }
+
+    /**
+     * The translated label of a stored option, or the stored text when there is none.
+     */
+    private static function optionLabel(string $group, string $value): string
+    {
+        $key = "app.options.{$group}.{$value}";
+
+        return Lang::has($key) ? (string) __($key) : $value;
     }
 }

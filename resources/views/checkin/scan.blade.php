@@ -57,7 +57,7 @@
                 class="mt-8 w-full max-w-sm rounded-2xl border border-zinc-200 bg-white p-4 text-left text-sm dark:border-white/10 dark:bg-zinc-950">
                 @if ($subscription?->plan)
                     <div class="mb-3">
-                        <dt class="text-xs font-medium uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                        <dt class="text-xs font-medium uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
                             {{ __('app.resources.plans.singular') }}
                         </dt>
                         <dd class="mt-0.5 font-semibold text-zinc-900 dark:text-white">{{ $subscription->plan->name }}</dd>
@@ -65,7 +65,7 @@
                 @endif
                 @if ($subscription?->end_date)
                     <div>
-                        <dt class="text-xs font-medium uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                        <dt class="text-xs font-medium uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
                             {{ __('app.fields.end_date') }}
                         </dt>
                         <dd class="mt-0.5 font-semibold text-zinc-900 dark:text-white">
@@ -87,7 +87,7 @@
         @endif
 
         @if (! in_array($status, ['already_present'], true))
-            <p class="mt-10 text-xs text-zinc-400 dark:text-zinc-500">
+            <p class="mt-10 text-xs text-zinc-600 dark:text-zinc-400">
                 {{ __('app.checkin.redirect_hint') }}
             </p>
         @endif

@@ -7,6 +7,7 @@ use App\Mail\GraceEntryNotificationMail;
 use App\Models\CheckIn;
 use App\Models\Subscription;
 use App\Support\AppConfig;
+use App\Support\AppLocale;
 use App\Support\Data;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -60,13 +61,17 @@ class SendGraceEntryNotification implements ShouldQueue
         $gymName = Data::string(data_get($settings, 'general.gym_name', AppConfig::string('app.name')));
         $timezone = AppConfig::timezone();
 
-        Mail::to($adminEmail)->send(new GraceEntryNotificationMail(
+        $locale = AppLocale::fromSettings($settings);
+
+        Mail::to($adminEmail)->locale($locale)->send(new GraceEntryNotificationMail(
             memberName: Data::string($member->name),
             memberCode: Data::string($member->code),
             planName: Data::string($expiredSubscription?->plan?->name),
-            expiredOn: $expiredSubscription?->end_date?->translatedFormat('d M Y') ?? '—',
-            scannedAt: $checkIn->checked_in_at->timezone($timezone)->translatedFormat('d M Y, H:i'),
+            expiredOn: $expiredSubscription?->end_date?->locale($locale)->translatedFormat('d M Y') ?? '—',
+            scannedAt: $checkIn->checked_in_at->timezone($timezone)->locale($locale)->translatedFormat('d M Y, H:i'),
             gymName: $gymName ?: 'Julius Fitness Gym',
+            gymEmail: Data::string(data_get($settings, 'general.gym_email')),
+            gymContact: Data::string(data_get($settings, 'general.gym_contact')),
         ));
     }
 }

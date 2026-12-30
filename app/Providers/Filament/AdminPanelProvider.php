@@ -3,17 +3,25 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Auth\ForcePasswordChange;
+use App\Filament\Auth\Login;
+use App\Filament\Office\Pages\CloseDay;
 use App\Filament\Office\Pages\Dashboard as OfficeDashboard;
+use App\Filament\Office\Pages\SellProducts;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\Settings;
 use App\Filament\Resources\CheckIns\CheckInResource;
+use App\Filament\Resources\DayClosings\DayClosingResource;
 use App\Filament\Resources\Enquiries\EnquiryResource;
 use App\Filament\Resources\Expenses\ExpenseResource;
 use App\Filament\Resources\FollowUps\FollowUpResource;
 use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Filament\Resources\Members\MemberResource;
 use App\Filament\Resources\Plans\PlanResource;
+use App\Filament\Resources\Products\ProductResource;
+use App\Filament\Resources\ProductSales\ProductSaleResource;
+use App\Filament\Resources\Roles\RoleResource;
 use App\Filament\Resources\Services\ServiceResource;
+use App\Filament\Resources\StockMovements\StockMovementResource;
 use App\Filament\Resources\Subscriptions\SubscriptionResource;
 use App\Filament\Resources\Users\UserResource;
 use App\Http\Middleware\EnforceFilamentPanelSession;
@@ -21,8 +29,8 @@ use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\SetAppLocale;
 use App\Providers\Filament\Concerns\RegistersAdminStaffLoginRoute;
 use App\Support\AppLocale;
+use App\Support\Filament\InitialsAvatarProvider;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
-use BezhanSalleh\FilamentShield\Resources\Roles\RoleResource;
 use Filament\Enums\ThemeMode;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -35,6 +43,7 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\View\PanelsRenderHook;
+use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -73,11 +82,12 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->passwordReset()
             ->brandName('Julius Fitness Gym')
+            ->defaultAvatarProvider(InitialsAvatarProvider::class)
             ->unsavedChangesAlerts()
             ->colors($this->colors())
             ->darkMode(true)
             ->defaultThemeMode(ThemeMode::Dark)
-            ->sidebarWidth('12rem')
+            ->sidebarWidth('16rem')
             ->bootUsing(fn (): string => AppLocale::apply())
             ->middleware([SetAppLocale::class], isPersistent: true)
             ->middleware([
@@ -102,10 +112,24 @@ class AdminPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
             ->renderHook(
+                PanelsRenderHook::SIMPLE_PAGE_START,
+                fn (): View => view('filament.auth.team-banner'),
+                scopes: Login::class,
+            )
+            ->renderHook(
+                PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
+                fn (): View => view('filament.auth.team-footer'),
+                scopes: Login::class,
+            )
+            ->renderHook(
                 PanelsRenderHook::PAGE_HEADER_WIDGETS_BEFORE,
                 fn (): HtmlString => new HtmlString(
                     Blade::render('<x-filament.admin-guide-banner />')
                 ),
+            )
+            ->renderHook(
+                PanelsRenderHook::TOPBAR_END,
+                fn (): View => view('filament.components.panel-switch'),
             )
             ->renderHook(
                 PanelsRenderHook::GLOBAL_SEARCH_AFTER,
@@ -119,6 +143,12 @@ class AdminPanelProvider extends PanelProvider
                         : Blade::render('@livewire(\App\Filament\Livewire\SubscriptionExpirationNotifications::class, [], key(\'subscription-expiration-notifications\'))')).
                     Blade::render('@livewire(\App\Filament\Livewire\LocaleSwitcher::class, [], key(\'locale-switcher\'))')
                 ),
+            )
+            ->renderHook(
+                PanelsRenderHook::BODY_END,
+                fn (): HtmlString => new HtmlString(Blade::render(
+                    '@vite(\'resources/js/barcode-scanner.js\')<div id="barcode-scanner-labels" hidden data-hint="{{ __(\'app.products.scan_hint\') }}" data-close="{{ __(\'app.products.close\') }}" data-error="{{ __(\'app.products.camera_error\') }}"></div>'
+                )),
             )
             ->renderHook(
                 PanelsRenderHook::BODY_END,
@@ -184,6 +214,12 @@ class AdminPanelProvider extends PanelProvider
         $billing = [
             ...InvoiceResource::getNavigationItems(),
             ...($isAdmin ? ExpenseResource::getNavigationItems() : []),
+            ...($isAdmin ? [
+                NavigationItem::make('close-day')
+                    ->label(fn (): string => __('app.closing.title'))
+                    ->url(fn (): string => CloseDay::getUrl(panel: 'office')),
+                ...DayClosingResource::getNavigationItems(),
+            ] : []),
         ];
 
         $memberships = [
@@ -193,6 +229,17 @@ class AdminPanelProvider extends PanelProvider
             ...SubscriptionResource::getNavigationItems(),
             ...CheckInResource::getNavigationItems(),
         ];
+
+        $products = $isAdmin
+            ? [
+                NavigationItem::make('sell-products')
+                    ->label(fn (): string => __('app.products.sell'))
+                    ->url(fn (): string => SellProducts::getUrl(panel: 'office')),
+                ...ProductResource::getNavigationItems(),
+                ...ProductSaleResource::getNavigationItems(),
+                ...StockMovementResource::getNavigationItems(),
+            ]
+            : [];
 
         $groups = array_values(array_filter([
             $this->makeNavigationGroup(
@@ -209,6 +256,11 @@ class AdminPanelProvider extends PanelProvider
                 __('app.navigation.groups.memberships'),
                 'heroicon-o-user-group',
                 $memberships,
+            ),
+            $this->makeNavigationGroup(
+                __('app.products.plural'),
+                'heroicon-o-shopping-bag',
+                $products,
             ),
             $this->makeNavigationGroup(
                 __('app.navigation.groups.billing'),
@@ -317,7 +369,7 @@ class AdminPanelProvider extends PanelProvider
                 950 => '#421408',
             ],
             'danger' => Color::Rose,
-            'gray' => Color::Gray,
+            'gray' => Color::Neutral,
             'info' => Color::Blue,
             'success' => Color::Emerald,
             'warning' => Color::Orange,

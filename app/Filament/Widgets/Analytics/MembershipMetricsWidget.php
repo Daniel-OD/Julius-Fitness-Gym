@@ -26,7 +26,7 @@ class MembershipMetricsWidget extends StatsOverviewWidget
     /**
      * @var int | array<string, ?int> | null
      */
-    protected int|array|null $columns = 4;
+    protected int|array|null $columns = 3;
 
     /**
      * Build an inline delta label for KPI cards.
@@ -131,20 +131,11 @@ HTML);
         );
         $previous = $service->membershipMetrics($previousRange);
 
-        $activeDelta = $this->deltaInline($metrics['active_members'], $previous['active_members']);
         $signupDelta = $this->deltaInline($metrics['new_signups'], $previous['new_signups']);
         $renewalDelta = $this->deltaInline($metrics['renewals'], $previous['renewals']);
         $expiredDelta = $this->deltaInline($metrics['expired_not_renewed'], $previous['expired_not_renewed']);
 
         return [
-            Stat::make(
-                __('app.widgets.active_members'),
-                $this->valueWithDelta((string) $metrics['active_members'], $activeDelta),
-            )
-                ->icon('heroicon-o-user-group')
-                ->extraAttributes(['class' => $this->primaryStatIconClasses()])
-                ->description(__('app.widgets.vs_previous_period', ['count' => (string) $previous['active_members']]))
-                ->descriptionColor('gray'),
             Stat::make(
                 __('app.widgets.new_members'),
                 $this->valueWithDelta((string) $metrics['new_signups'], $signupDelta),

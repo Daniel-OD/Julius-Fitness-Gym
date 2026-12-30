@@ -25,7 +25,6 @@ function wizardMapping(): array
         6 => MemberImportField::PlanAmount->value,
         7 => MemberImportField::SubscriptionStart->value,
         8 => MemberImportField::SubscriptionEnd->value,
-        9 => MemberImportField::Notes->value,
     ];
 }
 

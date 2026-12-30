@@ -39,32 +39,41 @@ class InvoiceTable
         return $table
             ->columns([
                 TextColumn::make('id')
+                    ->toggleable(isToggledHiddenByDefault: true)
                     ->sortable()
                     ->searchable(),
                 TextColumn::make('number')
+                    ->visibleFrom('md')
                     ->label(__('app.fields.invoice_number'))
+                    ->description(fn (Invoice $record): ?string => $record->isIssued() ? (string) __('app.invoices.document_issued') : null)
                     ->sortable(),
                 TextColumn::make('subscription.member.name')
-                    ->label(__('app.fields.subscription'))
+                    ->label(__('app.fields.member'))
                     ->description(fn ($record): string => $record->subscription->member->code),
                 TextColumn::make('date')
+                    ->visibleFrom('lg')
                     ->label(__('app.fields.date'))
                     ->date()
                     ->sortable(),
                 TextColumn::make('due_date')
+                    ->visibleFrom('md')
                     ->label(__('app.fields.due_date'))
                     ->date()
                     ->sortable(),
                 TextColumn::make('subscription_fee')
+                    ->toggleable(isToggledHiddenByDefault: true)
                     ->label(__('app.fields.fee'))
                     ->formatStateUsing(fn (?float $state): string => Helpers::formatCurrency($state)),
                 TextColumn::make('paid_amount')
+                    ->visibleFrom('lg')
                     ->label(__('app.fields.paid'))
                     ->formatStateUsing(fn (?float $state): string => Helpers::formatCurrency($state)),
                 TextColumn::make('tax')
+                    ->toggleable(isToggledHiddenByDefault: true)
                     ->label(__('app.fields.tax'))
                     ->formatStateUsing(fn (?float $state): string => Helpers::formatCurrency($state)),
                 TextColumn::make('total_amount')
+                    ->visibleFrom('sm')
                     ->label(__('app.fields.total'))
                     ->formatStateUsing(fn (?float $state): string => Helpers::formatCurrency($state)),
                 TextColumn::make('due_amount')
@@ -304,7 +313,13 @@ class InvoiceTable
                             ->label(__('app.actions.cancel'))
                             ->color('danger')
                             ->icon('heroicon-s-x-circle')
-                            ->action(fn (Invoice $record) => tap($record, function ($record): void {
+                            ->schema([
+                                TextInput::make('cancel_reason')
+                                    ->label(__('app.invoices.cancel_reason'))
+                                    ->required()
+                                    ->maxLength(255),
+                            ])
+                            ->action(fn (Invoice $record, array $data) => tap($record, function ($record) use ($data): void {
                                 if ($record->transactions()->where('type', 'payment')->exists()) {
                                     Notification::make()
                                         ->title(__('app.notifications.cannot_cancel'))
@@ -315,7 +330,7 @@ class InvoiceTable
                                     return;
                                 }
 
-                                $record->update(['status' => 'cancelled']);
+                                $record->update(['status' => 'cancelled', 'cancel_reason' => $data['cancel_reason']]);
                                 Notification::make()
                                     ->title(__('app.notifications.invoice_cancelled'))
                                     ->danger()
@@ -378,7 +393,7 @@ class InvoiceTable
 
                                 return null;
                             })
-                            ->visible(fn (Invoice $record): bool => auth()->user()?->can('update', $record) ?? false),
+                            ->visible(fn (Invoice $record): bool => $record->isIssued() && (auth()->user()?->can('update', $record) ?? false)),
                         Action::make('email_receipt')
                             ->label(__('app.actions.email_receipt'))
                             ->icon('heroicon-o-envelope-open')
@@ -453,13 +468,13 @@ class InvoiceTable
 
                                 return null;
                             })
-                            ->visible(fn (Invoice $record): bool => (auth()->user()?->can('update', $record) ?? false) && (float) ($record->paid_amount ?? 0) > 0),
+                            ->visible(fn (Invoice $record): bool => $record->isIssued() && (auth()->user()?->can('update', $record) ?? false) && (float) ($record->paid_amount ?? 0) > 0),
                         Action::make('preview_invoice')
                             ->label(__('app.actions.view_pdf'))
                             ->icon('heroicon-o-document-text')
                             ->url(fn (Invoice $record): string => route('invoices.preview', $record))
                             ->openUrlInNewTab()
-                            ->visible(fn (Invoice $record): bool => auth()->user()?->can('view', $record) ?? false),
+                            ->visible(fn (Invoice $record): bool => $record->isIssued() && (auth()->user()?->can('view', $record) ?? false)),
                         Action::make('download_invoice')
                             ->label(__('app.actions.download'))
                             ->icon('heroicon-o-arrow-down-tray')
@@ -477,7 +492,7 @@ class InvoiceTable
 
                                 return null;
                             })
-                            ->visible(fn (Invoice $record): bool => auth()->user()?->can('view', $record) ?? false),
+                            ->visible(fn (Invoice $record): bool => $record->isIssued() && (auth()->user()?->can('view', $record) ?? false)),
                         ViewAction::make()
                             ->url(fn ($record): string => InvoiceResource::getUrl('view', ['record' => $record])),
                         EditAction::make()

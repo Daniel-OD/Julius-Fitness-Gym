@@ -57,6 +57,14 @@ class InvoiceInfolist
                                 TextEntry::make('payment_method')
                                     ->label(__('app.fields.payment_method'))
                                     ->formatStateUsing(fn (?string $state): string => $state ? PaymentMethod::channelLabel($state) : __('app.placeholders.dash')),
+                                TextEntry::make('cancel_reason')
+                                    ->label(__('app.invoices.cancel_reason'))
+                                    ->visible(fn (Invoice $record): bool => $record->cancelled_at !== null),
+                                TextEntry::make('cancelled_at')
+                                    ->label(__('app.invoices.cancelled_at'))
+                                    ->dateTime('d.m.Y H:i')
+                                    ->helperText(fn (Invoice $record): ?string => $record->canceller?->name)
+                                    ->visible(fn (Invoice $record): bool => $record->cancelled_at !== null),
                                 TextEntry::make('discount_note')
                                     ->label(__('app.fields.discount_note'))
                                     ->placeholder(__('app.placeholders.na')),

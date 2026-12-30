@@ -112,69 +112,6 @@ class InvoiceForm
                                     ->required()
                                     ->default(fn (): string => now()->toDateString())
                                     ->reactive(),
-                                Select::make('discount')
-                                    ->label(__('app.fields.discount'))
-                                    ->options(Helpers::getDiscounts())
-                                    ->native(false)
-                                    ->live()
-                                    ->reactive()
-                                    ->placeholder(__('app.placeholders.select_discount'))
-                                    ->afterStateUpdated(
-                                        function (Get $get, Set $set): void {
-                                            $fee = self::floatState($get, 'subscription_fee');
-                                            $discountPct = self::intState($get, 'discount');
-                                            $discountAmount = Helpers::getDiscountAmount($discountPct, $fee);
-                                            $paid = self::floatState($get, 'paid_amount');
-                                            $taxRate = Helpers::getTaxRate() ?: 0;
-
-                                            $summary = InvoiceCalculator::summary(
-                                                $fee,
-                                                $taxRate,
-                                                $discountAmount,
-                                                $paid,
-                                            );
-
-                                            $set('discount_amount', $summary['discount_amount']);
-                                            $set('tax', $summary['tax']);
-                                            $set('total_amount', $summary['total']);
-                                            $set('paid_amount', $summary['paid']);
-                                            $set('due_amount', $summary['due']);
-                                        }
-                                    ),
-                                TextInput::make('discount_amount')
-                                    ->label(__('app.fields.discount_amount'))
-                                    ->numeric()
-                                    ->debounce(300)
-                                    ->default(0)
-                                    ->prefix(Helpers::getCurrencySymbol())
-                                    ->maxValue(fn (Get $get): float => self::floatState($get, 'subscription_fee'))
-                                    ->afterStateUpdated(
-                                        function (Get $get, Set $set, $livewire, TextInput $component): void {
-                                            $livewire->validateOnly($component->getStatePath());
-
-                                            $fee = self::floatState($get, 'subscription_fee');
-                                            $entered = self::floatState($get, 'discount_amount');
-                                            $clamped = min(max($entered, 0), $fee);
-                                            $paid = self::floatState($get, 'paid_amount');
-                                            $taxRate = Helpers::getTaxRate() ?: 0;
-
-                                            $summary = InvoiceCalculator::summary(
-                                                $fee,
-                                                $taxRate,
-                                                (float) $clamped,
-                                                $paid,
-                                            );
-
-                                            $set('discount_amount', $summary['discount_amount']);
-                                            $set('tax', $summary['tax']);
-                                            $set('total_amount', $summary['total']);
-                                            $set('paid_amount', $summary['paid']);
-                                            $set('due_amount', $summary['due']);
-                                        }
-                                    ),
-                                Textarea::make('discount_note')
-                                    ->label(__('app.fields.discount_note'))
-                                    ->placeholder(__('app.placeholders.discount_note_example')),
                                 Radio::make('payment_method')
                                     ->label(__('app.fields.payment_method'))
                                     ->options(PaymentMethod::options())
@@ -182,6 +119,75 @@ class InvoiceForm
                                     ->inline()
                                     ->inlineLabel(false)
                                     ->required(),
+                                Section::make(__('app.ui.discount_optional'))
+                                    ->collapsed(fn (?Invoice $record): bool => (float) ($record->discount_amount ?? 0) <= 0)
+                                    ->columns(['default' => 1, 'md' => 3])
+                                    ->columnSpanFull()
+                                    ->schema([
+                                        Select::make('discount')
+                                            ->label(__('app.fields.discount'))
+                                            ->options(Helpers::getDiscounts())
+                                            ->native(false)
+                                            ->live()
+                                            ->reactive()
+                                            ->placeholder(__('app.placeholders.select_discount'))
+                                            ->afterStateUpdated(
+                                                function (Get $get, Set $set): void {
+                                                    $fee = self::floatState($get, 'subscription_fee');
+                                                    $discountPct = self::intState($get, 'discount');
+                                                    $discountAmount = Helpers::getDiscountAmount($discountPct, $fee);
+                                                    $paid = self::floatState($get, 'paid_amount');
+                                                    $taxRate = Helpers::getTaxRate() ?: 0;
+
+                                                    $summary = InvoiceCalculator::summary(
+                                                        $fee,
+                                                        $taxRate,
+                                                        $discountAmount,
+                                                        $paid,
+                                                    );
+
+                                                    $set('discount_amount', $summary['discount_amount']);
+                                                    $set('tax', $summary['tax']);
+                                                    $set('total_amount', $summary['total']);
+                                                    $set('paid_amount', $summary['paid']);
+                                                    $set('due_amount', $summary['due']);
+                                                }
+                                            ),
+                                        TextInput::make('discount_amount')
+                                            ->label(__('app.fields.discount_amount'))
+                                            ->numeric()
+                                            ->debounce(300)
+                                            ->default(0)
+                                            ->prefix(Helpers::getCurrencySymbol())
+                                            ->maxValue(fn (Get $get): float => self::floatState($get, 'subscription_fee'))
+                                            ->afterStateUpdated(
+                                                function (Get $get, Set $set, $livewire, TextInput $component): void {
+                                                    $livewire->validateOnly($component->getStatePath());
+
+                                                    $fee = self::floatState($get, 'subscription_fee');
+                                                    $entered = self::floatState($get, 'discount_amount');
+                                                    $clamped = min(max($entered, 0), $fee);
+                                                    $paid = self::floatState($get, 'paid_amount');
+                                                    $taxRate = Helpers::getTaxRate() ?: 0;
+
+                                                    $summary = InvoiceCalculator::summary(
+                                                        $fee,
+                                                        $taxRate,
+                                                        (float) $clamped,
+                                                        $paid,
+                                                    );
+
+                                                    $set('discount_amount', $summary['discount_amount']);
+                                                    $set('tax', $summary['tax']);
+                                                    $set('total_amount', $summary['total']);
+                                                    $set('paid_amount', $summary['paid']);
+                                                    $set('due_amount', $summary['due']);
+                                                }
+                                            ),
+                                        Textarea::make('discount_note')
+                                            ->label(__('app.fields.discount_note'))
+                                            ->placeholder(__('app.placeholders.discount_note_example')),
+                                    ]),
                             ]),
                         Fieldset::make(__('app.titles.summary'))
                             ->columnSpan(1)
@@ -203,7 +209,9 @@ class InvoiceForm
                                     ->dehydrated()
                                     ->default(0)
                                     ->prefix(Helpers::getCurrencySymbol())
-                                    ->readOnly(),
+                                    ->readOnly()
+                                    ->visible(fn (): bool => Helpers::getTaxRate() > 0)
+                                    ->dehydratedWhenHidden(),
                                 TextInput::make('total_amount')
                                     ->label(__('app.fields.total_amount'))
                                     ->numeric()

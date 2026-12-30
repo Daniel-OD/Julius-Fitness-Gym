@@ -2,34 +2,51 @@
 
 namespace App\Support\Members;
 
-use Carbon\Carbon;
 use Illuminate\Support\Str;
 
 final class MemberImportValueParser
 {
+    /**
+     * Day-first dates win when both readings are possible. A date that does not exist, or has no four-digit year, is refused.
+     */
     public function parseDate(?string $value): ?string
     {
-        if (! filled($value) || preg_match('/\d/', $value) !== 1) {
+        $value = trim((string) $value);
+
+        if (preg_match('/^(\d{4})([-\/.])(\d{1,2})\2(\d{1,2})(?:[ T]|$)/', $value, $parts) === 1) {
+            return $this->existingDate((int) $parts[1], (int) $parts[3], (int) $parts[4]);
+        }
+
+        if (preg_match('/^(\d{1,2})([-\/.])(\d{1,2})\2(\d{4})(?:[ T]|$)/', $value, $parts) === 1) {
+            [, $first, $separator, $second, $year] = $parts;
+
+            return $this->existingDate((int) $year, (int) $second, (int) $first)
+                ?? ($separator === '/' ? $this->existingDate((int) $year, (int) $first, (int) $second) : null);
+        }
+
+        if (preg_match('/\d{4}/', $value) !== 1) {
             return null;
         }
 
-        $formats = ['Y-m-d', 'd/m/Y', 'd-m-Y', 'd.m.Y', 'm/d/Y'];
+        $parsed = date_parse($value);
 
-        foreach ($formats as $format) {
-            try {
-                return Carbon::createFromFormat($format, trim($value))->toDateString();
-            } catch (\Throwable) {
-                continue;
-            }
-        }
-
-        try {
-            return Carbon::parse($value)->toDateString();
-        } catch (\Throwable) {
+        if ($parsed['error_count'] > 0 || $parsed['warning_count'] > 0 || $parsed['year'] === false) {
             return null;
         }
+
+        return $this->existingDate($parsed['year'], (int) $parsed['month'], (int) $parsed['day']);
     }
 
+    private function existingDate(int $year, int $month, int $day): ?string
+    {
+        return checkdate($month, $day, $year)
+            ? sprintf('%04d-%02d-%02d', $year, $month, $day)
+            : null;
+    }
+
+    /**
+     * A separator followed by groups of three digits marks thousands: 1.200 and 1,200 are both 1200.
+     */
     public function parseAmount(?string $value): ?float
     {
         if (! filled($value)) {
@@ -37,16 +54,17 @@ final class MemberImportValueParser
         }
 
         $normalized = Str::of($value)
-            ->replace([' ', "\u{00A0}"], '')
-            ->replace(',', '.')
-            ->replaceMatches('/[^\d.\-]/', '')
+            ->replaceMatches('/[A-Za-z]+\.?|[^\d.,\-]/', '')
+            ->rtrim('.,')
             ->toString();
 
-        if ($normalized === '' || ! is_numeric($normalized)) {
-            return null;
-        }
+        $normalized = match (true) {
+            preg_match('/^-?[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?$/', $normalized) === 1 => str_replace(['.', ','], ['', '.'], $normalized),
+            preg_match('/^-?[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?$/', $normalized) === 1 => str_replace(',', '', $normalized),
+            default => str_replace(',', '.', $normalized),
+        };
 
-        return round((float) $normalized, 2);
+        return is_numeric($normalized) ? round((float) $normalized, 2) : null;
     }
 
     public function parseDays(?string $value): ?int

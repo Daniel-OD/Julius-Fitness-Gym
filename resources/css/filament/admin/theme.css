@@ -47,6 +47,77 @@ html.fi .fi-body {
     background-color: #ff5a1f !important;
 }
 
+/* White on this orange is only 3.1:1, so primary buttons use dark text like the public site. */
+.fi-btn.fi-color-primary:not(.fi-outlined),
+.fi-btn.fi-color-primary:not(.fi-outlined) .fi-icon,
+.fi-btn.fi-color-primary:not(.fi-outlined) .fi-btn-label {
+    color: #09090b !important;
+}
+
+/* On phones the flag is enough, so the search box keeps its room. */
+@media (max-width: 639px) {
+    html.fi .fi-locale-switcher-label {
+        display: none;
+    }
+}
+
+/* Tighter cells on phones, and states may take two lines instead of being cut off. */
+@media (max-width: 639px) {
+    html.fi .fi-ta-text {
+        padding-inline: 0.5rem;
+    }
+
+    html.fi .fi-ta-text .fi-badge,
+    html.fi .fi-ta-text .fi-badge-label {
+        white-space: normal;
+        max-width: 5.5rem;
+    }
+}
+
+/* Grey helper texts that stay readable in both themes. */
+html.fi:not(.dark) .fi-in-placeholder,
+html.fi:not(.dark) .fi-select-input-placeholder,
+html.fi:not(.dark) .fi-sidebar-group-label {
+    color: var(--jf-light-text-secondary) !important;
+}
+
+html.fi.dark .fi-in-placeholder {
+    color: #9ca3af !important;
+}
+
+html.fi .fi-input-wrp .fi-link {
+    display: inline-flex;
+    align-items: center;
+}
+
+/* Finger sized controls on touch screens. */
+@media (pointer: coarse) {
+    html.fi .fi-btn.fi-btn,
+    html.fi .fi-tabs-item,
+    html.fi .fi-input-wrp input.fi-input,
+    html.fi .fi-select-input-btn,
+    html.fi .fi-input-wrp select.fi-select-input,
+    html.fi .fi-ta-header-cell-sort-btn,
+    html.fi .fi-fo-radio label,
+    html.fi .fi-input-wrp .fi-link,
+    html.fi .fi-ta-actions .fi-link {
+        min-height: 2.75rem;
+    }
+
+    html.fi .fi-select-input-value-remove-btn {
+        min-height: 2rem;
+        min-width: 2rem;
+    }
+
+    html.fi .fi-topbar .fi-icon-btn,
+    html.fi .fi-modal-close-btn,
+    html.fi .fi-user-menu-trigger {
+        min-height: 2.75rem;
+        min-width: 2.75rem;
+        justify-content: center;
+    }
+}
+
 .fi-btn.fi-color-primary:not(.fi-outlined):hover {
     box-shadow: 0 0 24px rgb(255 90 31 / 0.35);
 }
@@ -115,7 +186,7 @@ html.fi:not(.dark) .fi-topbar {
     position: sticky;
     top: 0;
     z-index: 30;
-    background: rgb(242 242 247 / 0.88) !important;
+    background: rgb(242 242 247 / 0.97) !important;
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
     border-bottom: 1px solid var(--jf-light-border) !important;
@@ -178,7 +249,7 @@ html.fi:not(.dark) .fi-input-wrp textarea::placeholder {
 }
 
 html.fi:not(.dark) .fi-btn.fi-outlined,
-html.fi:not(.dark) .fi-btn:not(.fi-color-primary):not(.fi-outlined) {
+html.fi:not(.dark) .fi-btn:not(.fi-color):not(.fi-outlined) {
     border-color: var(--jf-light-border) !important;
     color: var(--jf-light-text);
 }
@@ -348,7 +419,7 @@ html.fi.dark .fi-topbar {
     position: sticky;
     top: 0;
     z-index: 30;
-    background: rgb(10 10 10 / 0.72) !important;
+    background: rgb(10 10 10 / 0.96) !important;
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
     border-bottom: 1px solid rgb(255 255 255 / 0.08) !important;
@@ -549,7 +620,7 @@ html.fi.dark .fi-locale-switcher-trigger:hover {
 
 .fi-subscription-expiration-notifications-btn .fi-badge {
     background-color: #ff5a1f !important;
-    color: #ffffff !important;
+    color: #09090b !important;
     box-shadow: 0 0 12px rgb(255 90 31 / 0.45);
 }
 
@@ -815,15 +886,6 @@ html.fi.dark .jf-onboarding-wizard .fi-modal-footer {
     font-weight: 600;
 }
 
-.jf-onboarding-optional .fi-section-header-icon {
-    color: var(--jf-light-text-secondary);
-    transition: transform 200ms ease;
-}
-
-.jf-onboarding-optional.fi-section-not-collapsed .fi-section-header-icon {
-    transform: rotate(180deg);
-}
-
 @media (max-width: 640px) {
     .jf-onboarding-wizard.fi-modal-window {
         max-height: 100dvh;
@@ -850,6 +912,11 @@ html.fi.dark .jf-onboarding-wizard .fi-modal-footer {
     table-layout: auto;
 }
 
+.jf-member-photo-cell {
+    width: 4rem;
+    min-width: 4rem;
+}
+
 .jf-member-identity-cell {
     min-width: 10rem;
     max-width: 18rem;
@@ -873,7 +940,7 @@ html.fi.dark .jf-member-identity-cell .fi-ta-text-description {
     flex-shrink: 0;
 }
 
-@media (max-width: 1280px) {
+@media (min-width: 768px) and (max-width: 1280px) {
     .jf-members-table .fi-ta-table {
         table-layout: fixed;
     }
@@ -1360,7 +1427,13 @@ html.fi.dark .jf-import-result-card--danger {
 
 @media (min-width: 640px) {
     .office-dashboard .fi-wi-stats-overview {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1024px) {
+    .office-dashboard .fi-wi-stats-overview {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
 
@@ -1866,3 +1939,126 @@ html.fi.dark .jf-admin-guide__save-reminder,
 }
 
 /* @studio daniel-od · Julius-Fitness-Gym · https://github.com/Daniel-OD */
+
+/*
+ * Role screen: only the chosen level is filled. The pill rule for primary buttons
+ * above would otherwise paint every option orange.
+ */
+html.fi .jf-role-level .fi-fo-toggle-buttons-input:not(:checked) + .fi-btn {
+    background-color: transparent !important;
+    box-shadow: none;
+    color: #52525b !important;
+}
+
+html.fi.dark .jf-role-level .fi-fo-toggle-buttons-input:not(:checked) + .fi-btn {
+    color: #a1a1aa !important;
+}
+
+/*
+ * Team sign-in (/staff/login, /office/login): an orange band and an orange frame,
+ * so it cannot be mistaken for the member sign-in.
+ */
+.fi-simple-main:has(.jf-team-banner) {
+    overflow: hidden;
+    border: 2px solid #ff5a1f;
+}
+
+.jf-team-banner {
+    margin-bottom: 1.5rem;
+    padding: 0.875rem 1rem;
+    border-radius: 0.75rem;
+    background: #ff5a1f;
+    color: #0a0a0a;
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.3em;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.jf-team-member-link {
+    text-align: center;
+    font-size: 0.875rem;
+}
+
+.jf-team-member-link a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    text-decoration: underline;
+    opacity: 0.75;
+}
+
+/* ——— Reception / Administration switch (administrators only) ——— */
+/* On phones it takes its own row under the top bar buttons; on wider screens it sits next to the logo. */
+html.fi .fi-topbar:has(.jf-panel-switch) {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+    padding-block: 0.5rem;
+}
+
+/* The buttons stay on one row: the search box shrinks instead of dropping under the menu button. */
+html.fi .fi-topbar:has(.jf-panel-switch) .fi-topbar-end {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: flex-end;
+}
+
+.jf-panel-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.25rem;
+    flex-basis: 100%;
+    padding: 0.25rem;
+    border-radius: 9999px;
+    background: rgb(118 118 128 / 0.14);
+}
+
+.jf-panel-switch-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 2.75rem;
+    padding-inline: 0.875rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: #3f3f46;
+}
+
+html.dark .jf-panel-switch-item {
+    color: #d4d4d8;
+}
+
+/* Dark text on the orange, like the primary buttons. */
+.jf-panel-switch-item.jf-active,
+html.dark .jf-panel-switch-item.jf-active {
+    background: #ff5a1f;
+    color: #09090b;
+}
+
+.jf-panel-switch-icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+@media (min-width: 1024px) {
+    .jf-panel-switch {
+        order: 1;
+        flex-basis: auto;
+    }
+
+    html.fi .fi-topbar:has(.jf-panel-switch) {
+        padding-block: 0;
+    }
+
+    html.fi .fi-topbar:has(.jf-panel-switch) .fi-topbar-end {
+        order: 2;
+    }
+
+    .jf-panel-switch-item {
+        min-height: 2.25rem;
+    }
+}

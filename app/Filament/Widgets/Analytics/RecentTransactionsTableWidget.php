@@ -61,7 +61,7 @@ class RecentTransactionsTableWidget extends TableWidget
                 TextColumn::make('occurred_at')
                     ->label(__('app.fields.date'))
                     ->state(fn (InvoiceTransaction $record): string => $record->occurred_at->timezone(AppConfig::timezone())->translatedFormat('d M Y'))
-                    ->description(fn (InvoiceTransaction $record): string => $record->occurred_at->timezone(AppConfig::timezone())->format('h:i A'))
+                    ->description(fn (InvoiceTransaction $record): string => $record->occurred_at->timezone(AppConfig::timezone())->format('H:i'))
                     ->sortable(),
                 TextColumn::make('type')
                     ->label(__('app.fields.status'))

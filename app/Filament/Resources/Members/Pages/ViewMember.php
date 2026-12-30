@@ -27,11 +27,13 @@ class ViewMember extends ViewRecord
             Action::make('qr')
                 ->label(__('app.members.qr.title'))
                 ->icon('heroicon-o-qr-code')
+                ->color('gray')
                 ->url(fn (Member $record): string => route('web.members.qr', $record))
                 ->openUrlInNewTab(),
             Action::make('createPortalAccount')
                 ->label(__('app.client_portal.create_portal_account'))
                 ->icon('heroicon-o-user-plus')
+                ->color('gray')
                 ->visible(fn (Member $record): bool => $record->user_id === null && filled($record->email))
                 ->requiresConfirmation()
                 ->action(function (Member $record): void {
@@ -50,9 +52,19 @@ class ViewMember extends ViewRecord
                     }
                 }),
             EditAction::make(),
-            ResetMemberPasswordAction::make(),
+            ResetMemberPasswordAction::make()->color('gray'),
             DeleteAction::make(),
         ];
+    }
+
+    #[\Override]
+    public function getSubheading(): ?string
+    {
+        $requestedAt = $this->record->deletion_requested_at;
+
+        return $requestedAt === null
+            ? null
+            : __('app.member_data.staff_notice', ['date' => $requestedAt->format('d.m.Y')]);
     }
 
     #[\Override]

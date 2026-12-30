@@ -27,7 +27,7 @@
             <p class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('app.member.plans.no_plans') }}</p>
         </div>
     @else
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="grid grid-cols-1 gap-4">
             @foreach ($plans as $plan)
                 <article class="flex flex-col rounded-2xl border border-zinc-200 bg-white p-5 dark:border-white/8 dark:bg-white/3">
                     <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">
@@ -44,7 +44,7 @@
                         <div class="flex justify-between gap-4">
                             <dt class="text-zinc-500 dark:text-zinc-400">{{ __('app.fields.amount') }}</dt>
                             <dd class="font-semibold text-zinc-900 dark:text-white">
-                                {{ number_format((float) $plan->amount, 2) }} lei
+                                {{ \App\Helpers\Helpers::formatCurrency((float) $plan->amount) }}
                             </dd>
                         </div>
                         <div class="flex justify-between gap-4">

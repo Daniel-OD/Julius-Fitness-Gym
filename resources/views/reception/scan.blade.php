@@ -44,7 +44,7 @@
         <main class="relative z-10 flex flex-1 items-center justify-center">
             <div class="flex flex-col items-center gap-6">
                 <div class="h-64 w-64 rounded-3xl border-4 border-white/40 sm:h-80 sm:w-80"></div>
-                <p id="scanner-status" class="text-sm font-medium text-zinc-300">{{ __('app.reception.scanning') }}</p>
+                <p id="scanner-status" class="px-6 text-center text-sm font-medium text-zinc-300">{{ __('app.reception.scanning') }}</p>
             </div>
         </main>
 
@@ -56,7 +56,7 @@
                     placeholder="{{ __('app.reception.manual_placeholder') }}"
                     class="w-full rounded-full border border-white/20 bg-white/10 px-4 py-2.5 text-sm text-white placeholder-zinc-400 focus:border-white/50 focus:outline-none">
                 <button type="submit"
-                    class="shrink-0 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-zinc-200">
+                    class="shrink-0 rounded-full bg-white px-5 py-3 text-sm font-semibold text-black transition-colors hover:bg-zinc-200">
                     {{ __('app.reception.submit') }}
                 </button>
             </form>

@@ -41,54 +41,65 @@ return [
         'cta_explore' => 'Esplora',
     ],
 
-    'stats' => [
-        'members' => ['value' => '1.200+', 'label' => 'Membri attivi'],
-        'classes' => ['value' => '40+', 'label' => 'Corsi / settimana'],
-        'trainers' => ['value' => '15', 'label' => 'Trainer'],
-        'open' => ['value' => '7/7', 'label' => 'Aperto ogni giorno'],
+    'start' => [
+        'title' => 'Come iniziare',
+        'steps' => [
+            [
+                'title' => 'Scegli l’abbonamento',
+                'desc' => 'Guarda gli abbonamenti e scegli quello adatto a te.',
+            ],
+            [
+                'title' => 'Crea il tuo account',
+                'desc' => 'Bastano pochi minuti, direttamente dal telefono.',
+            ],
+            [
+                'title' => 'Vieni in palestra',
+                'desc' => 'Ti aspettiamo per allenarti.',
+            ],
+        ],
     ],
 
     'services' => [
         'title' => 'Servizi',
         'subtitle' => 'Tutto ciò che ti serve — in un unico posto.',
         'items' => [
-            'strength' => [
-                'title' => 'Sala pesi',
-                'desc' => 'Rack, piattaforme e pesi liberi per allenamenti seri.',
+            'personal' => [
+                'title' => 'Allenamento 1 a 1',
+                'desc' => 'Lavori individualmente con il coach, al tuo ritmo.',
             ],
             'groups' => [
-                'title' => 'Corsi di gruppo',
-                'desc' => 'HIIT, spinning, yoga e functional — coach certificati, ogni giorno.',
+                'title' => 'Allenamento di gruppo',
+                'desc' => 'Ti alleni insieme ad altri, guidato da un coach.',
             ],
-            'personal' => [
-                'title' => 'Personal training',
-                'desc' => 'Programmi 1-a-1, obiettivi chiari, progressi misurabili.',
+            'circuit' => [
+                'title' => 'Lezione a circuito',
+                'desc' => 'Passi da una stazione all’altra per allenare tutto il corpo.',
             ],
-            'recovery' => [
-                'title' => 'Recupero',
-                'desc' => 'Spogliatoi spaziosi, docce e area stretching post-workout.',
+            'strength' => [
+                'title' => 'Allenamento di forza',
+                'desc' => 'Esercizi con i pesi per aumentare la forza.',
             ],
         ],
     ],
 
     'schedule' => [
         'title' => 'Orari palestra',
-        'subtitle' => 'Aperto ogni giorno. Allenati quando vuoi.',
+        'subtitle' => 'Da lunedì a sabato.',
         'rows' => [
             [
                 'days' => 'Lunedì – Venerdì',
-                'hours' => '06:00 – 23:00',
+                'hours' => '08:00 – 22:00',
                 'note' => 'Palestra + corsi mattina e sera',
             ],
             [
                 'days' => 'Sabato',
-                'hours' => '08:00 – 20:00',
-                'note' => 'Corsi: 10:00 · 12:00 · 18:00',
+                'hours' => '08:00 – 16:00',
+                'note' => 'Accesso alla sala',
             ],
             [
                 'days' => 'Domenica',
-                'hours' => '08:00 – 18:00',
-                'note' => 'Accesso palestra · corsi limitati',
+                'hours' => 'Chiuso',
+                'note' => 'La palestra è chiusa',
             ],
         ],
     ],
@@ -98,6 +109,7 @@ return [
         'subtitle' => 'Prezzi chiari. Nessuna sorpresa.',
         'no_plans' => 'Nessun piano attivo al momento.',
         'popular' => 'Popolare',
+        'day' => 'giorno',
         'days' => 'giorni',
         'per_visit' => '/ visita',
         'per_month' => '/ mese',
@@ -116,11 +128,12 @@ return [
         'tagline' => 'Allenati in modo intelligente. Resta costante. Ottieni risultati.',
         'gym' => 'Palestra',
         'support' => 'Supporto',
+        'privacy' => 'Privacy',
         'hours_title' => 'Orari',
         'hours' => [
-            'weekdays' => 'Lun–Ven: 06:00 – 23:00',
-            'saturday' => 'Sab: 08:00 – 20:00',
-            'sunday' => 'Dom: 08:00 – 18:00',
+            'weekdays' => 'Lun–Ven: 08:00 – 22:00',
+            'saturday' => 'Sab: 08:00 – 16:00',
+            'sunday' => 'Dom: chiuso',
         ],
     ],
 ];

@@ -62,27 +62,6 @@ class UserForm
                                             ->unique(ignorable: fn ($record) => $record)
                                             ->prefixIcon('heroicon-m-envelope'),
                                     ])->columns(2)->columnSpanFull(),
-                                TextInput::make('contact')
-                                    ->label(__('app.fields.contact'))
-                                    ->prefixIcon('heroicon-m-phone')
-                                    ->tel()
-                                    ->placeholder(__('app.placeholders.example_phone'))
-                                    ->maxLength(20)
-                                    ->regex('/^\+?[0-9\s\-\(\)]+$/') // Allows +, digits, spaces, dashes, and parentheses
-                                    ->required(),
-                                Select::make('gender')
-                                    ->label(__('app.fields.gender'))
-                                    ->options([
-                                        'male' => __('app.options.gender.male'),
-                                        'female' => __('app.options.gender.female'),
-                                        'other' => __('app.options.gender.other'),
-                                    ])
-                                    ->required()
-                                    ->default('male')
-                                    ->selectablePlaceholder(false),
-                                DatePicker::make('dob')
-                                    ->required()
-                                    ->label(__('app.fields.dob')),
                                 Select::make('role')
                                     ->label(__('app.fields.role'))
                                     ->relationship(
@@ -111,43 +90,67 @@ class UserForm
                             ])
                             ->columnSpan(3),
                     ]),
-                Section::make(__('app.ui.location'))
+                Section::make(__('app.ui.optional_details'))
+                    ->description(__('app.ui.user_optional_details_hint'))
+                    ->collapsible()
+                    ->collapsed(fn (string $operation): bool => $operation === 'create')
                     ->schema([
-                        Textarea::make('address')
-                            ->label(__('app.fields.address'))
-                            ->required()
-                            ->placeholder(__('app.placeholders.address_example')),
                         Group::make()
+                            ->columns(['default' => 1, 'md' => 3])
                             ->schema([
-                                Select::make('country')
-                                    ->label(__('app.fields.country'))
-                                    ->placeholder(__('app.placeholders.select_country'))
-                                    ->options(Helpers::getCountries())
-                                    ->searchable()
-                                    ->preload()
-                                    ->required()
-                                    ->reactive()
-                                    ->afterStateUpdated(fn (callable $set): array => [
-                                        $set('state', null),
-                                        $set('city', null),
+                                TextInput::make('contact')
+                                    ->label(__('app.fields.contact'))
+                                    ->prefixIcon('heroicon-m-phone')
+                                    ->tel()
+                                    ->placeholder(__('app.placeholders.example_phone'))
+                                    ->maxLength(20)
+                                    ->regex('/^\+?[0-9\s\-\(\)]+$/'), // Allows +, digits, spaces, dashes, and parentheses
+                                Select::make('gender')
+                                    ->label(__('app.fields.gender'))
+                                    ->options([
+                                        'male' => __('app.options.gender.male'),
+                                        'female' => __('app.options.gender.female'),
+                                        'other' => __('app.options.gender.other'),
                                     ]),
-                                Select::make('state')
-                                    ->label(__('app.fields.state'))
-                                    ->placeholder(__('app.placeholders.select_state'))
-                                    ->options(fn ($get): array => Helpers::getStates($get('country')))
-                                    ->searchable()
-                                    ->reactive(),
-                                Select::make('city')
-                                    ->label(__('app.fields.city'))
-                                    ->placeholder(__('app.placeholders.select_city'))
-                                    ->options(fn ($get): array => Helpers::getCities($get('state')))
-                                    ->searchable()
-                                    ->reactive(),
-                                TextInput::make('pincode')
-                                    ->numeric()
-                                    ->label(__('app.fields.pincode'))
-                                    ->placeholder(__('app.placeholders.pincode')),
-                            ])->columns(4),
+                                DatePicker::make('dob')
+                                    ->label(__('app.fields.dob')),
+                            ]),
+                        Section::make(__('app.ui.location'))
+                            ->schema([
+                                Textarea::make('address')
+                                    ->label(__('app.fields.address'))
+                                    ->placeholder(__('app.placeholders.address_example')),
+                                Group::make()
+                                    ->schema([
+                                        Select::make('country')
+                                            ->label(__('app.fields.country'))
+                                            ->placeholder(__('app.placeholders.select_country'))
+                                            ->options(Helpers::getCountries())
+                                            ->searchable()
+                                            ->preload()
+                                            ->reactive()
+                                            ->afterStateUpdated(fn (callable $set): array => [
+                                                $set('state', null),
+                                                $set('city', null),
+                                            ]),
+                                        Select::make('state')
+                                            ->label(__('app.fields.state'))
+                                            ->placeholder(__('app.placeholders.select_state'))
+                                            ->options(fn ($get): array => Helpers::getStates($get('country')))
+                                            ->searchable()
+                                            ->reactive(),
+                                        Select::make('city')
+                                            ->label(__('app.fields.city'))
+                                            ->placeholder(__('app.placeholders.select_city'))
+                                            ->options(fn ($get): array => Helpers::getCities($get('state')))
+                                            ->searchable()
+                                            ->reactive(),
+                                        TextInput::make('pincode')
+                                            ->numeric()
+                                            ->label(__('app.fields.pincode'))
+                                            ->placeholder(__('app.placeholders.pincode')),
+                                    ])->columns(4),
+                            ]),
                     ]),
             ]);
     }

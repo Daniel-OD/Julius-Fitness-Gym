@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Services\Tables;
 
 use App\Models\Service;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -29,6 +30,8 @@ class ServiceTable
                     ->label(__('app.fields.name'))
                     ->sortable(),
                 TextColumn::make('description')
+                    ->wrap()
+                    ->visibleFrom('md')
                     ->searchable()
                     ->label(__('app.fields.description')),
                 TextColumn::make('created_at')
@@ -50,11 +53,13 @@ class ServiceTable
                     ->hidden(fn (): bool => Service::exists()),
             ])
             ->recordActions([
-                ViewAction::make()
-                    ->modalCancelAction(false)
-                    ->modalWidth('sm'),
-                EditAction::make()->modalWidth('sm'),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    ViewAction::make()
+                        ->modalCancelAction(false)
+                        ->modalWidth('sm'),
+                    EditAction::make()->modalWidth('sm'),
+                    DeleteAction::make(),
+                ]),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

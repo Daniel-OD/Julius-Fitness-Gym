@@ -83,6 +83,7 @@ class CheckInResource extends Resource
                     ->label(__('app.fields.member'))
                     ->searchable()
                     ->sortable()
+                    ->wrap()
                     ->weight(fn (CheckIn $record): ?FontWeight => $record->checked_out_at
                         ? null
                         : FontWeight::SemiBold),
@@ -96,6 +97,7 @@ class CheckInResource extends Resource
                         ->translatedFormat('d M Y, H:i'))
                     ->sortable(),
                 TextColumn::make('presence')
+                    ->visibleFrom('md')
                     ->label(__('app.checkins.presence'))
                     ->badge()
                     ->state(fn (CheckIn $record): string => $record->checked_out_at
@@ -111,6 +113,7 @@ class CheckInResource extends Resource
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('duration')
+                    ->visibleFrom('md')
                     ->label(__('app.checkins.duration'))
                     ->state(fn (CheckIn $record): string => $record->status !== CheckInStatus::Blocked && $record->durationMinutes() !== null
                         ? __('app.checkins.minutes', ['min' => $record->durationMinutes()])
@@ -138,6 +141,7 @@ class CheckInResource extends Resource
                 : null)
             ->extraAttributes(['class' => 'jf-checkins-table'])
             ->defaultSort('checked_in_at', 'desc')
+            ->emptyStateHeading(__('app.checkins.empty'))
             ->filters([
                 SelectFilter::make('method')
                     ->label(__('app.fields.method'))
@@ -226,12 +230,12 @@ class CheckInResource extends Resource
                     ->requiresConfirmation()
                     ->modalIcon('heroicon-o-check-circle')
                     ->modalIconColor('success')
-                    ->modalHeading(__('app.checkins.confirm_checkin_heading'))
+                    ->modalHeading(__('app.checkins.manual_checkin'))
                     ->modalDescription(function (array $data): HtmlString|string {
                         $memberId = (int) ($data['member_id'] ?? 0);
 
                         if ($memberId === 0) {
-                            return '';
+                            return __('app.checkins.choose_member');
                         }
 
                         $member = Member::query()->find($memberId);
@@ -308,7 +312,7 @@ class CheckInResource extends Resource
                             ->success()
                             ->send();
                     }),
-                ViewAction::make(),
+                ViewAction::make()->iconButton()->extraAttributes(['class' => 'jf-checkin-view-btn']),
             ]);
     }
 

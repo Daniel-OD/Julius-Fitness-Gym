@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources\Subscriptions\Schemas;
 
+use App\Helpers\Helpers;
 use App\Models\Subscription;
+use App\Support\AppConfig;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -55,6 +57,23 @@ class SubscriptionInfolist
                             ->label(__('app.fields.end_date'))
                             ->date(),
                     ])->columns(6),
+                Section::make(__('app.billing.free'))
+                    ->visible(fn (Subscription $record): bool => $record->is_free && FreeSubscriptionFields::allowed())
+                    ->columns(['default' => 2, 'md' => 4])
+                    ->schema([
+                        TextEntry::make('free_reason')
+                            ->label(__('app.fields.free_reason'))
+                            ->columnSpanFull(),
+                        TextEntry::make('freeGrantedBy.name')
+                            ->label(__('app.fields.free_granted_by'))
+                            ->placeholder('—'),
+                        TextEntry::make('free_granted_at')
+                            ->label(__('app.fields.free_granted_at'))
+                            ->dateTime('d.m.Y H:i', AppConfig::timezone()),
+                        TextEntry::make('free_value')
+                            ->label(__('app.fields.free_value'))
+                            ->formatStateUsing(fn (Subscription $record): string => Helpers::formatCurrency((float) $record->free_value)),
+                    ]),
             ]);
     }
 }

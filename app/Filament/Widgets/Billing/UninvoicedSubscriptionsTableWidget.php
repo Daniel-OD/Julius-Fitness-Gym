@@ -69,8 +69,10 @@ class UninvoicedSubscriptionsTableWidget extends TableWidget
                     ->description(fn (Subscription $record): string => $record->member->code ?? '—')
                     ->url(fn (Subscription $record): string => SubscriptionResource::getUrl('view', ['record' => $record])),
                 TextColumn::make('plan.name')
+                    ->visibleFrom('sm')
                     ->label(__('app.resources.plans.singular')),
                 TextColumn::make('start_date')
+                    ->visibleFrom('md')
                     ->label(__('app.fields.start_date'))
                     ->date()
                     ->timezone(AppConfig::timezone()),
@@ -79,6 +81,7 @@ class UninvoicedSubscriptionsTableWidget extends TableWidget
                     ->alignRight()
                     ->state(fn (Subscription $record): string => Helpers::formatCurrency((float) $record->plan->amount)),
                 TextColumn::make('status')
+                    ->visibleFrom('md')
                     ->label(__('app.fields.status'))
                     ->badge(),
             ])

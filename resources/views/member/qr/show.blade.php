@@ -19,7 +19,7 @@
 
     {{-- Back button --}}
     <a href="{{ route('member.dashboard') }}"
-        class="safe-top fixed left-4 top-4 z-10 flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-2 text-sm font-medium text-white backdrop-blur transition hover:bg-white/20"
+        class="safe-top fixed left-4 top-4 z-10 flex items-center min-h-11 gap-1.5 rounded-full bg-white/10 px-4 py-2 text-sm font-medium text-white backdrop-blur transition hover:bg-white/20"
         style="top: max(1rem, env(safe-area-inset-top, 1rem))">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
@@ -38,7 +38,7 @@
         <p class="mt-5 text-lg font-semibold tracking-widest text-white/90">{{ $member->code }}</p>
         <p class="mt-1 text-sm text-white/50">{{ $member->name }}</p>
 
-        <p class="mt-6 max-w-[18rem] text-center text-xs leading-relaxed text-white/40">
+        <p class="mt-6 max-w-[18rem] text-center text-xs leading-relaxed text-white/60">
             {{ __('app.member_portal.qr_scan_hint') }}
         </p>
     </div>

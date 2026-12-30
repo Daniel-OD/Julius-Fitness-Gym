@@ -12,7 +12,6 @@ enum MemberImportField: string
     case Contact = 'contact';
     case Dob = 'dob';
     case Status = 'status';
-    case Notes = 'notes';
     case PlanName = 'plan_name';
     case PlanAmount = 'plan_amount';
     case PlanDays = 'plan_days';
@@ -40,7 +39,6 @@ enum MemberImportField: string
             self::Contact => __('app.settings.import.fields.contact'),
             self::Dob => __('app.settings.import.fields.dob'),
             self::Status => __('app.settings.import.fields.status'),
-            self::Notes => __('app.settings.import.fields.notes'),
             self::PlanName => __('app.settings.import.fields.plan_name'),
             self::PlanAmount => __('app.settings.import.fields.plan_amount'),
             self::PlanDays => __('app.settings.import.fields.plan_days'),

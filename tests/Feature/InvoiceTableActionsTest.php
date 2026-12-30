@@ -148,9 +148,11 @@ it('cancel_invoice action cancels an unpaid invoice', function (): void {
 
     Livewire::actingAs(invoiceAdmin())
         ->test(ListInvoices::class)
-        ->callTableAction('cancel_invoice', $invoice);
+        ->callTableAction('cancel_invoice', $invoice, data: ['cancel_reason' => 'Greșeală']);
 
-    expect($invoice->fresh()->status->value)->toBe('cancelled');
+    expect($invoice->fresh()->status->value)->toBe('cancelled')
+        ->and($invoice->fresh()->cancel_reason)->toBe('Greșeală')
+        ->and($invoice->fresh()->cancelled_by)->not->toBeNull();
 });
 
 it('cancel_invoice action is hidden for an invoice with a recorded payment', function (): void {
@@ -176,6 +178,7 @@ it('email_invoice action queues the invoice issued email job', function (): void
     Bus::fake();
 
     $invoice = makeInvoiceForTable(150.0, 'issued');
+    $invoice->forceFill(['issued_at' => now()])->saveQuietly();
 
     Livewire::actingAs(invoiceAdmin())
         ->test(ListInvoices::class)
@@ -190,6 +193,7 @@ it('email_receipt action queues the payment receipt email job', function (): voi
     Bus::fake();
 
     $invoice = makeInvoiceForTable(150.0, 'paid');
+    $invoice->forceFill(['issued_at' => now()])->saveQuietly();
     $invoice->update(['paid_amount' => 150, 'due_amount' => 0]);
     $transaction = InvoiceTransaction::create([
         'invoice_id' => $invoice->id,

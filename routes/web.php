@@ -7,6 +7,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\Member\AuthController as MemberAuthController;
 use App\Http\Controllers\Member\DashboardController as MemberDashboardController;
+use App\Http\Controllers\Member\DataController as MemberDataController;
 use App\Http\Controllers\Member\ForgotPasswordController;
 use App\Http\Controllers\Member\InvoiceController as MemberInvoiceController;
 use App\Http\Controllers\Member\PasswordController as MemberPasswordController;
@@ -14,9 +15,11 @@ use App\Http\Controllers\Member\QrController as MemberQrController;
 use App\Http\Controllers\Member\SetPasswordController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\MemberImportDownloadController;
+use App\Http\Controllers\MemberPhotoController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicLocaleController;
 use App\Http\Controllers\Reception\ReceptionScanController;
+use App\Http\Middleware\EnsurePublicSignupOpen;
 use Illuminate\Support\Facades\Route;
 
 // Legacy Breeze login URL — staff use /staff/login (Filament).
@@ -30,7 +33,13 @@ Route::middleware('throttle:10,1')->group(function (): void {
 });
 
 Route::get('/', HomeController::class)->name('home');
+Route::view('/confidentialitate', 'privacy')->name('privacy')->middleware(EnsurePublicSignupOpen::class);
 Route::get('/locale/{locale}', PublicLocaleController::class)->name('public.locale');
+
+// Signed, expiring links to member photos (no extension in the path, so PHP serves them).
+Route::get('/member-photo', MemberPhotoController::class)
+    ->name('member-photos.show')
+    ->middleware('signed:relative');
 
 // Public check-in routes (no auth — used by QR scanners and member phones)
 Route::get('/checkin/{qrToken}', [CheckinController::class, 'scan'])
@@ -74,6 +83,18 @@ Route::prefix('member')->group(function (): void {
     Route::post('logout', [MemberAuthController::class, 'logout'])
         ->middleware('member.auth')
         ->name('member.logout');
+
+    // Privacy rights do not depend on a confirmed email.
+    Route::middleware('member.auth')->group(function (): void {
+        Route::get('data', [MemberDataController::class, 'show'])->name('member.data');
+        Route::get('data/download', [MemberDataController::class, 'download'])
+            ->middleware('throttle:6,1')
+            ->name('member.data.download');
+        Route::post('data/deletion', [MemberDataController::class, 'requestDeletion'])
+            ->middleware('throttle:6,1')
+            ->name('member.data.deletion');
+        Route::delete('data/deletion', [MemberDataController::class, 'cancelDeletion'])->name('member.data.deletion.cancel');
+    });
 
     Route::middleware(['member.auth', 'member.verified'])->group(function (): void {
         Route::get('dashboard', [MemberDashboardController::class, 'index'])->name('member.dashboard');

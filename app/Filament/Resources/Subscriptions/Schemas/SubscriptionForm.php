@@ -15,6 +15,8 @@ use App\Support\Billing\InvoiceCalculator;
 use App\Support\Billing\PaymentMethod;
 use App\Support\Data;
 use Carbon\Carbon;
+use Closure;
+use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Repeater;
@@ -41,6 +43,37 @@ class SubscriptionForm
     private static function paymentMethodOptions(): array
     {
         return PaymentMethod::options();
+    }
+
+    /**
+     * Invoice details that have sensible defaults, folded away until reception needs them.
+     *
+     * @param  array<int, Component>  $fields
+     */
+    private static function moreInvoiceOptions(array $fields): Section
+    {
+        return Section::make(__('app.subscriptions.more_invoice_options'))
+            ->description(__('app.subscriptions.more_invoice_options_hint'))
+            ->collapsible()
+            ->collapsed()
+            ->compact()
+            ->columns(['default' => 1, 'md' => 2])
+            ->columnSpanFull()
+            ->schema($fields);
+    }
+
+    /**
+     * One click to record that the member paid the whole invoice.
+     */
+    private static function payInFullAction(Closure $recalculate): Action
+    {
+        return Action::make('payInFull')
+            ->label(__('app.subscriptions.pay_in_full'))
+            ->link()
+            ->action(function (Get $get, Set $set) use ($recalculate): void {
+                $set('paid_amount', self::floatState($get, 'total_amount'));
+                $recalculate($get, $set);
+            });
     }
 
     /**
@@ -78,6 +111,7 @@ class SubscriptionForm
                         Select::make('member_id')
                             ->columnSpan(2)
                             ->relationship('member', 'name')
+                            ->label(__('app.fields.member'))
                             ->placeholder(__('app.placeholders.select_member'))
                             ->getOptionLabelFromRecordUsing(fn (Member $record): string => "{$record->code} - {$record->name}")
                             ->hiddenOn([SubscriptionsRelationManager::class, CreateMember::class])
@@ -90,6 +124,7 @@ class SubscriptionForm
                             ->relationship('plan', 'name')
                             ->placeholder(__('app.placeholders.select_plan'))
                             ->searchable(['code', 'name'])
+                            ->preload()
                             ->reactive()
                             ->getOptionLabelFromRecordUsing(fn (Plan $record): string => self::formatPlanOptionLabel($record))
                             ->afterStateUpdated(function (Get $get, Set $set): void {
@@ -150,9 +185,12 @@ class SubscriptionForm
                                     self::intState($get, 'plan_id'),
                                 ));
                             }),
+                        FreeSubscriptionFields::toggle()
+                            ->visible(fn (string $operation): bool => $operation !== 'edit' && FreeSubscriptionFields::allowed()),
+                        FreeSubscriptionFields::reason(),
                     ]),
                 Section::make(__('app.titles.invoice_details'))
-                    ->hiddenOn('edit')
+                    ->hidden(fn (Get $get, string $operation): bool => $operation === 'edit' || (bool) $get('is_free'))
                     ->columnSpanFull()
                     ->schema(
                         [
@@ -173,64 +211,10 @@ class SubscriptionForm
                                         ->columns(2)
                                         ->columnSpan(3)
                                         ->schema([
-                                            self::invoiceNumberField(),
-                                            DatePicker::make('date')
-                                                ->label(__('app.fields.date'))
-                                                ->required()
-                                                ->reactive()
-                                                ->default(now())
-                                                ->afterStateUpdated(function (Get $get, Set $set, ?string $state): void {
-                                                    $set('number', self::generatedInvoiceNumber($get, 'date', $state));
-                                                    if (blank($get('due_date'))) {
-                                                        $set('due_date', $state);
-                                                    }
-                                                }),
-                                            DatePicker::make('due_date')
-                                                ->label(__('app.fields.due_date'))
-                                                ->required()
-                                                ->default(fn (): string => now()->toDateString())
-                                                ->reactive(),
-                                            Select::make('discount')
-                                                ->label(__('app.fields.discount'))
-                                                ->options(Helpers::getDiscounts())
-                                                ->live()
-                                                ->reactive()
-                                                ->placeholder(__('app.placeholders.select_discount'))
-                                                ->afterStateUpdated(
-                                                    function (Get $get, Set $set): void {
-                                                        $fee = self::floatState($get, 'subscription_fee');
-                                                        $discountPct = self::intState($get, 'discount') ?? 0;
-                                                        $discountAmount = Helpers::getDiscountAmount($discountPct, $fee);
-
-                                                        $set('discount_amount', round($discountAmount));
-                                                        self::recalculateInvoiceSummary($get, $set);
-                                                    }
-                                                ),
-                                            TextInput::make('discount_amount')
-                                                ->label(__('app.fields.discount_amount'))
-                                                ->numeric()
-                                                ->debounce(300)
-                                                ->default(0)
-                                                ->prefix(Helpers::getCurrencySymbol())
-                                                ->maxValue(fn (Get $get): float => self::floatState($get, 'subscription_fee'))
-                                                ->afterStateUpdated(
-                                                    function (Get $get, Set $set, $livewire, TextInput $component): void {
-                                                        $livewire->validateOnly($component->getStatePath());
-
-                                                        $fee = self::floatState($get, 'subscription_fee');
-                                                        $entered = self::floatState($get, 'discount_amount');
-                                                        $clamped = min(max($entered, 0), $fee);
-                                                        $set('discount_amount', $clamped);
-
-                                                        self::recalculateInvoiceSummary($get, $set);
-                                                    }
-                                                ),
-                                            Textarea::make('discount_note')
-                                                ->label(__('app.fields.discount_note'))
-                                                ->placeholder(__('app.placeholders.discount_note_example')),
                                             TextInput::make('paid_amount')
                                                 ->label(__('app.fields.paid_amount'))
                                                 ->numeric()
+                                                ->suffixAction(self::payInFullAction(self::recalculateInvoiceSummary(...)))
                                                 ->minValue(0)
                                                 ->debounce(300)
                                                 ->default(0)
@@ -257,6 +241,63 @@ class SubscriptionForm
                                                     self::recalculateInvoiceSummary($get, $set);
                                                 })
                                                 ->required(),
+                                            self::moreInvoiceOptions([
+                                                self::invoiceNumberField(),
+                                                DatePicker::make('date')
+                                                    ->label(__('app.fields.date'))
+                                                    ->required()
+                                                    ->reactive()
+                                                    ->default(now())
+                                                    ->afterStateUpdated(function (Get $get, Set $set, ?string $state): void {
+                                                        $set('number', self::generatedInvoiceNumber($get, 'date', $state));
+                                                        if (blank($get('due_date'))) {
+                                                            $set('due_date', $state);
+                                                        }
+                                                    }),
+                                                DatePicker::make('due_date')
+                                                    ->label(__('app.fields.due_date'))
+                                                    ->required()
+                                                    ->default(fn (): string => now()->toDateString())
+                                                    ->reactive(),
+                                                Select::make('discount')
+                                                    ->label(__('app.fields.discount'))
+                                                    ->options(Helpers::getDiscounts())
+                                                    ->live()
+                                                    ->reactive()
+                                                    ->placeholder(__('app.placeholders.select_discount'))
+                                                    ->afterStateUpdated(
+                                                        function (Get $get, Set $set): void {
+                                                            $fee = self::floatState($get, 'subscription_fee');
+                                                            $discountPct = self::intState($get, 'discount') ?? 0;
+                                                            $discountAmount = Helpers::getDiscountAmount($discountPct, $fee);
+
+                                                            $set('discount_amount', round($discountAmount));
+                                                            self::recalculateInvoiceSummary($get, $set);
+                                                        }
+                                                    ),
+                                                TextInput::make('discount_amount')
+                                                    ->label(__('app.fields.discount_amount'))
+                                                    ->numeric()
+                                                    ->debounce(300)
+                                                    ->default(0)
+                                                    ->prefix(Helpers::getCurrencySymbol())
+                                                    ->maxValue(fn (Get $get): float => self::floatState($get, 'subscription_fee'))
+                                                    ->afterStateUpdated(
+                                                        function (Get $get, Set $set, $livewire, TextInput $component): void {
+                                                            $livewire->validateOnly($component->getStatePath());
+
+                                                            $fee = self::floatState($get, 'subscription_fee');
+                                                            $entered = self::floatState($get, 'discount_amount');
+                                                            $clamped = min(max($entered, 0), $fee);
+                                                            $set('discount_amount', $clamped);
+
+                                                            self::recalculateInvoiceSummary($get, $set);
+                                                        }
+                                                    ),
+                                                Textarea::make('discount_note')
+                                                    ->label(__('app.fields.discount_note'))
+                                                    ->placeholder(__('app.placeholders.discount_note_example')),
+                                            ]),
                                         ]),
                                     Fieldset::make(__('app.titles.summary'))
                                         ->columns(1)
@@ -272,6 +313,8 @@ class SubscriptionForm
                                                 ->prefix(Helpers::getCurrencySymbol())
                                                 ->required(),
                                             TextInput::make('tax')
+                                                ->visible(fn (): bool => Helpers::getTaxRate() > 0)
+                                                ->dehydratedWhenHidden()
                                                 ->label(fn (): string => __('app.fields.tax_with_rate', ['rate' => Helpers::getTaxRate()]))
                                                 ->numeric()
                                                 ->disabled()
@@ -307,10 +350,14 @@ class SubscriptionForm
      * Schema components for the Enquiry → Member onboarding wizard subscription step.
      * Flat layout (no nested Repeater) suitable for Action modal context.
      *
+     * With $optional, the plan may be left empty and the other fields appear once one is picked.
+     *
      * @return array<int, Component>
      */
-    public static function onboardingSubscriptionStep(): array
+    public static function onboardingSubscriptionStep(bool $optional = false): array
     {
+        $hasPlan = fn (Get $get): bool => ! $optional || filled($get('plan_id'));
+
         $today = Carbon::today(AppConfig::timezone())->toDateString();
 
         return [
@@ -342,9 +389,11 @@ class SubscriptionForm
 
                             self::recalculateRenewInvoiceSummary($get, $set);
                         })
-                        ->required()
+                        ->required(! $optional)
+                        ->helperText($optional ? __('app.help.member_plan_optional') : null)
                         ->columnSpan(3),
                     DatePicker::make('start_date')
+                        ->visible($hasPlan)
                         ->label(__('app.fields.start_date'))
                         ->native(false)
                         ->suffixIcon('heroicon-m-calendar-days')
@@ -360,6 +409,7 @@ class SubscriptionForm
                         })
                         ->required(),
                     DatePicker::make('end_date')
+                        ->visible($hasPlan)
                         ->label(__('app.fields.end_date'))
                         ->native(false)
                         ->suffixIcon('heroicon-m-calendar-days')
@@ -370,75 +420,22 @@ class SubscriptionForm
                             self::intState($get, 'plan_id'),
                         ))
                         ->required(),
+                    FreeSubscriptionFields::toggle()
+                        ->visible(fn (Get $get): bool => $hasPlan($get) && FreeSubscriptionFields::allowed()),
+                    FreeSubscriptionFields::reason(),
                 ]),
             Section::make(__('app.resources.invoices.singular'))
+                ->visible(fn (Get $get): bool => $hasPlan($get) && ! $get('is_free'))
                 ->columns(7)
                 ->schema([
                     Group::make()
                         ->columns(2)
                         ->columnSpan(5)
                         ->schema([
-                            self::invoiceNumberField('invoice_date', 'invoice_number'),
-                            DatePicker::make('invoice_date')
-                                ->label(__('app.fields.invoice_date'))
-                                ->native(false)
-                                ->suffixIcon('heroicon-m-calendar-days')
-                                ->default($today)
-                                ->live()
-                                ->afterStateUpdated(function (Get $get, Set $set, ?string $state): void {
-                                    $set('invoice_number', Helpers::generateLastNumber(
-                                        'invoice',
-                                        Invoice::class,
-                                        $state,
-                                    ));
-
-                                    if (blank($get('invoice_due_date'))) {
-                                        $set('invoice_due_date', $state);
-                                    }
-                                })
-                                ->required(),
-                            DatePicker::make('invoice_due_date')
-                                ->label(__('app.fields.due_date'))
-                                ->native(false)
-                                ->suffixIcon('heroicon-m-calendar-days')
-                                ->default($today)
-                                ->required(),
-                            Select::make('discount')
-                                ->label(__('app.fields.discount'))
-                                ->options(Helpers::getDiscounts())
-                                ->live()
-                                ->reactive()
-                                ->placeholder(__('app.placeholders.select_discount'))
-                                ->afterStateUpdated(function (Get $get, Set $set): void {
-                                    $plan = self::planFromState($get);
-                                    $fee = round(Data::float($plan?->amount));
-                                    $discountPct = self::intState($get, 'discount') ?? 0;
-                                    $discountAmount = round(Helpers::getDiscountAmount($discountPct, $fee));
-                                    $set('discount_amount', $discountAmount);
-
-                                    self::recalculateRenewInvoiceSummary($get, $set);
-                                }),
-                            TextInput::make('discount_amount')
-                                ->label(__('app.fields.discount_amount'))
-                                ->numeric()
-                                ->minValue(0)
-                                ->maxValue(function (Get $get): float {
-                                    $plan = self::planFromState($get);
-
-                                    return round(Data::float($plan?->amount));
-                                })
-                                ->debounce(300)
-                                ->default(0)
-                                ->prefix(Helpers::getCurrencySymbol())
-                                ->afterStateUpdated(function (Get $get, Set $set): void {
-                                    self::recalculateRenewInvoiceSummary($get, $set);
-                                }),
-                            Textarea::make('discount_note')
-                                ->label(__('app.fields.discount_note'))
-                                ->placeholder(__('app.placeholders.discount_note_renewal_example')),
                             TextInput::make('paid_amount')
                                 ->label(__('app.fields.paid_amount'))
                                 ->numeric()
+                                ->suffixAction(self::payInFullAction(self::recalculateRenewInvoiceSummary(...)))
                                 ->minValue(0)
                                 ->debounce(300)
                                 ->default(0)
@@ -464,6 +461,66 @@ class SubscriptionForm
                                     self::recalculateRenewInvoiceSummary($get, $set);
                                 })
                                 ->required(),
+                            self::moreInvoiceOptions([
+                                self::invoiceNumberField('invoice_date', 'invoice_number'),
+                                DatePicker::make('invoice_date')
+                                    ->label(__('app.fields.invoice_date'))
+                                    ->native(false)
+                                    ->suffixIcon('heroicon-m-calendar-days')
+                                    ->default($today)
+                                    ->live()
+                                    ->afterStateUpdated(function (Get $get, Set $set, ?string $state): void {
+                                        $set('invoice_number', Helpers::generateLastNumber(
+                                            'invoice',
+                                            Invoice::class,
+                                            $state,
+                                        ));
+
+                                        if (blank($get('invoice_due_date'))) {
+                                            $set('invoice_due_date', $state);
+                                        }
+                                    })
+                                    ->required(),
+                                DatePicker::make('invoice_due_date')
+                                    ->label(__('app.fields.due_date'))
+                                    ->native(false)
+                                    ->suffixIcon('heroicon-m-calendar-days')
+                                    ->default($today)
+                                    ->required(),
+                                Select::make('discount')
+                                    ->label(__('app.fields.discount'))
+                                    ->options(Helpers::getDiscounts())
+                                    ->live()
+                                    ->reactive()
+                                    ->placeholder(__('app.placeholders.select_discount'))
+                                    ->afterStateUpdated(function (Get $get, Set $set): void {
+                                        $plan = self::planFromState($get);
+                                        $fee = round(Data::float($plan?->amount));
+                                        $discountPct = self::intState($get, 'discount') ?? 0;
+                                        $discountAmount = round(Helpers::getDiscountAmount($discountPct, $fee));
+                                        $set('discount_amount', $discountAmount);
+
+                                        self::recalculateRenewInvoiceSummary($get, $set);
+                                    }),
+                                TextInput::make('discount_amount')
+                                    ->label(__('app.fields.discount_amount'))
+                                    ->numeric()
+                                    ->minValue(0)
+                                    ->maxValue(function (Get $get): float {
+                                        $plan = self::planFromState($get);
+
+                                        return round(Data::float($plan?->amount));
+                                    })
+                                    ->debounce(300)
+                                    ->default(0)
+                                    ->prefix(Helpers::getCurrencySymbol())
+                                    ->afterStateUpdated(function (Get $get, Set $set): void {
+                                        self::recalculateRenewInvoiceSummary($get, $set);
+                                    }),
+                                Textarea::make('discount_note')
+                                    ->label(__('app.fields.discount_note'))
+                                    ->placeholder(__('app.placeholders.discount_note_renewal_example')),
+                            ]),
                         ]),
                     Fieldset::make(__('app.titles.summary'))
                         ->columns(1)
@@ -478,6 +535,8 @@ class SubscriptionForm
                                 ->default(0)
                                 ->prefix(Helpers::getCurrencySymbol()),
                             TextInput::make('tax')
+                                ->visible(fn (): bool => Helpers::getTaxRate() > 0)
+                                ->dehydratedWhenHidden()
                                 ->label(fn (): string => __('app.fields.tax_with_rate', ['rate' => Helpers::getTaxRate()]))
                                 ->numeric()
                                 ->readOnly()
@@ -575,74 +634,21 @@ class SubscriptionForm
                             self::intState($get, 'plan_id'),
                         ))
                         ->required(),
+                    FreeSubscriptionFields::toggle()
+                        ->visible(fn (): bool => FreeSubscriptionFields::allowed()),
+                    FreeSubscriptionFields::reason(),
                 ]),
             Section::make(__('app.resources.invoices.singular'))
+                ->hidden(fn (Get $get): bool => (bool) $get('is_free'))
                 ->columns(7)
                 ->schema([
                     Group::make()
                         ->columns(2)
                         ->schema([
-                            self::invoiceNumberField('invoice_date', 'invoice_number'),
-                            DatePicker::make('invoice_date')
-                                ->label(__('app.fields.invoice_date'))
-                                ->native(false)
-                                ->suffixIcon('heroicon-m-calendar-days')
-                                ->default($today)
-                                ->live()
-                                ->afterStateUpdated(function (Get $get, Set $set, ?string $state): void {
-                                    $set('invoice_number', Helpers::generateLastNumber(
-                                        'invoice',
-                                        Invoice::class,
-                                        $state,
-                                    ));
-
-                                    if (blank($get('invoice_due_date'))) {
-                                        $set('invoice_due_date', $state);
-                                    }
-                                })
-                                ->required(),
-                            DatePicker::make('invoice_due_date')
-                                ->label(__('app.fields.due_date'))
-                                ->native(false)
-                                ->suffixIcon('heroicon-m-calendar-days')
-                                ->default($today)
-                                ->required(),
-                            Select::make('discount')
-                                ->label(__('app.fields.discount'))
-                                ->options(Helpers::getDiscounts())
-                                ->live()
-                                ->reactive()
-                                ->placeholder(__('app.placeholders.select_discount'))
-                                ->afterStateUpdated(function (Get $get, Set $set): void {
-                                    $plan = self::planFromState($get);
-                                    $fee = round(Data::float($plan?->amount));
-                                    $discountPct = self::intState($get, 'discount') ?? 0;
-                                    $discountAmount = round(Helpers::getDiscountAmount($discountPct, $fee));
-                                    $set('discount_amount', $discountAmount);
-
-                                    self::recalculateRenewInvoiceSummary($get, $set);
-                                }),
-                            TextInput::make('discount_amount')
-                                ->label(__('app.fields.discount_amount'))
-                                ->numeric()
-                                ->minValue(0)
-                                ->maxValue(function (Get $get): float {
-                                    $plan = self::planFromState($get);
-
-                                    return round(Data::float($plan?->amount));
-                                })
-                                ->debounce(300)
-                                ->default(0)
-                                ->prefix(Helpers::getCurrencySymbol())
-                                ->afterStateUpdated(function (Get $get, Set $set): void {
-                                    self::recalculateRenewInvoiceSummary($get, $set);
-                                }),
-                            Textarea::make('discount_note')
-                                ->label(__('app.fields.discount_note'))
-                                ->placeholder(__('app.placeholders.discount_note_renewal_example')),
                             TextInput::make('paid_amount')
                                 ->label(__('app.fields.paid_amount'))
                                 ->numeric()
+                                ->suffixAction(self::payInFullAction(self::recalculateRenewInvoiceSummary(...)))
                                 ->minValue(0)
                                 ->debounce(300)
                                 ->default(0)
@@ -668,6 +674,66 @@ class SubscriptionForm
                                     self::recalculateRenewInvoiceSummary($get, $set);
                                 })
                                 ->required(),
+                            self::moreInvoiceOptions([
+                                self::invoiceNumberField('invoice_date', 'invoice_number'),
+                                DatePicker::make('invoice_date')
+                                    ->label(__('app.fields.invoice_date'))
+                                    ->native(false)
+                                    ->suffixIcon('heroicon-m-calendar-days')
+                                    ->default($today)
+                                    ->live()
+                                    ->afterStateUpdated(function (Get $get, Set $set, ?string $state): void {
+                                        $set('invoice_number', Helpers::generateLastNumber(
+                                            'invoice',
+                                            Invoice::class,
+                                            $state,
+                                        ));
+
+                                        if (blank($get('invoice_due_date'))) {
+                                            $set('invoice_due_date', $state);
+                                        }
+                                    })
+                                    ->required(),
+                                DatePicker::make('invoice_due_date')
+                                    ->label(__('app.fields.due_date'))
+                                    ->native(false)
+                                    ->suffixIcon('heroicon-m-calendar-days')
+                                    ->default($today)
+                                    ->required(),
+                                Select::make('discount')
+                                    ->label(__('app.fields.discount'))
+                                    ->options(Helpers::getDiscounts())
+                                    ->live()
+                                    ->reactive()
+                                    ->placeholder(__('app.placeholders.select_discount'))
+                                    ->afterStateUpdated(function (Get $get, Set $set): void {
+                                        $plan = self::planFromState($get);
+                                        $fee = round(Data::float($plan?->amount));
+                                        $discountPct = self::intState($get, 'discount') ?? 0;
+                                        $discountAmount = round(Helpers::getDiscountAmount($discountPct, $fee));
+                                        $set('discount_amount', $discountAmount);
+
+                                        self::recalculateRenewInvoiceSummary($get, $set);
+                                    }),
+                                TextInput::make('discount_amount')
+                                    ->label(__('app.fields.discount_amount'))
+                                    ->numeric()
+                                    ->minValue(0)
+                                    ->maxValue(function (Get $get): float {
+                                        $plan = self::planFromState($get);
+
+                                        return round(Data::float($plan?->amount));
+                                    })
+                                    ->debounce(300)
+                                    ->default(0)
+                                    ->prefix(Helpers::getCurrencySymbol())
+                                    ->afterStateUpdated(function (Get $get, Set $set): void {
+                                        self::recalculateRenewInvoiceSummary($get, $set);
+                                    }),
+                                Textarea::make('discount_note')
+                                    ->label(__('app.fields.discount_note'))
+                                    ->placeholder(__('app.placeholders.discount_note_renewal_example')),
+                            ]),
                         ])->columnSpan(5),
                     Fieldset::make(__('app.titles.summary'))
                         ->columns(1)
@@ -686,6 +752,8 @@ class SubscriptionForm
                                 })
                                 ->prefix(Helpers::getCurrencySymbol()),
                             TextInput::make('tax')
+                                ->visible(fn (): bool => Helpers::getTaxRate() > 0)
+                                ->dehydratedWhenHidden()
                                 ->label(fn (): string => __('app.fields.tax_with_rate', ['rate' => Helpers::getTaxRate()]))
                                 ->numeric()
                                 ->readOnly()
@@ -726,6 +794,8 @@ class SubscriptionForm
             'plan_id' => Data::int($data['plan_id'] ?? null),
             'start_date' => Data::string($data['start_date'] ?? null),
             'end_date' => Data::nullableString($data['end_date'] ?? null),
+            'is_free' => (bool) ($data['is_free'] ?? false),
+            'free_reason' => Data::nullableString($data['free_reason'] ?? null),
             'invoice' => [
                 'number' => Data::nullableString($data['invoice_number'] ?? null),
                 'date' => Data::nullableString($data['invoice_date'] ?? null),
@@ -740,7 +810,9 @@ class SubscriptionForm
 
         Notification::make()
             ->title(__('app.notifications.subscription_renewed_title'))
-            ->body(__('app.notifications.subscription_renewed_body', ['invoice_number' => (string) $result['invoice']->number]))
+            ->body($result['invoice'] === null
+                ? __('app.billing.free')
+                : __('app.notifications.subscription_renewed_body', ['invoice_number' => (string) $result['invoice']->number]))
             ->success()
             ->send();
     }

@@ -148,6 +148,10 @@ class MemberImportSpreadsheetReader
             return $value->format('Y-m-d');
         }
 
+        if (is_float($value) && preg_match('/\.\d{3}$/', (string) $value) === 1) {
+            return $value.'0'; // three decimals would read as thousands: 142.025 is not 142025
+        }
+
         return is_string($value) || is_numeric($value) ? trim((string) $value) : '';
     }
 

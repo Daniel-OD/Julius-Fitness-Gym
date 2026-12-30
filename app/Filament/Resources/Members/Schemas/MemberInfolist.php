@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Members\Schemas;
 
 use App\Models\Member;
 use App\Services\Subscriptions\SubscriptionExpiringEmailService;
+use App\Support\InitialsAvatar;
 use Filament\Actions\Action;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -13,6 +14,7 @@ use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\HtmlString;
 
 class MemberInfolist
@@ -48,7 +50,9 @@ class MemberInfolist
                     ->schema([
                         ImageEntry::make('photo')
                             ->hiddenLabel()
-                            ->defaultImageUrl(fn (Member $record): string => 'https://ui-avatars.com/api/?background=000&color=fff&name='.$record->name)
+                            ->disk('member_photos')
+                            ->visibility('private')
+                            ->defaultImageUrl(fn (Member $record): string => InitialsAvatar::url($record->name))
                             ->size(180)
                             ->circular()
                             ->columnSpan(1),
@@ -57,38 +61,38 @@ class MemberInfolist
                                 TextEntry::make('code')
                                     ->label(__('app.fields.member_code')),
                                 TextEntry::make('name')->label(__('app.fields.name')),
-                                TextEntry::make('gender')->label(__('app.fields.gender')),
-                                TextEntry::make('email')->label(__('app.fields.email')),
+                                TextEntry::make('gender')
+                                    ->formatStateUsing(fn (string $state): string => self::optionLabel('gender', $state))->label(__('app.fields.gender'))->placeholder(__('app.placeholders.na')),
+                                TextEntry::make('email')->label(__('app.fields.email'))->placeholder(__('app.placeholders.na')),
                                 TextEntry::make('contact')->label(__('app.fields.contact')),
                                 TextEntry::make('emergency_contact')->label(__('app.fields.emergency_contact'))->placeholder(__('app.placeholders.na')),
                                 TextEntry::make('dob')
                                     ->label(__('app.fields.dob'))
-                                    ->date('d-m-Y'),
+                                    ->date('d-m-Y')->placeholder(__('app.placeholders.na')),
                                 TextEntry::make('source')
+                                    ->formatStateUsing(fn (string $state): string => self::optionLabel('source', $state))
                                     ->label(__('app.fields.source'))
                                     ->placeholder(__('app.placeholders.na')),
                                 TextEntry::make('goal')
+                                    ->formatStateUsing(fn (string $state): string => self::optionLabel('goal', $state))
                                     ->label(__('app.fields.goal'))
-                                    ->placeholder(__('app.placeholders.na')),
-                                TextEntry::make('health_issue')
-                                    ->label(__('app.fields.health_issues'))
                                     ->placeholder(__('app.placeholders.na')),
                             ])->columnSpan(4)->columns(3),
                     ])->columns(5),
                 Section::make(__('app.ui.location'))
                     ->columns(3)
                     ->schema([
-                        TextEntry::make('address')->label(__('app.fields.address')),
+                        TextEntry::make('address')->label(__('app.fields.address'))->placeholder(__('app.placeholders.na')),
                         Group::make()
                             ->schema([
-                                TextEntry::make('country')->label(__('app.fields.country')),
+                                TextEntry::make('country')->label(__('app.fields.country'))->placeholder(__('app.placeholders.na')),
                                 TextEntry::make('state')
                                     ->label(__('app.fields.state'))
                                     ->placeholder(__('app.placeholders.na')),
                                 TextEntry::make('city')
                                     ->label(__('app.fields.city'))
                                     ->placeholder(__('app.placeholders.na')),
-                                TextEntry::make('pincode')->label(__('app.fields.pincode')),
+                                TextEntry::make('pincode')->label(__('app.fields.pincode'))->placeholder(__('app.placeholders.na')),
                             ])
                             ->columnSpan(2)
                             ->columns(4),
@@ -120,6 +124,15 @@ class MemberInfolist
                                     $service = app(SubscriptionExpiringEmailService::class);
                                     $subscription = $service->findActiveSubscriptionForMember($record);
 
+                                    if (! $service->emailsEnabled()) {
+                                        Notification::make()
+                                            ->title(__('app.notifications.emails_disabled'))
+                                            ->warning()
+                                            ->send();
+
+                                        return;
+                                    }
+
                                     if ($subscription === null) {
                                         return;
                                     }
@@ -144,5 +157,15 @@ class MemberInfolist
                     ]),
 
             ]);
+    }
+
+    /**
+     * The translated label of a stored option, or the stored text when there is none.
+     */
+    private static function optionLabel(string $group, string $value): string
+    {
+        $key = "app.options.{$group}.{$value}";
+
+        return Lang::has($key) ? (string) __($key) : $value;
     }
 }

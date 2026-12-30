@@ -5,11 +5,13 @@ namespace App\Models;
 use App\Enums\Status;
 use App\Helpers\Helpers;
 use App\Models\Concerns\CascadesSoftDeletes;
+use App\Models\Concerns\KeepsInvoices;
 use App\Notifications\Member\MemberVerifyEmailNotification;
 use Database\Factories\MemberFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -45,6 +47,7 @@ use Illuminate\Support\Str;
  * @property Status|null $status
  * @property int|null $user_id
  * @property string|null $last_checkin_at
+ * @property Carbon|null $deletion_requested_at
  */
 #[Fillable([
     'photo', 'name', 'email', 'password', 'contact',
@@ -61,6 +64,8 @@ class Member extends Authenticatable implements MustVerifyEmail
     /** @use HasFactory<MemberFactory> */
     use CascadesSoftDeletes, HasFactory, Notifiable, SoftDeletes;
 
+    use KeepsInvoices;
+
     /**
      * @return array<string, string>
      */
@@ -68,6 +73,7 @@ class Member extends Authenticatable implements MustVerifyEmail
     protected function casts(): array
     {
         return [
+            'deletion_requested_at' => 'datetime',
             'dob' => 'date',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
@@ -101,6 +107,15 @@ class Member extends Authenticatable implements MustVerifyEmail
     public function sendEmailVerificationNotification(): void
     {
         $this->notify(new MemberVerifyEmailNotification);
+    }
+
+    /**
+     * Whether the member portal has a QR code to show: the email is confirmed
+     * and there is at least one subscription (otherwise the portal asks for a plan first).
+     */
+    public function hasQrAccess(): bool
+    {
+        return $this->hasVerifiedEmail() && $this->subscriptions()->exists();
     }
 
     /**
@@ -146,5 +161,13 @@ class Member extends Authenticatable implements MustVerifyEmail
     protected static function relationsToCascade(): array
     {
         return ['subscriptions'];
+    }
+
+    /**
+     * @return Builder<Invoice>
+     */
+    protected function keptInvoices(): Builder
+    {
+        return Invoice::withTrashed()->whereIn('subscription_id', Subscription::withTrashed()->where('member_id', $this->id)->select('id'));
     }
 }

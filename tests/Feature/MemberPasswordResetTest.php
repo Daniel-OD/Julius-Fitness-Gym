@@ -62,3 +62,14 @@ it('sends member password reset email with new password', function (): void {
         && $mail->plainPassword === 'GeneratedPass1'
         && $mail->loginUrl === route('member.login'));
 });
+
+it('asks the member to confirm the address before a form sends an email', function (string $route, string $dialog): void {
+    get(route($route))
+        ->assertSuccessful()
+        ->assertSee('data-confirm-email="'.$dialog.'"', false)
+        ->assertSee('<dialog id="'.$dialog.'"', false)
+        ->assertSee(__('app.member_portal.confirm_email_title'));
+})->with([
+    'password reset' => ['member.password.request', 'confirm-reset-email'],
+    'sign up' => ['member.register', 'confirm-register-email'],
+]);

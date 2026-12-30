@@ -29,7 +29,7 @@ class EditUser extends EditRecord
     {
         return [
             ViewAction::make(),
-            ResetUserPasswordAction::make(),
+            ResetUserPasswordAction::make()->color('gray'),
             DeleteAction::make(),
             ForceDeleteAction::make(),
             RestoreAction::make(),

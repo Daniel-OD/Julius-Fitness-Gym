@@ -41,54 +41,65 @@ return [
         'cta_explore' => 'Felfedezés',
     ],
 
-    'stats' => [
-        'members' => ['value' => '1.200+', 'label' => 'Aktív tagok'],
-        'classes' => ['value' => '40+', 'label' => 'Óra / hét'],
-        'trainers' => ['value' => '15', 'label' => 'Edzők'],
-        'open' => ['value' => '7/7', 'label' => 'Mindennap nyitva'],
+    'start' => [
+        'title' => 'Így kezdheted',
+        'steps' => [
+            [
+                'title' => 'Válassz bérletet',
+                'desc' => 'Nézd meg a bérleteket, és válaszd a hozzád illőt.',
+            ],
+            [
+                'title' => 'Hozd létre a fiókodat',
+                'desc' => 'Néhány perc az egész, akár telefonról is.',
+            ],
+            [
+                'title' => 'Gyere az edzőterembe',
+                'desc' => 'Várunk az edzésen.',
+            ],
+        ],
     ],
 
     'services' => [
         'title' => 'Szolgáltatások',
         'subtitle' => 'Minden, amire szükséged van — egy helyen.',
         'items' => [
-            'strength' => [
-                'title' => 'Erőterem',
-                'desc' => 'Állványok, platformok és szabadsúlyok komoly edzésekhez.',
+            'personal' => [
+                'title' => '1-1 edzés',
+                'desc' => 'Egyénileg dolgozol az edzővel, a saját tempódban.',
             ],
             'groups' => [
-                'title' => 'Csoportos órák',
-                'desc' => 'HIIT, spinning, jóga és funkcionális — minősített edzők, naponta.',
+                'title' => 'Csoportos edzés',
+                'desc' => 'Másokkal együtt edzel, edző irányításával.',
             ],
-            'personal' => [
-                'title' => 'Személyi edzés',
-                'desc' => '1-a-1 programok, egyértelmű célok, mérhető fejlődés.',
+            'circuit' => [
+                'title' => 'Köredzés',
+                'desc' => 'Állomásról állomásra haladva az egész tested megdolgoztatod.',
             ],
-            'recovery' => [
-                'title' => 'Regeneráció',
-                'desc' => 'Tágas öltözők, zuhanyzók és nyújtó zóna edzés után.',
+            'strength' => [
+                'title' => 'Erőedzés',
+                'desc' => 'Súlyzós gyakorlatok a nagyobb erőért.',
             ],
         ],
     ],
 
     'schedule' => [
         'title' => 'Nyitvatartás',
-        'subtitle' => 'Mindennap nyitva. Edződj, amikor akarsz.',
+        'subtitle' => 'Hétfőtől szombatig.',
         'rows' => [
             [
                 'days' => 'Hétfő – Péntek',
-                'hours' => '06:00 – 23:00',
+                'hours' => '08:00 – 22:00',
                 'note' => 'Terem + reggeli és esti órák',
             ],
             [
                 'days' => 'Szombat',
-                'hours' => '08:00 – 20:00',
-                'note' => 'Órák: 10:00 · 12:00 · 18:00',
+                'hours' => '08:00 – 16:00',
+                'note' => 'Terembelépés',
             ],
             [
                 'days' => 'Vasárnap',
-                'hours' => '08:00 – 18:00',
-                'note' => 'Terem hozzáférés · korlátozott órák',
+                'hours' => 'Zárva',
+                'note' => 'Az edzőterem zárva tart',
             ],
         ],
     ],
@@ -98,6 +109,7 @@ return [
         'subtitle' => 'Átlátható árak. Nincs meglepetés.',
         'no_plans' => 'Jelenleg nincs aktív bérlet.',
         'popular' => 'Népszerű',
+        'day' => 'nap',
         'days' => 'nap',
         'per_visit' => '/ látogatás',
         'per_month' => '/ hónap',
@@ -116,11 +128,12 @@ return [
         'tagline' => 'Edződj okosan. Maradj következetes. Érj el eredményt.',
         'gym' => 'Terem',
         'support' => 'Támogatás',
+        'privacy' => 'Adatvédelem',
         'hours_title' => 'Nyitvatartás',
         'hours' => [
-            'weekdays' => 'H–P: 06:00 – 23:00',
-            'saturday' => 'Szo: 08:00 – 20:00',
-            'sunday' => 'V: 08:00 – 18:00',
+            'weekdays' => 'H–P: 08:00 – 22:00',
+            'saturday' => 'Szo: 08:00 – 16:00',
+            'sunday' => 'V: zárva',
         ],
     ],
 ];

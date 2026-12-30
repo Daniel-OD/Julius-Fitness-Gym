@@ -30,7 +30,8 @@ class EditSubscription extends EditRecord
         return [
             ViewAction::make(),
             DeleteAction::make(),
-            ForceDeleteAction::make(),
+            ForceDeleteAction::make()
+                ->hidden(fn (Subscription $record): bool => $record->hasInvoices()),
             RestoreAction::make(),
         ];
     }

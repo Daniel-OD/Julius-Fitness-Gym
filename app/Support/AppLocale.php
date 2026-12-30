@@ -55,4 +55,18 @@ final class AppLocale
 
         return $locale;
     }
+
+    /**
+     * Language for messages sent outside a request: the one in the settings, or the public default.
+     *
+     * @param  array<string, mixed>  $settings
+     */
+    public static function fromSettings(array $settings): string
+    {
+        $locale = Data::string(data_get($settings, 'general.locale'));
+
+        return in_array($locale, AppConfig::supportedLocales(), true)
+            ? $locale
+            : AppConfig::string('app.public_locale', 'ro');
+    }
 }

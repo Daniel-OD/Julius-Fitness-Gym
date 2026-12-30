@@ -6,10 +6,13 @@ namespace App\Filament\Resources\Plans\Schemas;
 
 use App\Enums\Status;
 use App\Helpers\Helpers;
+use App\Models\Plan;
+use App\Models\Service;
 use App\Support\Data;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Fieldset;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Blade;
@@ -48,35 +51,57 @@ class PlanForm
                             ->unique(ignoreRecord: true)
                             ->required()
                             ->columnSpanFull(),
-                        TextInput::make('code')
-                            ->placeholder(__('app.placeholders.plan_code'))
-                            ->label(__('app.fields.code'))
-                            ->unique(ignoreRecord: true)
+                        TextInput::make('amount')
+                            ->placeholder(__('app.placeholders.plan_amount'))
+                            ->numeric()
+                            ->minValue(0)
+                            ->prefix(Helpers::getCurrencySymbol())
+                            ->label(__('app.fields.amount'))
                             ->required(),
-                        Select::make('service_id')
-                            ->label(__('app.fields.service'))
-                            ->relationship(name: 'service', titleAttribute: 'name')
-                            ->placeholder(__('app.placeholders.select_service'))
-                            ->required()
-                            ->columnSpan(2),
                         TextInput::make('days')
                             ->required()
                             ->placeholder(__('app.placeholders.plan_days'))
                             ->numeric()
-                            ->label(__('app.fields.days'))
-                            ->columnSpan(1),
-                        TextInput::make('amount')
-                            ->placeholder(__('app.placeholders.plan_amount'))
-                            ->numeric()
-                            ->prefix(Helpers::getCurrencySymbol())
-                            ->label(__('app.fields.amount'))
-                            ->required()
-                            ->columnSpan(2),
-                        TextInput::make('description')
-                            ->placeholder(__('app.placeholders.plan_description'))
-                            ->label(__('app.fields.description'))
-                            ->columnSpanFull(),
-                    ])->columns(3),
+                            ->minValue(1)
+                            ->datalist(['30', '90', '180', '365'])
+                            ->label(__('app.fields.days')),
+                        Select::make('service_id')
+                            ->label(__('app.fields.service'))
+                            ->relationship(name: 'service', titleAttribute: 'name')
+                            ->preload()
+                            ->default(fn (): ?int => Service::query()->oldest('id')->value('id'))
+                            ->placeholder(__('app.placeholders.select_service'))
+                            ->required(),
+                        Section::make(__('app.ui.optional_details'))
+                            ->description(__('app.ui.plan_optional_details_hint'))
+                            ->collapsed()
+                            ->columnSpanFull()
+                            ->schema([
+                                TextInput::make('code')
+                                    ->placeholder(__('app.placeholders.plan_code'))
+                                    ->label(__('app.fields.code'))
+                                    ->default(fn (): string => self::nextCode())
+                                    ->unique(ignoreRecord: true)
+                                    ->required(),
+                                TextInput::make('description')
+                                    ->placeholder(__('app.placeholders.plan_description'))
+                                    ->label(__('app.fields.description')),
+                            ]),
+                    ])->columns(['default' => 1, 'sm' => 3]),
             ]);
+    }
+
+    /**
+     * A code nobody has used yet, so reception does not have to invent one.
+     */
+    private static function nextCode(): string
+    {
+        $number = (int) Plan::withTrashed()->max('id');
+
+        do {
+            $code = 'PLN-'.++$number;
+        } while (Plan::withTrashed()->where('code', $code)->exists());
+
+        return $code;
     }
 }

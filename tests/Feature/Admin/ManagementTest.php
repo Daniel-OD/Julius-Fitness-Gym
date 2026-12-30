@@ -7,12 +7,18 @@ use App\Filament\Resources\Members\Pages\EditMember;
 use App\Filament\Resources\Members\Pages\ListMembers;
 use App\Filament\Resources\Plans\Pages\ListPlans;
 use App\Filament\Resources\Services\Pages\ListServices;
+use App\Jobs\SendMemberPortalInvitation;
+use App\Mail\MemberPortalInvitationMail;
 use App\Models\Expense;
 use App\Models\Member;
 use App\Models\Plan;
 use App\Models\Service;
 use App\Services\Members\MemberImportService;
 use Filament\Facades\Filament;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 beforeEach(function (): void {
@@ -30,12 +36,13 @@ it('creates a service', function (): void {
     expect(Service::query()->where('name', 'Pilates')->exists())->toBeTrue();
 });
 
-it('requires a name and description for a service', function (): void {
+it('requires only a name for a service', function (): void {
     Service::factory()->create();
 
     Livewire::test(ListServices::class)
         ->callAction('create', ['name' => null, 'description' => null])
-        ->assertHasActionErrors(['name', 'description']);
+        ->assertHasActionErrors(['name'])
+        ->assertHasNoActionErrors(['description']);
 });
 
 it('creates a plan', function (): void {
@@ -124,9 +131,94 @@ it('saves an imported member without the details the spreadsheet does not carry'
         ->and($member->fresh()->email)->toBeNull();
 });
 
-it('still requires the full details when a member is created', function (): void {
+it('creates a member from just a name and a phone number', function (): void {
     Livewire::test(CreateMember::class)
-        ->fillForm(['name' => 'New Person', 'email' => null, 'dob' => null, 'address' => null, 'country' => null, 'pincode' => null])
+        ->fillForm(['name' => 'New Person', 'contact' => '0722000111'])
         ->call('create')
-        ->assertHasFormErrors(['email' => 'required', 'dob' => 'required', 'address' => 'required', 'country' => 'required', 'pincode' => 'required']);
+        ->assertHasNoFormErrors();
+
+    $member = Member::query()->where('name', 'New Person')->firstOrFail();
+
+    expect($member->email)->toBeNull()
+        ->and($member->gender)->toBeNull()
+        ->and($member->status)->toBe(Status::Inactive)
+        ->and($member->subscriptions()->count())->toBe(0);
+});
+
+it('still requires a name and a phone number', function (): void {
+    Livewire::test(CreateMember::class)
+        ->fillForm(['name' => null, 'contact' => null])
+        ->call('create')
+        ->assertHasFormErrors(['name' => 'required', 'contact' => 'required']);
+});
+
+it('adds a member with a photo and no subscription from the one screen form', function (): void {
+    Storage::fake('member_photos');
+
+    Livewire::test(ListMembers::class)
+        ->callAction('new_member', data: [
+            'name' => 'Photo Person',
+            'contact' => '0722000222',
+            'photo' => UploadedFile::fake()->image('face.jpg'),
+        ])
+        ->assertHasNoActionErrors();
+
+    $member = Member::query()->where('name', 'Photo Person')->firstOrFail();
+
+    Storage::disk('member_photos')->assertExists((string) $member->photo);
+    expect($member->subscriptions()->count())->toBe(0)
+        ->and($member->status)->toBe(Status::Inactive);
+});
+
+it('sells a subscription from the same screen when a plan is picked', function (): void {
+    $plan = Plan::factory()->create(['amount' => 200, 'days' => 30]);
+
+    Livewire::test(ListMembers::class)
+        ->callAction('new_member', data: ['name' => 'Paying Person', 'contact' => '0722000333', 'plan_id' => $plan->id])
+        ->assertHasNoActionErrors();
+
+    $member = Member::query()->where('name', 'Paying Person')->firstOrFail();
+
+    expect($member->subscriptions()->count())->toBe(1)
+        ->and((float) $member->subscriptions()->firstOrFail()->invoices()->firstOrFail()->total_amount)->toBe(200.0)
+        ->and($member->status)->toBe(Status::Active);
+});
+
+it('invites a member added from the panel to set a password', function (Closure $create): void {
+    Queue::fake();
+
+    $create('invited@example.test');
+
+    $member = Member::query()->where('email', 'invited@example.test')->firstOrFail();
+
+    Queue::assertPushed(SendMemberPortalInvitation::class, fn (SendMemberPortalInvitation $job): bool => $job->memberId === $member->id);
+})->with([
+    'the one screen form' => fn (string $email) => Livewire::test(ListMembers::class)
+        ->callAction('new_member', data: ['name' => 'Invited', 'contact' => '0722000555', 'email' => $email])
+        ->assertHasNoActionErrors(),
+    'the full page' => fn (string $email) => Livewire::test(CreateMember::class)
+        ->fillForm(['name' => 'Invited', 'contact' => '0722000555', 'email' => $email])
+        ->call('create')
+        ->assertHasNoFormErrors(),
+]);
+
+it('sends no invitation to a member without an email', function (): void {
+    Queue::fake();
+
+    Livewire::test(ListMembers::class)
+        ->callAction('new_member', data: ['name' => 'No Email', 'contact' => '0722000666'])
+        ->assertHasNoActionErrors();
+
+    Queue::assertNotPushed(SendMemberPortalInvitation::class);
+});
+
+it('writes the invitation in romanian when no language is set', function (): void {
+    Mail::fake();
+    $member = Member::factory()->create(['email' => 'ro@example.test', 'password' => null]);
+
+    app()->setLocale('en');
+    app()->call([new SendMemberPortalInvitation($member->id), 'handle']);
+
+    Mail::assertSent(MemberPortalInvitationMail::class, fn (MemberPortalInvitationMail $mail): bool => $mail->locale === 'ro'
+        && str_contains($mail->subjectLine, 'Configurează'));
 });

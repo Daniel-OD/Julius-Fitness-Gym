@@ -35,7 +35,7 @@ function makeRenderableInvoice(): Invoice
         'end_date' => now()->addDays(30)->toDateString(),
     ]);
 
-    return Invoice::factory()->create([
+    return Invoice::factory()->issued()->create([
         'subscription_id' => $sub->id,
         'number' => 'INV-TEST-'.uniqid(),
         'date' => now()->toDateString(),

@@ -4,6 +4,9 @@ namespace App\Filament\Resources\Members\Pages;
 
 use App\Filament\Resources\Members\MemberResource;
 use App\Models\Enquiry;
+use App\Models\Member;
+use App\Services\Email\MemberPortalEmailService;
+use App\Services\Members\MemberStatusSyncService;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Support\Facades\Request;
@@ -47,6 +50,11 @@ class CreateMember extends CreateRecord
 
     protected function afterCreate(): void
     {
+        /** @var Member $member */
+        $member = $this->getRecord();
+        app(MemberStatusSyncService::class)->syncMember($member);
+        app(MemberPortalEmailService::class)->inviteNewMember($member);
+
         if (! $this->enquiryId) {
             return;
         }

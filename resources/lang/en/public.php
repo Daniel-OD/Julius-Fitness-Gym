@@ -20,7 +20,7 @@ return [
         'contact' => 'Contact',
         'login' => 'Sign in',
         'membership_cta' => 'Subscribe',
-        'portal' => 'Portal',
+        'portal' => 'My account',
         'menu' => 'Menu',
     ],
 
@@ -39,56 +39,69 @@ return [
         'subtitle' => 'Strength. Conditioning. Community. The gym where every rep counts.',
         'cta_start' => 'Start membership',
         'cta_explore' => 'Explore',
+        'cta_qr' => 'My QR code',
+        'cta_choose' => 'Choose a membership',
     ],
 
-    'stats' => [
-        'members' => ['value' => '1,200+', 'label' => 'Active members'],
-        'classes' => ['value' => '40+', 'label' => 'Classes / week'],
-        'trainers' => ['value' => '15', 'label' => 'Trainers'],
-        'open' => ['value' => '7/7', 'label' => 'Open daily'],
+    'start' => [
+        'title' => 'How to start',
+        'steps' => [
+            [
+                'title' => 'Choose a membership',
+                'desc' => 'Look at the memberships and pick the one that suits you.',
+            ],
+            [
+                'title' => 'Create your account',
+                'desc' => 'It takes a few minutes, right from your phone.',
+            ],
+            [
+                'title' => 'Come to the gym',
+                'desc' => 'We look forward to training with you.',
+            ],
+        ],
     ],
 
     'services' => [
         'title' => 'Services',
         'subtitle' => 'Everything you need — in one place.',
         'items' => [
-            'strength' => [
-                'title' => 'Strength gym',
-                'desc' => 'Racks, platforms, and free weights for serious training.',
+            'personal' => [
+                'title' => '1-on-1 training',
+                'desc' => 'Work individually with your coach, at your own pace.',
             ],
             'groups' => [
-                'title' => 'Group classes',
-                'desc' => 'HIIT, spinning, yoga, and functional — certified coaches, daily.',
+                'title' => 'Group training',
+                'desc' => 'Train alongside others, guided by a coach.',
             ],
-            'personal' => [
-                'title' => 'Personal training',
-                'desc' => '1-on-1 programs, clear goals, measurable progress.',
+            'circuit' => [
+                'title' => 'Circuit class',
+                'desc' => 'Move through exercise stations for a full-body workout.',
             ],
-            'recovery' => [
-                'title' => 'Recovery',
-                'desc' => 'Spacious locker rooms, showers, and a post-workout stretch area.',
+            'strength' => [
+                'title' => 'Strength training',
+                'desc' => 'Weight exercises to build strength.',
             ],
         ],
     ],
 
     'schedule' => [
         'title' => 'Gym hours',
-        'subtitle' => 'Open daily. Train on your schedule.',
+        'subtitle' => 'Monday to Saturday.',
         'rows' => [
             [
                 'days' => 'Monday – Friday',
-                'hours' => '06:00 – 23:00',
+                'hours' => '08:00 – 22:00',
                 'note' => 'Gym + morning and evening classes',
             ],
             [
                 'days' => 'Saturday',
-                'hours' => '08:00 – 20:00',
-                'note' => 'Classes: 10:00 · 12:00 · 18:00',
+                'hours' => '08:00 – 16:00',
+                'note' => 'Gym access',
             ],
             [
                 'days' => 'Sunday',
-                'hours' => '08:00 – 18:00',
-                'note' => 'Gym access · limited classes',
+                'hours' => 'Closed',
+                'note' => 'The gym is closed',
             ],
         ],
     ],
@@ -98,6 +111,7 @@ return [
         'subtitle' => 'Clear pricing. No surprises.',
         'no_plans' => 'No active plans available at the moment.',
         'popular' => 'Popular',
+        'day' => 'day',
         'days' => 'days',
         'per_visit' => '/ visit',
         'per_month' => '/ month',
@@ -110,17 +124,38 @@ return [
         'title' => 'Ready to start?',
         'subtitle' => 'Create your account or drop in for a visit. The first step is the hardest.',
         'call_us' => 'Call us',
+        'member_title' => 'See you at the gym',
+        'member_subtitle' => 'Have a question? Call us or ask at the front desk.',
+    ],
+
+    'install' => [
+        'button' => 'Install the app on your phone',
+        'title' => 'Add Julius Gym to your home screen',
+        'close' => 'Got it',
+        'ios' => [
+            'Tap the ··· button at the bottom, to the right of the address.',
+            'Choose "Share".',
+            'Choose "Add to Home Screen". If you do not see it, scroll the list or tap "View More".',
+            'Leave "Open as Web App" on, if shown, then tap "Add".',
+        ],
+        'android' => [
+            'Open the browser menu ⋮.',
+            'Choose "Install app" or "Add to Home screen".',
+            'Confirm the installation.',
+        ],
+        'in_app_hint' => 'If you cannot find the option, open the site in Safari (iPhone) or Chrome (Android), not from inside another app.',
     ],
 
     'footer' => [
         'tagline' => 'Train smart. Stay consistent. Get results.',
         'gym' => 'Gym',
         'support' => 'Support',
+        'privacy' => 'Privacy',
         'hours_title' => 'Hours',
         'hours' => [
-            'weekdays' => 'Mon–Fri: 06:00 – 23:00',
-            'saturday' => 'Sat: 08:00 – 20:00',
-            'sunday' => 'Sun: 08:00 – 18:00',
+            'weekdays' => 'Mon–Fri: 08:00 – 22:00',
+            'saturday' => 'Sat: 08:00 – 16:00',
+            'sunday' => 'Sun: closed',
         ],
     ],
 ];

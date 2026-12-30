@@ -5,6 +5,7 @@ namespace App\Filament\Office\Pages;
 use App\Filament\Widgets\Office\OfficeExpiredSubscriptionsWidget;
 use App\Filament\Widgets\Office\OfficeExpiringSoonWidget;
 use App\Filament\Widgets\Office\OfficePresentNowWidget;
+use App\Filament\Widgets\Office\OfficeQuickActionsWidget;
 use App\Filament\Widgets\Office\OfficeTodayStatsWidget;
 use Filament\Pages\Dashboard as BaseDashboard;
 use Filament\Schemas\Components\Component;
@@ -52,6 +53,7 @@ class Dashboard extends BaseDashboard
             ->extraAttributes(['class' => 'office-dashboard'])
             ->schema(
                 $this->getWidgetsSchemaComponents([
+                    OfficeQuickActionsWidget::class,
                     OfficeTodayStatsWidget::class,
                     OfficePresentNowWidget::class,
                     OfficeExpiringSoonWidget::class,

@@ -44,28 +44,32 @@ class SubscriptionTable
             ->columns([
                 TextColumn::make('id')
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('member.name')
+                TextColumn::make('member.name')->wrap()
                     ->label(__('app.fields.member'))
                     ->description(fn ($record): string => $record->member->code ?? '—'),
                 TextColumn::make('plan.name')
+                    ->visibleFrom('md')
                     ->label(__('app.fields.plan'))
                     ->description(fn ($record): string => $record->plan->code ?? '—'),
                 TextColumn::make('plan.amount')
+                    ->visibleFrom('lg')
                     ->label(__('app.fields.amount'))
                     ->alignRight()
                     ->formatStateUsing(fn ($state): string => Helpers::formatCurrency((float) $state))
                     ->toggleable(),
                 TextColumn::make('start_date')
+                    ->visibleFrom('md')
                     ->label(__('app.fields.start_date'))
                     ->date(),
                 TextColumn::make('end_date')
                     ->label(__('app.fields.end_date'))
-                    ->date(),
+                    ->date('d.m.Y'),
                 TextColumn::make('created_at')
                     ->date()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('status')
-                    ->badge(),
+                    ->badge()
+                    ->description(fn (Subscription $record): ?string => $record->is_free ? __('app.billing.free') : null),
             ])
             ->emptyStateIcon(
                 ! Member::exists()
@@ -232,6 +236,16 @@ class SubscriptionTable
                                 ->isEligibleForManualNotification($record))
                             ->action(function (Subscription $record): void {
                                 $service = app(SubscriptionExpiringEmailService::class);
+
+                                if (! $service->emailsEnabled()) {
+                                    Notification::make()
+                                        ->title(__('app.notifications.emails_disabled'))
+                                        ->warning()
+                                        ->send();
+
+                                    return;
+                                }
+
                                 $result = $service->dispatchExpiringEmail($record);
 
                                 if ($result['sent']) {
@@ -294,6 +308,16 @@ class SubscriptionTable
                         ->requiresConfirmation()
                         ->action(function (Collection $records): void {
                             $service = app(SubscriptionExpiringEmailService::class);
+
+                            if (! $service->emailsEnabled()) {
+                                Notification::make()
+                                    ->title(__('app.notifications.emails_disabled'))
+                                    ->warning()
+                                    ->send();
+
+                                return;
+                            }
+
                             $sent = 0;
                             $skipped = 0;
 

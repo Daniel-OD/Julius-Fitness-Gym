@@ -8,6 +8,7 @@ use App\Models\Invoice;
 use App\Models\Member;
 use App\Models\Plan;
 use App\Models\Subscription;
+use App\Services\Email\MemberPortalEmailService;
 use App\Support\AppConfig;
 use App\Support\Billing\PaymentMethod;
 use App\Support\Data;
@@ -16,8 +17,14 @@ use Illuminate\Support\Facades\DB;
 
 class MemberOnboardingService
 {
+    public function __construct(
+        private MemberStatusSyncService $statusSync,
+        private MemberPortalEmailService $portalEmail,
+    ) {}
+
     /**
-     * Create a member, subscription and invoice directly (no source enquiry).
+     * Create a member directly (no source enquiry), with a subscription and
+     * invoice when a plan was picked.
      *
      * @param  array<string, mixed>  $data
      */
@@ -53,8 +60,9 @@ class MemberOnboardingService
      */
     private function createMemberWithSubscription(array $data): Member
     {
-        return DB::transaction(function () use ($data): Member {
+        $member = DB::transaction(function () use ($data): Member {
             $member = Member::create([
+                'photo' => Data::nullableString($data['photo'] ?? null),
                 'name' => Data::string($data['name']),
                 'email' => Data::nullableString($data['email'] ?? null),
                 'contact' => Data::string($data['contact']),
@@ -69,6 +77,12 @@ class MemberOnboardingService
                 'goal' => Data::nullableString($data['goal'] ?? null),
             ]);
 
+            if (blank($data['plan_id'] ?? null)) {
+                $this->statusSync->syncMember($member);
+
+                return $member;
+            }
+
             $today = Carbon::today(AppConfig::timezone());
             $planId = Data::int($data['plan_id']);
             $startDate = Carbon::parse(Data::string($data['start_date']))->toDateString();
@@ -81,7 +95,13 @@ class MemberOnboardingService
                 'start_date' => $startDate,
                 'end_date' => $endDate,
                 'status' => Carbon::parse($startDate)->gt($today) ? 'upcoming' : 'ongoing',
+                'is_free' => (bool) ($data['is_free'] ?? false),
+                'free_reason' => Data::nullableString($data['free_reason'] ?? null),
             ]);
+
+            if ($subscription->is_free) {
+                return $member;
+            }
 
             $plan = Plan::findOrFail($planId);
             $paymentMethod = Data::nullableString($data['payment_method'] ?? null);
@@ -110,5 +130,9 @@ class MemberOnboardingService
 
             return $member;
         });
+
+        $this->portalEmail->inviteNewMember($member);
+
+        return $member;
     }
 }

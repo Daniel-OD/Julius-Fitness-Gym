@@ -153,18 +153,18 @@ return [
             'steps' => [
                 [
                     'title' => 'Completează datele',
-                    'body' => 'Doar numele e obligatoriu, dar cu cât adaugi mai mult acum, cu atât mai puțin de urmărit ulterior.',
+                    'body' => 'Doar numele și telefonul sunt obligatorii. Restul poți completa mai târziu.',
                     'fields' => [
                         ['name' => 'Nume', 'hint' => 'Numele complet așa cum îl folosește clientul.'],
-                        ['name' => 'Email', 'hint' => 'Recomandat — folosit pentru facturi și detectare duplicate la import.'],
-                        ['name' => 'Contact', 'hint' => 'Număr de telefon pentru remindere de reînnoire și follow-up.'],
+                        ['name' => 'Email', 'hint' => 'Opțional — pentru contul de membru și facturile pe e-mail.'],
+                        ['name' => 'Telefon', 'hint' => 'Număr de telefon pentru remindere de reînnoire și follow-up.'],
                     ],
                 ],
                 [
                     'title' => 'Verifică codul de membru',
                     'body' => 'Codul se generează automat din prefixul definit în Setări → Membru.',
                     'fields' => [
-                        ['name' => 'Cod de membru', 'hint' => 'Modifică doar dacă ai nevoie de un cod specific (ex. migrezi din alt sistem).'],
+                        ['name' => 'Cod de membru', 'hint' => 'Se completează singur și apare în profilul membrului.'],
                     ],
                 ],
                 [
@@ -177,7 +177,7 @@ return [
                 ],
             ],
             'tips' => [
-                'Email-ul e recomandat — folosit la facturi și detectare duplicate la import.',
+                'Email-ul e opțional — necesar pentru contul de membru și facturile pe e-mail.',
                 'Codul membru se generează automat din setări.',
                 'După salvare, deschide profilul pentru a adăuga abonament.',
             ],

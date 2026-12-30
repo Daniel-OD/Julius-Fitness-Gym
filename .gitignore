@@ -25,6 +25,7 @@ composer.phar
 /storage/*.key
 /storage/pail
 /storage/data/settingsData.json
+/storage/fonts
 /vendor
 /dist
 _ide_helper.php
@@ -34,3 +35,7 @@ Thumbs.db
 .env.bak*
 /tests/Browser/Screenshots
 /tests/Browser/Traces
+
+# dompdf font cache, generated on the server
+/storage/fonts/*
+!/storage/fonts/.gitignore

@@ -7,7 +7,7 @@
 
     <div class="mt-6 text-center">
         <a href="{{ route('client.qr') }}"
-            class="inline-flex items-center justify-center rounded-full bg-gray-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-gray-800">
+            class="inline-flex items-center justify-center min-h-11 rounded-full bg-gray-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-gray-800">
             {{ __('app.client_portal.open_qr') }}
         </a>
     </div>

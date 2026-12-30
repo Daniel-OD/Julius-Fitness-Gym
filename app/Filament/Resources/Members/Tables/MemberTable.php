@@ -6,6 +6,7 @@ use App\Enums\Status;
 use App\Filament\Resources\Members\Actions\ResetMemberPasswordAction;
 use App\Models\Member;
 use App\Services\Email\MemberPortalEmailService;
+use App\Support\InitialsAvatar;
 use Carbon\Carbon;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -38,21 +39,27 @@ class MemberTable
             ->columns([
                 ImageColumn::make('photo')
                     ->label('')
-                    ->disk('public')
-                    ->defaultImageUrl(fn (Member $record): string => 'https://ui-avatars.com/api/?background=ff5a1f&color=fff&name='.urlencode($record->name ?? ''))
+                    ->disk('member_photos')
+                    ->visibility('private')
+                    ->defaultImageUrl(fn (Member $record): string => InitialsAvatar::url($record->name, '#ff5a1f'))
                     ->circular()
                     ->size(40)
-                    ->grow(false),
+                    ->grow(false)
+                    ->extraCellAttributes(['class' => 'jf-member-photo-cell'])
+                    ->extraHeaderAttributes(['class' => 'jf-member-photo-cell']),
                 TextColumn::make('name')
                     ->label(__('app.fields.member'))
                     ->searchable(['name', 'code', 'email'])
                     ->sortable()
-                    ->description(fn (Member $record): string => $record->code)
+                    ->description(fn (Member $record): string => $record->deletion_requested_at === null
+                        ? $record->code
+                        : $record->code.' · '.__('app.member_data.badge'))
                     ->weight(FontWeight::SemiBold)
                     ->wrap()
                     ->grow()
                     ->extraCellAttributes(['class' => 'jf-member-identity-cell']),
                 TextColumn::make('email')
+                    ->visibleFrom('md')
                     ->searchable()
                     ->label(__('app.fields.email'))
                     ->toggleable()
@@ -157,6 +164,10 @@ class MemberTable
             ])
             ->filters([
                 TrashedFilter::make(),
+                Filter::make('deletion_requested')
+                    ->label(__('app.member_data.filter'))
+                    ->toggle()
+                    ->query(fn (Builder $query): Builder => $query->whereNotNull('deletion_requested_at')),
                 Filter::make('date')
                     ->schema([
                         DatePicker::make('date_from')

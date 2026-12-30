@@ -4,21 +4,19 @@ namespace App\Models;
 
 use App\Enums\Status;
 use App\Helpers\Helpers;
-use App\Observers\InvoiceObserver;
+use App\Services\Invoices\InvoiceIssuer;
 use App\Services\Subscriptions\PendingSubscriptionActivator;
 use App\Support\AppConfig;
 use App\Support\Billing\InvoiceCalculator;
 use Carbon\Carbon;
 use Database\Factories\InvoiceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[ObservedBy(InvoiceObserver::class)]
 #[Fillable([
     'number',
     'subscription_id',
@@ -35,6 +33,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'total_amount',
     'due_amount',
     'subscription_fee',
+    'cancel_reason',
 ])]
 /**
  * @property int $id
@@ -51,6 +50,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property float|null $total_amount
  * @property float|null $due_amount
  * @property float|null $subscription_fee
+ * @property string|null $cancel_reason
+ * @property int|null $cancelled_by
+ * @property Carbon|null $cancelled_at
+ * @property Carbon|null $issued_at
  */
 class Invoice extends Model
 {
@@ -70,6 +73,8 @@ class Invoice extends Model
         'date' => 'date',
         'due_date' => 'date',
         'status' => Status::class,
+        'cancelled_at' => 'datetime',
+        'issued_at' => 'datetime',
     ];
 
     /**
@@ -88,9 +93,25 @@ class Invoice extends Model
         return $this->hasMany(InvoiceTransaction::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function canceller(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cancelled_by')->withTrashed();
+    }
+
     public function getDisplayStatusLabel(): string
     {
         return $this->status->getLabel();
+    }
+
+    /**
+     * Whether this record is a real invoice, with a document that can be shown and sent.
+     */
+    public function isIssued(): bool
+    {
+        return $this->issued_at !== null;
     }
 
     public function syncFromTransactions(): void
@@ -140,6 +161,7 @@ class Invoice extends Model
         $this->refresh();
 
         app(PendingSubscriptionActivator::class)->activateIfSettled($this);
+        app(InvoiceIssuer::class)->issueIfPaidOnline($this);
     }
 
     #[\Override]
@@ -147,11 +169,27 @@ class Invoice extends Model
     {
         parent::boot();
 
+        // Invoices are cancelled, never erased: the accounting trail has to stay whole.
+        static::forceDeleting(fn (): bool => false);
+
+        static::saving(function (self $invoice): void {
+            // A cancellation is final, and who and when are never taken from a form.
+            if ($invoice->getRawOriginal('status') === 'cancelled') {
+                $invoice->status = Status::Cancelled;
+            } elseif ($invoice->status->value === 'cancelled') {
+                $invoice->cancelled_by = auth()->id();
+                $invoice->cancelled_at = now();
+            }
+        });
+
         static::saving(function (self $invoice): void {
             if (! $invoice->number) {
                 $invoice->number = Helpers::generateLastNumber('invoice', Invoice::class, $invoice->date);
             }
-            Helpers::updateLastNumber('invoice', $invoice->number, $invoice->date);
+            // An issued invoice is numbered in its own series, which must not move this counter.
+            if (! $invoice->isIssued()) {
+                Helpers::updateLastNumber('invoice', $invoice->number, $invoice->date);
+            }
 
             $taxRate = Helpers::getTaxRate() ?: 0;
             $summary = InvoiceCalculator::summary(

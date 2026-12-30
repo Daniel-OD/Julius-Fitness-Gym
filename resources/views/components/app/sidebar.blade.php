@@ -1,7 +1,7 @@
 <div class="flex h-16 shrink-0 items-center gap-3 border-b border-zinc-200 px-6 dark:border-white/8">
     <x-application-mark class="h-9 w-9 shrink-0" />
     <div class="min-w-0">
-        <p class="truncate text-sm font-semibold leading-tight text-zinc-900 dark:text-white">Julius Fitness</p>
+        <p class="truncate text-sm font-semibold leading-tight text-zinc-900 dark:text-white">Julius Fitness Gym</p>
         <p class="truncate text-xs text-zinc-500 dark:text-white/40">Gym Management</p>
     </div>
     <button type="button" data-sidebar-close
@@ -105,7 +105,7 @@
 
 <div class="border-t border-zinc-200 p-3 dark:border-white/8">
     <div class="rounded-xl border border-zinc-200 bg-zinc-50 p-3 text-xs text-zinc-500 dark:border-white/8 dark:bg-surface dark:text-white/45">
-        <p class="font-medium text-zinc-700 dark:text-white/70">Julius Fitness</p>
+        <p class="font-medium text-zinc-700 dark:text-white/70">Julius Fitness Gym</p>
         <p class="mt-1 leading-relaxed">SpaceX-inspired dark UI</p>
     </div>
 </div>

@@ -20,6 +20,9 @@ function presentNowIds(): Collection
     return app(CheckInService::class)->presentNowQuery()->pluck('id');
 }
 
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\travelTo;
+
 uses(RefreshDatabase::class);
 
 function employee(): User
@@ -59,6 +62,9 @@ it('present-now returns members checked in today without checkout', function ():
 });
 
 it('present-now still shows members who left within the grace window', function (): void {
+    // Midday, so that "an hour ago" is never yesterday.
+    travelTo(today()->setTime(12, 0));
+
     $grace = app(CheckInService::class)->presentNowGraceMinutes();
     $recentlyLeft = CheckIn::factory()->create([
         'checked_in_at' => now()->subHour(),
@@ -163,4 +169,12 @@ it('employee is denied invoice update, create and delete by policy', function ()
     expect($employee->can('update', $invoice))->toBeFalse()
         ->and($employee->can('create', Invoice::class))->toBeFalse()
         ->and($employee->can('delete', $invoice))->toBeFalse();
+});
+
+it('puts the scan and manual check-in shortcuts on the front desk page', function (): void {
+    actingAs(employee())
+        ->get('/office')
+        ->assertOk()
+        ->assertSee(route('reception.scan'))
+        ->assertSee('tableAction=manualCheckIn', false);
 });
