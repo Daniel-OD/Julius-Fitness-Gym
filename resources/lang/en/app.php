@@ -958,6 +958,8 @@ return [
     ],
 
     'kiosk' => [
+        'desk_offline' => 'No connection, the scan was not recorded.',
+        'desk_reload' => 'The scan was not recorded. Reload the page.',
         'nav' => 'QR reader screen',
         'title' => 'Scan your code',
         'subtitle' => 'Hold the QR code on your phone in front of the reader',

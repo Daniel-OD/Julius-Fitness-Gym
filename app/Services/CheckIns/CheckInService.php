@@ -13,6 +13,7 @@ use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 class CheckInService
 {
@@ -32,6 +33,10 @@ class CheckInService
      * Subscription statuses that never open the door, whatever their dates say.
      */
     private const array NO_ENTRY_STATUSES = ['cancelled', 'renewed', 'pending_payment'];
+
+    public function __construct(
+        private readonly CheckInCodeService $codes,
+    ) {}
 
     /**
      * Handle a QR scan end-to-end: resolve the member by token, decide the
@@ -164,6 +169,41 @@ class CheckInService
             null,
             $checkIn,
         );
+    }
+
+    /**
+     * A code read by the gym's reader, at the self-service screen or in the
+     * background at reception. Takes the changing code from a member's phone,
+     * or a printed one (check-in link or bare token) where that is allowed.
+     */
+    public function recordStationScan(string $code, bool $allowFixedCodes): CheckInResult
+    {
+        if (! $this->isEnabled()) {
+            return new CheckInResult('error', __('app.checkin.disabled'), 503);
+        }
+
+        if ($this->codes->isLiveCode($code)) {
+            ['member' => $member, 'problem' => $problem] = $this->codes->redeem($code);
+
+            if ($problem !== null || $member === null) {
+                return new CheckInResult('error', __('app.checkin.code_'.($problem ?? 'invalid')), 422, $member);
+            }
+
+            return $this->recordKioskScan($member);
+        }
+
+        $token = Str::of($code)->rtrim('/')->afterLast('/')->value();
+        $member = $token === '' ? null : Member::where('checkin_token', $token)->first();
+
+        if (! $member) {
+            return new CheckInResult('error', __('app.checkin.code_invalid'), 404);
+        }
+
+        if (! $allowFixedCodes) {
+            return new CheckInResult('error', __('app.kiosk.fixed_code'), 422, $member);
+        }
+
+        return $this->recordKioskScan($member);
     }
 
     /**

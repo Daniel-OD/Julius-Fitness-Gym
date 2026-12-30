@@ -19,6 +19,7 @@ use App\Http\Controllers\MemberImportDownloadController;
 use App\Http\Controllers\MemberPhotoController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicLocaleController;
+use App\Http\Controllers\Reception\DeskScanController;
 use App\Http\Controllers\Reception\KioskSetupController;
 use App\Http\Controllers\Reception\ReceptionScanController;
 use App\Http\Controllers\StaffAppController;
@@ -64,6 +65,11 @@ Route::middleware(['auth', 'can:viewAny,App\Models\CheckIn'])
         Route::post('/scan', [ReceptionScanController::class, 'store'])
             ->middleware('throttle:120,1')
             ->name('scan.store');
+
+        // The USB reader, listened for on every staff page.
+        Route::post('/desk-scan', DeskScanController::class)
+            ->middleware('throttle:120,1')
+            ->name('desk-scan');
 
         Route::get('/kiosk', [KioskSetupController::class, 'show'])->name('kiosk');
         Route::post('/kiosk', [KioskSetupController::class, 'activate'])->name('kiosk.activate');

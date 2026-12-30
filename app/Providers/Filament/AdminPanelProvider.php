@@ -27,6 +27,7 @@ use App\Filament\Resources\Users\UserResource;
 use App\Http\Middleware\EnforceFilamentPanelSession;
 use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\SetAppLocale;
+use App\Models\CheckIn;
 use App\Providers\Filament\Concerns\RegistersAdminStaffLoginRoute;
 use App\Support\AppLocale;
 use App\Support\Filament\InitialsAvatarProvider;
@@ -158,6 +159,12 @@ class AdminPanelProvider extends PanelProvider
                 fn (): HtmlString => new HtmlString(Blade::render(
                     '@vite(\'resources/js/barcode-scanner.js\')<div id="barcode-scanner-labels" hidden data-hint="{{ __(\'app.products.scan_hint\') }}" data-close="{{ __(\'app.products.close\') }}" data-error="{{ __(\'app.products.camera_error\') }}"></div>'
                 )),
+            )
+            ->renderHook(
+                PanelsRenderHook::BODY_END,
+                fn (): string => Filament::auth()->user()?->can('viewAny', CheckIn::class)
+                    ? view('filament.desk-scanner')->render()
+                    : '',
             )
             ->renderHook(
                 PanelsRenderHook::BODY_END,

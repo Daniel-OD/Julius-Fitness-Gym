@@ -11,6 +11,7 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/js/reception-scan.js',
                 'resources/js/kiosk-scan.js',
+                'resources/js/desk-scanner.js',
                 'resources/js/barcode-scanner.js',
                 'resources/js/staff-install.js',
                 'resources/css/filament/admin/theme.css',
