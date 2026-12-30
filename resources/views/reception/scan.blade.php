@@ -34,6 +34,10 @@
                 <h1 class="text-lg font-semibold tracking-tight">{{ __('app.reception.title') }}</h1>
                 <p class="text-sm text-zinc-400">{{ __('app.reception.subtitle') }}</p>
             </div>
+            <a href="{{ route('reception.kiosk') }}"
+                class="ml-auto rounded-full border border-white/20 px-4 py-2 text-sm font-medium text-zinc-300 transition-colors hover:bg-white/10">
+                {{ __('app.kiosk.nav') }}
+            </a>
             <a href="{{ url('/office') }}"
                 class="rounded-full border border-white/20 px-4 py-2 text-sm font-medium text-zinc-300 transition-colors hover:bg-white/10">
                 {{ __('app.reception.back') }}

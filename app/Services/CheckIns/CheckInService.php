@@ -22,6 +22,12 @@ class CheckInService
 
     private const int RATE_LIMIT_MINUTES = 30;
 
+    /** A second scan this soon after entry or exit is ignored by the self-service screen. */
+    private const int KIOSK_PAUSE_MINUTES = 3;
+
+    /** An entry older than this was a forgotten exit, not somebody still training. */
+    private const int STALE_SESSION_HOURS = 6;
+
     /**
      * Subscription statuses that never open the door, whatever their dates say.
      */
@@ -37,9 +43,7 @@ class CheckInService
      */
     public function recordScan(string $qrToken): CheckInResult
     {
-        $settings = Helpers::getSettings();
-
-        if (! (bool) data_get($settings, 'checkin.enabled', true)) {
+        if (! $this->isEnabled()) {
             return new CheckInResult('error', __('app.checkin.disabled'), 503);
         }
 
@@ -48,6 +52,22 @@ class CheckInService
         if (! $member) {
             return new CheckInResult('error', __('app.checkin.invalid_token'), 404);
         }
+
+        return $this->recordEntry($member);
+    }
+
+    public function isEnabled(): bool
+    {
+        return (bool) data_get(Helpers::getSettings(), 'checkin.enabled', true);
+    }
+
+    /**
+     * The one place that decides whether a member may enter. Anything that
+     * later opens a door should act only on a result with entryRecorded().
+     */
+    public function recordEntry(Member $member): CheckInResult
+    {
+        $settings = Helpers::getSettings();
 
         if ($this->hasOpenSession($member->id)) {
             return new CheckInResult(
@@ -143,6 +163,50 @@ class CheckInService
             $member,
             null,
             $checkIn,
+        );
+    }
+
+    /**
+     * A scan at the self-service screen: the first one records the entry, the
+     * next one the exit.
+     */
+    public function recordKioskScan(Member $member): CheckInResult
+    {
+        $open = $this->openSessionQuery($member->id)->latest('checked_in_at')->first();
+
+        if (! $open) {
+            return $this->recordEntry($member);
+        }
+
+        if ($open->checked_in_at->lt(now()->subHours(self::STALE_SESSION_HOURS))) {
+            $hours = (int) data_get(Helpers::getSettings(), 'checkin.auto_checkout_after_hours', 3);
+            $this->openSessionQuery($member->id)->update([
+                'checked_out_at' => $open->checked_in_at->copy()->addHours($hours),
+            ]);
+
+            return $this->recordEntry($member);
+        }
+
+        $exitAllowed = (bool) data_get(Helpers::getSettings(), 'checkin.kiosk_checkout', true);
+
+        if (! $exitAllowed || $open->checked_in_at->gt(now()->subMinutes(self::KIOSK_PAUSE_MINUTES))) {
+            return new CheckInResult(
+                'already_present',
+                __('app.checkin.already_present', ['name' => $member->name]),
+                422,
+                $member,
+            );
+        }
+
+        $open->update(['checked_out_at' => now()]);
+        RateLimiter::hit("checkin:{$member->id}", self::KIOSK_PAUSE_MINUTES * 60);
+
+        return new CheckInResult(
+            'checkout',
+            __('app.checkin.checkout_success', ['name' => $member->name]),
+            200,
+            $member,
+            checkIn: $open,
         );
     }
 

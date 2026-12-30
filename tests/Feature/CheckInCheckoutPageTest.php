@@ -13,6 +13,7 @@ use function Pest\Laravel\from;
 use function Pest\Laravel\get;
 
 beforeEach(function (): void {
+    $this->actingAs(frontDeskUser());
     Helpers::setTestSettingsOverride(['checkin' => ['enabled' => true, 'require_active_subscription' => false]]);
 });
 

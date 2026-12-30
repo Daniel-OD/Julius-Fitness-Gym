@@ -60,7 +60,7 @@ class DashboardController extends Controller
         }
 
         $member->ensureCheckinToken();
-        $qrSvg = $qrCodeService->svgForMember($member);
+        $qrSvg = $qrCodeService->liveSvgForMember($member);
 
         $pendingPaymentSubscription = $member->subscriptions()
             ->with('plan')

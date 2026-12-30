@@ -89,9 +89,8 @@
             </h2>
 
             <div id="member-qr-print-area" class="mt-4 flex flex-col items-center text-center">
-                <div class="w-full max-w-[200px] rounded-2xl border border-zinc-100 bg-white p-4 dark:border-white/10 dark:bg-zinc-900 [&_svg]:h-full [&_svg]:w-full">
-                    {!! $qrSvg !!}
-                </div>
+                <x-live-qr :svg="$qrSvg" :url="route('member.qr.live')"
+                    class="w-full max-w-[200px] rounded-2xl border border-zinc-100 bg-white p-4 dark:border-white/10 [&_svg]:h-full [&_svg]:w-full" />
                 <p class="mt-3 text-xs text-zinc-500 dark:text-zinc-400">{{ $member->code }}</p>
             </div>
 
@@ -108,10 +107,6 @@
                         class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-zinc-200 px-4 py-3 text-sm font-semibold text-zinc-900 transition hover:bg-zinc-50 dark:border-white/15 dark:text-white dark:hover:bg-white/5">
                         {{ __('app.members.qr.download') }}
                     </a>
-                    <button type="button" onclick="window.print()"
-                        class="hidden flex-1 items-center justify-center gap-2 rounded-xl border border-zinc-200 px-4 py-3 text-sm font-semibold text-zinc-900 transition hover:bg-zinc-50 dark:border-white/15 dark:text-white dark:hover:bg-white/5 sm:inline-flex">
-                        {{ __('app.members.qr.print') }}
-                    </button>
                 </div>
                 <x-ui.install-app />
             </div>

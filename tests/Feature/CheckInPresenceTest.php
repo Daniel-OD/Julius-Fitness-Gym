@@ -18,6 +18,7 @@ use function Pest\Laravel\postJson;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
+    $this->actingAs(frontDeskUser());
     config(['app.timezone' => 'Europe/Bucharest']);
     Carbon::setTestNow(Carbon::parse('2026-06-02 12:00:00', 'Europe/Bucharest'));
     Helpers::setTestSettingsOverride([

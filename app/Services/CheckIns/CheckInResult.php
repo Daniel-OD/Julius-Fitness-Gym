@@ -28,7 +28,7 @@ final readonly class CheckInResult
     public function color(): string
     {
         return match ($this->result) {
-            'success' => 'green',
+            'success', 'checkout' => 'green',
             'grace_entry', 'already_present', 'rate_limited' => 'yellow',
             default => 'red',
         };

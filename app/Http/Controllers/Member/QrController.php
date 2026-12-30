@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Member;
 use App\Http\Controllers\Controller;
 use App\Models\Member;
 use App\Services\Members\MemberQrCodeService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
 
@@ -14,11 +15,18 @@ class QrController extends Controller
     {
         /** @var Member $member */
         $member = auth('member')->user();
-        $member->ensureCheckinToken();
-
-        $qrSvg = $qrCodeService->svgForMember($member);
+        $qrSvg = $qrCodeService->liveSvgForMember($member);
 
         return view('member.qr.show', compact('member', 'qrSvg'));
+    }
+
+    public function live(MemberQrCodeService $qrCodeService): JsonResponse
+    {
+        /** @var Member $member */
+        $member = auth('member')->user();
+
+        return response()->json($qrCodeService->livePayload($member))
+            ->header('Cache-Control', 'no-store');
     }
 
     public function download(MemberQrCodeService $qrCodeService): Response

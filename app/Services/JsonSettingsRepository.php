@@ -143,6 +143,9 @@ class JsonSettingsRepository implements SettingsRepository
             'require_active_subscription' => false,
             'auto_checkout_after_hours' => 3,
             'present_now_grace_minutes' => 15,
+            'kiosk_checkout' => true,
+            'kiosk_static_codes' => false,
+            'kiosk_photo' => false,
         ] as $key => $default) {
             if (! array_key_exists($key, $checkin)) {
                 $checkin[$key] = $default;
