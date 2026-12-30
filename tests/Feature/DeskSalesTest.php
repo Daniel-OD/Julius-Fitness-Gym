@@ -161,3 +161,19 @@ it('calls the number "Telefon" and words the photo field for a phone', function 
         ->assertMountedActionModalSee('Fă o poză sau alege una')
         ->assertMountedActionModalDontSee('Trage și plasează');
 });
+
+it('lays out the desk tiles with the most frequent first and closing the day apart', function (): void {
+    deskEmployee();
+
+    Livewire::test(OfficeQuickActionsWidget::class)
+        ->assertSeeInOrder([
+            __('app.reception.open_scanner'),
+            __('app.checkins.manual_checkin'),
+            __('app.desk.new'),
+            __('app.desk.sell'),
+            __('app.products.sell'),
+            __('app.desk.take'),
+            'jf-desk-closing',
+            __('app.closing.title'),
+        ], false);
+});
