@@ -120,7 +120,7 @@
         {{-- CARD 3: Invoices --}}
         <section class="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-zinc-950 lg:col-span-3">
             <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                {{ __('app.resources.invoices.plural') }}
+                {{ __('app.member_portal.payments') }}
             </h2>
 
             @if ($invoices->isEmpty())
@@ -143,7 +143,7 @@
                             @foreach ($invoices as $invoice)
                                 @php $paid = $invoiceIsPaid($invoice); @endphp
                                 <tr>
-                                    <td class="hidden py-3 pr-4 font-medium sm:table-cell">{{ $invoice->number ?? '—' }}</td>
+                                    <td class="hidden py-3 pr-4 font-medium sm:table-cell">{{ $invoice->isIssued() ? $invoice->number : '—' }}</td>
                                     <td class="py-3 pr-4 text-zinc-600 dark:text-zinc-300">
                                         {{ $invoice->date?->translatedFormat('d M Y') ?? '—' }}
                                     </td>
@@ -160,11 +160,13 @@
                                         </span>
                                     </td>
                                     <td class="py-3 text-right">
-                                        <a href="{{ route('member.invoices.pdf', $invoice) }}"
-                                            class="inline-flex min-h-11 min-w-11 items-center justify-end text-sm font-medium text-zinc-900 underline-offset-2 hover:underline dark:text-white">
-                                            <span class="sm:hidden">PDF</span>
-                                            <span class="hidden sm:inline">{{ __('app.member_portal.download_pdf') }}</span>
-                                        </a>
+                                        @if ($invoice->isIssued())
+                                            <a href="{{ route('member.invoices.pdf', $invoice) }}"
+                                                class="inline-flex min-h-11 min-w-11 items-center justify-end text-sm font-medium text-zinc-900 underline-offset-2 hover:underline dark:text-white">
+                                                <span class="sm:hidden">PDF</span>
+                                                <span class="hidden sm:inline">{{ __('app.member_portal.download_pdf') }}</span>
+                                            </a>
+                                        @endif
                                     </td>
                                 </tr>
                             @endforeach

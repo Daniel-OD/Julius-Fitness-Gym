@@ -29,7 +29,7 @@ function memberSubscription(Member $member, string $planName, int $startsIn, int
 
 function memberInvoice(Member $member, string $number): Invoice
 {
-    return Invoice::factory()->create([
+    return Invoice::factory()->issued()->create([
         'subscription_id' => memberSubscription($member, "Plan {$number}", -1, 29)->id,
         'number' => $number,
         'date' => today()->toDateString(),

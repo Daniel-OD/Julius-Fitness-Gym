@@ -41,4 +41,14 @@ class InvoiceFactory extends Factory
             'paid_amount' => $paidAmount,
         ];
     }
+
+    /**
+     * A record that became a real invoice.
+     */
+    public function issued(): static
+    {
+        return $this->afterCreating(
+            fn (Invoice $invoice) => Invoice::query()->whereKey($invoice->id)->update(['issued_at' => now()]) && $invoice->refresh(),
+        );
+    }
 }

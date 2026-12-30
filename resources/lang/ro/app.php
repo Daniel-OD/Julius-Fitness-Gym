@@ -219,6 +219,7 @@ return [
         ],
         'fields' => [
             'admin_guide_enabled' => 'Afișează ghidul administrator pe pagini',
+            'invoice_series' => 'Seria facturilor',
             'company_name' => 'Denumirea firmei',
             'company_cui' => 'CUI',
             'company_reg_com' => 'Număr Registrul Comerțului',
@@ -297,6 +298,7 @@ return [
             'press_enter_to_add' => 'Apasă Enter pentru a adăuga.',
             'type_category' => 'Tastează o categorie și apasă Enter.',
             'type_discount' => 'Tastează o reducere și apasă Enter.',
+            'invoice_series' => 'Pentru facturile emise la plățile online.',
             'tokens_invoice' => 'Tokeni disponibili: {member_name}, {invoice_number}, {gym_name}',
             'tokens_receipt' => 'Tokeni disponibili: {member_name}, {invoice_number}, {amount}, {gym_name}',
             'backup_path' => 'Introdu calea completă spre folderul sincronizat cu Google Drive sau iCloud.',
@@ -346,7 +348,9 @@ return [
         'erase' => 'Șterge datele personale',
         'erase_help' => 'Pentru o cerere GDPR. Se șterg telefonul, emailul, adresa, poza, data nașterii, datele de sănătate și contul. Numele și facturile rămân, cum cere legea contabilității. Nu se poate reveni.',
         'erased' => 'Datele personale au fost șterse.',
+        'document_issued' => 'Factură emisă',
         'missing' => [
+            'online_payment' => 'Factura se emite doar pentru o plată online',
             'invoice_number' => 'Număr factură',
             'invoice_date' => 'Data facturii',
             'subscription' => 'Abonament',
@@ -552,6 +556,7 @@ return [
         'subscription_badge_ok' => ':days zile rămase',
         'subscription_badge_soon' => 'Expiră în :days zile',
         'subscription_badge_urgent' => 'Doar :days zile rămase',
+        'payments' => 'Plăți',
         'no_invoices' => 'Nicio factură încă',
         'unpaid' => 'Neplătită',
         'download_pdf' => 'Descarcă PDF',
