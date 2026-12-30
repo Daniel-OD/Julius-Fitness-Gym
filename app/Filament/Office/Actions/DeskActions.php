@@ -187,6 +187,8 @@ final class DeskActions
             ->color('gray')
             ->extraAttributes(['class' => 'jf-desk-tile'])
             ->modalWidth('lg')
+            // A stray tap on a tablet must not throw away what was typed.
+            ->closeModalByClickingAway(false)
             ->modalSubmitActionLabel(__('app.desk.save'))
             ->visible(fn (): bool => self::allowed())
             ->authorize(fn (): bool => self::allowed());
