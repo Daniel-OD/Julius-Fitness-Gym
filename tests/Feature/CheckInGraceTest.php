@@ -22,6 +22,7 @@ use function Pest\Laravel\getJson;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
+    $this->actingAs(frontDeskUser());
     Helpers::setTestSettingsOverride([
         'checkin' => [
             'enabled' => true,

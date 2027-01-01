@@ -12,7 +12,7 @@ class CreateUser extends CreateRecord
     #[\Override]
     public function getTitle(): string
     {
-        return __('app.actions.new', ['resource' => UserResource::getModelLabel()]);
+        return __('app.actions.new', ['resource' => mb_strtolower(UserResource::getModelLabel())]);
     }
 
     #[\Override]

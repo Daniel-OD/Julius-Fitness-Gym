@@ -101,7 +101,7 @@
                     <button type="button" wire:key="product-{{ $product->id }}" wire:click="add({{ $product->id }})"
                         class="flex min-h-24 flex-col items-center justify-center gap-1 rounded-xl bg-white p-3 text-center shadow-sm ring-1 ring-gray-950/10 active:scale-95 dark:bg-white/5 dark:ring-white/10">
                         <span class="font-semibold leading-tight">{{ $product->name }}</span>
-                        <span class="text-primary-600 dark:text-primary-400">{{ \App\Helpers\Helpers::formatCurrency((float) $product->price) }}</span>
+                        <span class="text-primary-700 dark:text-primary-400">{{ \App\Helpers\Helpers::formatCurrency((float) $product->price) }}</span>
                         @if ($product->isRunningOut())
                             <span class="text-xs text-danger-600 dark:text-danger-400">{{ __('app.products.stock') }}: {{ $product->stock }}</span>
                         @endif

@@ -20,7 +20,7 @@ class ListEnquiries extends ListRecords
         return [
             CreateAction::make()
                 ->icon('heroicon-m-plus')
-                ->label(__('app.actions.new', ['resource' => EnquiryResource::getModelLabel()]))
+                ->label(__('app.actions.new', ['resource' => mb_strtolower(EnquiryResource::getModelLabel())]))
                 ->hidden(! Enquiry::exists()),
         ];
     }

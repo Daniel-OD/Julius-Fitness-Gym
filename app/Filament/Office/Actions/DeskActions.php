@@ -184,8 +184,11 @@ final class DeskActions
             ->label(__("app.desk.{$key}"))
             ->icon($icon)
             ->size('xl')
-            ->extraAttributes(['class' => 'w-full'])
+            ->color('gray')
+            ->extraAttributes(['class' => 'jf-desk-tile'])
             ->modalWidth('lg')
+            // A stray tap on a tablet must not throw away what was typed.
+            ->closeModalByClickingAway(false)
             ->modalSubmitActionLabel(__('app.desk.save'))
             ->visible(fn (): bool => self::allowed())
             ->authorize(fn (): bool => self::allowed());

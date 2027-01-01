@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CheckIn;
 use App\Models\Member;
 use App\Services\CheckIns\CheckInResult;
 use App\Services\CheckIns\CheckInService;
@@ -17,11 +18,15 @@ class CheckInController extends Controller
     ) {}
 
     /**
-     * Handle QR scan: validate token, decide outcome, record check-in.
-     * Returns JSON for external scanners; HTML view for mobile browsers.
+     * A member's QR link, opened by a signed-in staff phone camera. Anyone else
+     * records nothing: members could otherwise check in from home.
      */
     public function scan(Request $request, string $qrToken): JsonResponse|Response
     {
+        if (! $this->isStaff($request)) {
+            return $this->staffOnly($request);
+        }
+
         return $this->respond($request, $this->checkIns->recordScan($qrToken));
     }
 
@@ -33,6 +38,10 @@ class CheckInController extends Controller
      */
     public function checkout(Request $request, string $qrToken): JsonResponse|Response
     {
+        if (! $this->isStaff($request)) {
+            return $this->staffOnly($request);
+        }
+
         $member = Member::where('checkin_token', $qrToken)->first();
 
         if (! $member) {
@@ -57,6 +66,16 @@ class CheckInController extends Controller
             $member,
             $checkIn->durationMinutes(),
         );
+    }
+
+    private function isStaff(Request $request): bool
+    {
+        return $request->user('web')?->can('viewAny', CheckIn::class) ?? false;
+    }
+
+    private function staffOnly(Request $request): JsonResponse|Response
+    {
+        return $this->checkoutResponse($request, 'staff_only', __('app.checkin.show_at_gym'), 403);
     }
 
     private function checkoutResponse(

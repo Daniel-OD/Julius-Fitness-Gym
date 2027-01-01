@@ -11,6 +11,7 @@ it('ships a manifest that opens the member portal with icons that exist', functi
     $manifest = json_decode(file_get_contents(public_path('manifest.webmanifest')), true, flags: JSON_THROW_ON_ERROR);
 
     expect($manifest['start_url'])->toBe(route('member.dashboard', absolute: false))
+        ->and($manifest['scope'])->toBe('/member/')
         ->and($manifest['display'])->toBe('standalone');
 
     foreach ($manifest['icons'] as $icon) {

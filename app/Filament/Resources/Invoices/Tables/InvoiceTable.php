@@ -168,7 +168,7 @@ class InvoiceTable
             })
             ->emptyStateActions([
                 Action::make('create_subscription')
-                    ->label(__('app.actions.new', ['resource' => __('app.resources.subscriptions.singular')]))
+                    ->label(__('app.actions.new', ['resource' => mb_strtolower(__('app.resources.subscriptions.singular'))]))
                     ->url(fn (): string => route('filament.admin.resources.subscriptions.create'))
                     ->icon('heroicon-o-plus')
                     ->hidden(fn () => Subscription::exists()),

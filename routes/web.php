@@ -5,6 +5,7 @@ use App\Http\Controllers\CheckinController;
 use App\Http\Controllers\ClientPortalController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\KioskController;
 use App\Http\Controllers\Member\AuthController as MemberAuthController;
 use App\Http\Controllers\Member\DashboardController as MemberDashboardController;
 use App\Http\Controllers\Member\DataController as MemberDataController;
@@ -18,7 +19,10 @@ use App\Http\Controllers\MemberImportDownloadController;
 use App\Http\Controllers\MemberPhotoController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicLocaleController;
+use App\Http\Controllers\Reception\DeskScanController;
+use App\Http\Controllers\Reception\KioskSetupController;
 use App\Http\Controllers\Reception\ReceptionScanController;
+use App\Http\Controllers\StaffAppController;
 use App\Http\Middleware\EnsurePublicSignupOpen;
 use Illuminate\Support\Facades\Route;
 
@@ -35,6 +39,9 @@ Route::middleware('throttle:10,1')->group(function (): void {
 Route::get('/', HomeController::class)->name('home');
 Route::view('/confidentialitate', 'privacy')->name('privacy')->middleware(EnsurePublicSignupOpen::class);
 Route::get('/locale/{locale}', PublicLocaleController::class)->name('public.locale');
+
+// Where the installed staff app opens (public/staff.webmanifest).
+Route::get('/echipa', StaffAppController::class)->name('staff.app');
 
 // Signed, expiring links to member photos (no extension in the path, so PHP serves them).
 Route::get('/member-photo', MemberPhotoController::class)
@@ -58,7 +65,22 @@ Route::middleware(['auth', 'can:viewAny,App\Models\CheckIn'])
         Route::post('/scan', [ReceptionScanController::class, 'store'])
             ->middleware('throttle:120,1')
             ->name('scan.store');
+
+        // The USB reader, listened for on every staff page.
+        Route::post('/desk-scan', DeskScanController::class)
+            ->middleware('throttle:120,1')
+            ->name('desk-scan');
+
+        Route::get('/kiosk', [KioskSetupController::class, 'show'])->name('kiosk');
+        Route::post('/kiosk', [KioskSetupController::class, 'activate'])->name('kiosk.activate');
+        Route::delete('/kiosk', [KioskSetupController::class, 'deactivate'])->name('kiosk.deactivate');
     });
+
+// Self-service screen next to the QR reader. No account: only the activated device.
+Route::get('/kiosk', [KioskController::class, 'show'])->name('kiosk.show');
+Route::post('/kiosk/scan', [KioskController::class, 'store'])
+    ->middleware('throttle:60,1')
+    ->name('kiosk.scan');
 
 Route::prefix('member')->group(function (): void {
     Route::middleware('guest:member')->group(function (): void {
@@ -99,6 +121,9 @@ Route::prefix('member')->group(function (): void {
     Route::middleware(['member.auth', 'member.verified'])->group(function (): void {
         Route::get('dashboard', [MemberDashboardController::class, 'index'])->name('member.dashboard');
         Route::get('qr', [MemberQrController::class, 'show'])->name('member.qr.show');
+        Route::get('qr/live', [MemberQrController::class, 'live'])
+            ->middleware('throttle:30,1')
+            ->name('member.qr.live');
         Route::get('qr/download', [MemberQrController::class, 'download'])->name('member.qr.download');
         Route::get('invoices/{invoice}/pdf', [MemberInvoiceController::class, 'pdf'])->name('member.invoices.pdf');
         Route::get('password', [MemberPasswordController::class, 'edit'])->name('member.password.edit');
@@ -116,6 +141,7 @@ Route::middleware(['auth', 'verified', 'dashboard.access:client'])
     ->group(function (): void {
         Route::get('/', [ClientPortalController::class, 'index'])->name('dashboard');
         Route::get('/qr', [ClientPortalController::class, 'qr'])->name('qr');
+        Route::get('/qr/live', [ClientPortalController::class, 'liveQr'])->middleware('throttle:30,1')->name('qr.live');
     });
 
 Route::middleware('auth')->group(function () {

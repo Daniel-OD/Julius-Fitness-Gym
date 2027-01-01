@@ -27,11 +27,13 @@ use App\Filament\Resources\Users\UserResource;
 use App\Http\Middleware\EnforceFilamentPanelSession;
 use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\SetAppLocale;
+use App\Models\CheckIn;
 use App\Providers\Filament\Concerns\RegistersAdminStaffLoginRoute;
 use App\Support\AppLocale;
 use App\Support\Filament\InitialsAvatarProvider;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Enums\ThemeMode;
+use Filament\Facades\Filament;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -112,6 +114,14 @@ class AdminPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
             ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn (): View => view('filament.staff-app.head'),
+            )
+            ->renderHook(
+                PanelsRenderHook::BODY_END,
+                fn (): string => Filament::auth()->check() ? view('filament.staff-app.dialog')->render() : '',
+            )
+            ->renderHook(
                 PanelsRenderHook::SIMPLE_PAGE_START,
                 fn (): View => view('filament.auth.team-banner'),
                 scopes: Login::class,
@@ -149,6 +159,12 @@ class AdminPanelProvider extends PanelProvider
                 fn (): HtmlString => new HtmlString(Blade::render(
                     '@vite(\'resources/js/barcode-scanner.js\')<div id="barcode-scanner-labels" hidden data-hint="{{ __(\'app.products.scan_hint\') }}" data-close="{{ __(\'app.products.close\') }}" data-error="{{ __(\'app.products.camera_error\') }}"></div>'
                 )),
+            )
+            ->renderHook(
+                PanelsRenderHook::BODY_END,
+                fn (): string => Filament::auth()->user()?->can('viewAny', CheckIn::class)
+                    ? view('filament.desk-scanner')->render()
+                    : '',
             )
             ->renderHook(
                 PanelsRenderHook::BODY_END,

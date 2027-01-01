@@ -22,8 +22,8 @@ class ListPlans extends ListRecords
                 ->icon('heroicon-m-plus')
                 ->modalAlignment('center')
                 ->modalWidth('xl')
-                ->label(__('app.actions.new', ['resource' => PlanResource::getModelLabel()]))
-                ->modalHeading(__('app.actions.new', ['resource' => PlanResource::getModelLabel()]))
+                ->label(__('app.actions.new', ['resource' => mb_strtolower(PlanResource::getModelLabel())]))
+                ->modalHeading(__('app.actions.new', ['resource' => mb_strtolower(PlanResource::getModelLabel())]))
                 ->createAnother(false)
                 ->visible(Plan::exists()),
         ];

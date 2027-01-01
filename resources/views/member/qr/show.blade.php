@@ -31,9 +31,8 @@
     <div class="flex w-full flex-col items-center px-8"
         style="padding-top: max(4rem, env(safe-area-inset-top, 4rem)); padding-bottom: max(2rem, env(safe-area-inset-bottom, 2rem))">
 
-        <div class="w-full max-w-xs rounded-3xl bg-white p-5 shadow-2xl [&_svg]:h-full [&_svg]:w-full">
-            {!! $qrSvg !!}
-        </div>
+        <x-live-qr :svg="$qrSvg" :url="route('member.qr.live')"
+            class="w-full max-w-xs rounded-3xl bg-white p-5 shadow-2xl [&_svg]:h-full [&_svg]:w-full" />
 
         <p class="mt-5 text-lg font-semibold tracking-widest text-white/90">{{ $member->code }}</p>
         <p class="mt-1 text-sm text-white/50">{{ $member->name }}</p>

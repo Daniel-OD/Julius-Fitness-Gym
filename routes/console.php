@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Schedule;
 Schedule::command('gym:invoices --mark-overdue')->dailyAt('00:05');
 Schedule::command('gym:subscriptions')->dailyAt('00:10');
 Schedule::command('gym:subscription-expiry-notifications')->dailyAt('09:00');
+Schedule::command('gym:prune-personal-data')->dailyAt('03:00');
 
 // Daily backup — runs only when backup is enabled and trigger includes end-of-day
 (function (): void {

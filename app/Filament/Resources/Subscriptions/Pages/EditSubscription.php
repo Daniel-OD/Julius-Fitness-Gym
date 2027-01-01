@@ -21,7 +21,7 @@ class EditSubscription extends EditRecord
     #[\Override]
     public function getTitle(): string
     {
-        return __('app.actions.edit', ['resource' => SubscriptionResource::getModelLabel()]);
+        return __('app.actions.edit').': '.$this->getRecordTitle();
     }
 
     #[\Override]

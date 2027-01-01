@@ -15,6 +15,10 @@ use function Pest\Laravel\postJson;
 
 uses(RefreshDatabase::class);
 
+beforeEach(function (): void {
+    $this->actingAs(frontDeskUser());
+});
+
 // ─── helpers ────────────────────────────────────────────────────────────────
 
 function memberWithToken(?string $token = null): Member

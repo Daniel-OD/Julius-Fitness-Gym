@@ -17,8 +17,8 @@ class ListServices extends ListRecords
         return [
             CreateAction::make()
                 ->icon('heroicon-m-plus')
-                ->label(__('app.actions.new', ['resource' => ServiceResource::getModelLabel()]))
-                ->modalHeading(__('app.actions.new', ['resource' => ServiceResource::getModelLabel()]))
+                ->label(__('app.actions.new', ['resource' => mb_strtolower(ServiceResource::getModelLabel())]))
+                ->modalHeading(__('app.actions.new', ['resource' => mb_strtolower(ServiceResource::getModelLabel())]))
                 ->modalWidth('sm')
                 ->createAnother(false)
                 ->visible(Service::exists()),

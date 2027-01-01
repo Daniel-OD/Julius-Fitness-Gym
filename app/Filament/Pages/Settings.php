@@ -517,6 +517,15 @@ class Settings extends Page implements HasForms
                                 ->maxValue(120)
                                 ->default(15)
                                 ->helperText(__('app.settings.hints.present_now_grace_minutes')),
+                            Toggle::make('checkin.kiosk_checkout')
+                                ->label(__('app.settings.fields.kiosk_checkout'))
+                                ->helperText(__('app.settings.hints.kiosk_checkout')),
+                            Toggle::make('checkin.kiosk_photo')
+                                ->label(__('app.settings.fields.kiosk_photo'))
+                                ->helperText(__('app.settings.hints.kiosk_photo')),
+                            Toggle::make('checkin.kiosk_static_codes')
+                                ->label(__('app.settings.fields.kiosk_static_codes'))
+                                ->helperText(__('app.settings.hints.kiosk_static_codes')),
                         ]),
                 ]);
     }

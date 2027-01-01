@@ -14,6 +14,7 @@ use function Pest\Laravel\get;
 it('publishes the privacy policy and links it from the home and sign-up pages', function (): void {
     get(route('privacy'))->assertOk()
         ->assertSee('J2016000080315')
+        ->assertSee('Supraveghere video')
         ->assertDontSee('sănătate');
     get(route('home'))->assertOk()->assertSee(route('privacy'));
     get(route('member.register'))->assertOk()->assertSee(route('privacy'));

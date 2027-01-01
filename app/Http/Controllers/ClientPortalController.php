@@ -9,6 +9,7 @@ use App\Services\Members\MemberQrCodeService;
 use App\Services\Members\MemberSubscriptionAccessService;
 use App\Support\AppConfig;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\View\View;
@@ -42,6 +43,16 @@ class ClientPortalController extends Controller
         return view('client.qr', $this->portalData($member));
     }
 
+    public function liveQr(): JsonResponse
+    {
+        $member = $this->resolveLinkedMember(auth()->user());
+
+        abort_unless($member !== null, 404);
+
+        return response()->json($this->qrCodeService->livePayload($member))
+            ->header('Cache-Control', 'no-store');
+    }
+
     private function resolveLinkedMember(?User $user): ?Member
     {
         if ($user === null) {
@@ -62,7 +73,7 @@ class ClientPortalController extends Controller
             'member' => $member,
             'access' => $this->subscriptionAccess->forMember($member),
             'activeSubscription' => $this->activeSubscription($member),
-            'qrSvg' => $this->qrCodeService->svgForMember($member),
+            'qrSvg' => $this->qrCodeService->liveSvgForMember($member),
             'recentCheckIns' => $member->checkIns()
                 ->latest('checked_in_at')
                 ->limit(10)
