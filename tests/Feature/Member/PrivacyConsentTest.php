@@ -7,6 +7,7 @@ use Database\Seeders\ClientRoleSeeder;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\get;
+use function Pest\Laravel\getJson;
 use function Pest\Laravel\post;
 
 function registrationWithoutConsent(): array
@@ -40,15 +41,12 @@ it('asks a member added at reception to agree at the first login', function (): 
         'email' => 'receptie@example.com', 'password' => null, 'email_verified_at' => null, 'privacy_accepted_at' => null,
     ]);
 
-    $this->followingRedirects()
-        ->post(app(MemberPasswordSetupLink::class)->for($member), [
-            'password' => 'parola-de-test-123',
-            'password_confirmation' => 'parola-de-test-123',
-        ])
-        ->assertOk()
-        ->assertSee(__('app.member_data.consent_title'));
+    post(app(MemberPasswordSetupLink::class)->for($member), [
+        'password' => 'parola-de-test-123',
+        'password_confirmation' => 'parola-de-test-123',
+    ])->assertRedirect('/member/dashboard');
 
-    $this->followRedirects = false;
+    get(route('member.privacy-consent'))->assertOk()->assertSee(__('app.member_data.consent_title'));
 
     foreach (['member.dashboard', 'member.qr.show', 'member.plans', 'member.password.edit'] as $page) {
         get(route($page))->assertRedirect(route('member.privacy-consent'));
@@ -68,7 +66,7 @@ it('leaves the privacy rights and logout open before the agreement', function ()
 
     actingAs($member, 'member')->get(route('member.data'))->assertOk();
     get(route('member.data.download'))->assertOk();
-    $this->getJson(route('member.qr.live'))->assertForbidden();
+    getJson(route('member.qr.live'))->assertForbidden();
     post(route('member.logout'))->assertRedirect();
 });
 
