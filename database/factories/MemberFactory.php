@@ -34,6 +34,7 @@ class MemberFactory extends Factory
             'source' => $this->faker->randomElement(['promotions', 'referral', 'online']),
             'goal' => $this->faker->randomElement(['fitness', 'weight loss', 'muscle gain']),
             'status' => $this->faker->randomElement(['active', 'inactive']),
+            'privacy_accepted_at' => now(),
         ];
     }
 }

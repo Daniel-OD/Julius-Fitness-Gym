@@ -37,7 +37,8 @@ class RegisterController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', 'unique:members'],
             'contact' => ['required', 'string', 'max:20'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
+            'privacy' => ['accepted'],
+        ], ['privacy.accepted' => __('app.member_data.consent_required')]);
 
         if ($validator->fails()) {
             throw new ValidationException($validator)
@@ -53,6 +54,8 @@ class RegisterController extends Controller
             'password' => $validated['password'],
             'status' => Status::Inactive,
         ]);
+
+        $member->forceFill(['privacy_accepted_at' => now()])->save();
 
         event(new Registered($member));
 

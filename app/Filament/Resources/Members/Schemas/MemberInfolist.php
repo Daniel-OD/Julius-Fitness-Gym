@@ -77,6 +77,10 @@ class MemberInfolist
                                     ->formatStateUsing(fn (string $state): string => self::optionLabel('goal', $state))
                                     ->label(__('app.fields.goal'))
                                     ->placeholder(__('app.placeholders.na')),
+                                TextEntry::make('privacy_accepted_at')
+                                    ->label(__('app.member_data.consent_date'))
+                                    ->dateTime('d-m-Y H:i')
+                                    ->placeholder(__('app.member_data.consent_missing')),
                             ])->columnSpan(4)->columns(3),
                     ])->columns(5),
                 Section::make(__('app.ui.location'))

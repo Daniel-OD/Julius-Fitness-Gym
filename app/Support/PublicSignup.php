@@ -3,8 +3,7 @@
 namespace App\Support;
 
 /**
- * Online sign-up and the privacy page stay closed on the live site until the
- * GDPR text is final. `PUBLIC_SIGNUP=true|false` overrides the per-host default.
+ * Online sign-up stays closed on the live site until the GDPR text is final. `PUBLIC_SIGNUP=true|false` overrides the per-host default.
  */
 class PublicSignup
 {

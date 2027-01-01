@@ -5,7 +5,7 @@ use App\Models\Member;
 use function Pest\Laravel\get;
 use function Pest\Laravel\post;
 
-it('closes sign-up and the privacy page on the live site', function (string $url): void {
+it('closes sign-up but not the privacy page on the live site', function (string $url): void {
     config(['app.url' => $url]);
 
     get(route('member.register'))->assertRedirect(route('member.login'));
@@ -15,12 +15,13 @@ it('closes sign-up and the privacy page on the live site', function (string $url
         'contact' => '0700000000',
         'password' => 'parola-de-test-123',
         'password_confirmation' => 'parola-de-test-123',
+        'privacy' => '1',
     ])->assertNotFound();
-    get(route('privacy'))->assertRedirect(route('member.login'));
+    get(route('privacy'))->assertOk();
 
     foreach (['home', 'member.login'] as $page) {
         get(route($page))->assertOk()
-            ->assertDontSee('/confidentialitate')
+            ->assertSee('/confidentialitate')
             ->assertDontSee('/member/register');
     }
 
@@ -41,5 +42,5 @@ it('follows the override when one is set', function (): void {
 
     config(['app.url' => 'https://beta.juliusgym.ro', 'app.public_signup' => false]);
 
-    get(route('privacy'))->assertRedirect(route('member.login'));
+    get(route('member.register'))->assertRedirect(route('member.login'));
 });

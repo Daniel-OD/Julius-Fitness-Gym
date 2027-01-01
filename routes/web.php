@@ -12,6 +12,7 @@ use App\Http\Controllers\Member\DataController as MemberDataController;
 use App\Http\Controllers\Member\ForgotPasswordController;
 use App\Http\Controllers\Member\InvoiceController as MemberInvoiceController;
 use App\Http\Controllers\Member\PasswordController as MemberPasswordController;
+use App\Http\Controllers\Member\PrivacyConsentController;
 use App\Http\Controllers\Member\QrController as MemberQrController;
 use App\Http\Controllers\Member\SetPasswordController;
 use App\Http\Controllers\MemberController;
@@ -23,7 +24,6 @@ use App\Http\Controllers\Reception\DeskScanController;
 use App\Http\Controllers\Reception\KioskSetupController;
 use App\Http\Controllers\Reception\ReceptionScanController;
 use App\Http\Controllers\StaffAppController;
-use App\Http\Middleware\EnsurePublicSignupOpen;
 use Illuminate\Support\Facades\Route;
 
 // Legacy Breeze login URL — staff use /staff/login (Filament).
@@ -37,7 +37,7 @@ Route::middleware('throttle:10,1')->group(function (): void {
 });
 
 Route::get('/', HomeController::class)->name('home');
-Route::view('/confidentialitate', 'privacy')->name('privacy')->middleware(EnsurePublicSignupOpen::class);
+Route::view('/confidentialitate', 'privacy')->name('privacy');
 Route::get('/locale/{locale}', PublicLocaleController::class)->name('public.locale');
 
 // Where the installed staff app opens (public/staff.webmanifest).
@@ -119,6 +119,11 @@ Route::prefix('member')->group(function (): void {
     });
 
     Route::middleware(['member.auth', 'member.verified'])->group(function (): void {
+        Route::get('privacy-consent', [PrivacyConsentController::class, 'show'])->name('member.privacy-consent');
+        Route::post('privacy-consent', [PrivacyConsentController::class, 'store'])->name('member.privacy-consent.store');
+    });
+
+    Route::middleware(['member.auth', 'member.verified', 'privacy.accepted'])->group(function (): void {
         Route::get('dashboard', [MemberDashboardController::class, 'index'])->name('member.dashboard');
         Route::get('qr', [MemberQrController::class, 'show'])->name('member.qr.show');
         Route::get('qr/live', [MemberQrController::class, 'live'])
@@ -139,9 +144,14 @@ Route::middleware(['auth', 'verified', 'dashboard.access:client'])
     ->prefix('client')
     ->name('client.')
     ->group(function (): void {
-        Route::get('/', [ClientPortalController::class, 'index'])->name('dashboard');
-        Route::get('/qr', [ClientPortalController::class, 'qr'])->name('qr');
-        Route::get('/qr/live', [ClientPortalController::class, 'liveQr'])->middleware('throttle:30,1')->name('qr.live');
+        Route::get('/privacy-consent', [PrivacyConsentController::class, 'show'])->name('privacy-consent');
+        Route::post('/privacy-consent', [PrivacyConsentController::class, 'store'])->name('privacy-consent.store');
+
+        Route::middleware('privacy.accepted:client')->group(function (): void {
+            Route::get('/', [ClientPortalController::class, 'index'])->name('dashboard');
+            Route::get('/qr', [ClientPortalController::class, 'qr'])->name('qr');
+            Route::get('/qr/live', [ClientPortalController::class, 'liveQr'])->middleware('throttle:30,1')->name('qr.live');
+        });
     });
 
 Route::middleware('auth')->group(function () {
