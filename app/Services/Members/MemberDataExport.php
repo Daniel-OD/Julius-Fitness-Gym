@@ -35,6 +35,7 @@ class MemberDataExport
                 'dob' => $member->dob?->toDateString(),
                 'created_at' => $member->created_at?->toDateTimeString(),
                 'email_verified_at' => $member->email_verified_at?->toDateTimeString(),
+                'privacy_accepted_at' => $member->privacy_accepted_at?->toDateTimeString(),
                 'deletion_requested_at' => $member->deletion_requested_at?->toDateTimeString(),
                 // No longer collected, but shown while an older record still holds it.
                 ...array_filter(['health_issue' => $member->health_issue]),

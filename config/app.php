@@ -79,7 +79,7 @@ return [
 
     'locale' => env('APP_LOCALE', 'en'),
 
-    // Online sign-up and privacy page; null follows the host (see App\Support\PublicSignup).
+    // Online sign-up; null follows the host (see App\Support\PublicSignup).
     'public_signup' => env('PUBLIC_SIGNUP'),
 
     'supported_locales' => ['en', 'ro'],

@@ -48,6 +48,7 @@ use Illuminate\Support\Str;
  * @property int|null $user_id
  * @property string|null $last_checkin_at
  * @property Carbon|null $deletion_requested_at
+ * @property Carbon|null $privacy_accepted_at
  */
 #[Fillable([
     'photo', 'name', 'email', 'password', 'contact',
@@ -77,6 +78,7 @@ class Member extends Authenticatable implements MustVerifyEmail
             'dob' => 'date',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'privacy_accepted_at' => 'datetime',
             'status' => Status::class,
         ];
     }

@@ -19,7 +19,7 @@ Route::prefix('member')->name('member.')->group(function (): void {
             ->middleware('throttle:6,1')
             ->name('verification.resend');
 
-        Route::middleware('member.verified')->group(function (): void {
+        Route::middleware(['member.verified', 'privacy.accepted'])->group(function (): void {
             Route::get('/plans', [MemberPlanController::class, 'index'])->name('plans');
             Route::post('/plans/{plan}', [MemberPlanController::class, 'select'])->name('plans.select');
         });

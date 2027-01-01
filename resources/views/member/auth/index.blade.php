@@ -169,25 +169,22 @@
                                 class="block w-full rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-base text-zinc-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-white/10 dark:bg-zinc-950 dark:text-white dark:focus:border-brand-400 dark:focus:ring-brand-400" />
                         </div>
 
+                        <x-member.privacy-checkbox />
+
                         <x-ui.button type="submit" variant="primary" size="md" class="w-full">
                             {{ __('app.member.auth.create_account') }}
                         </x-ui.button>
-
-                        <p class="text-center text-sm text-zinc-500 dark:text-zinc-400">
-                            {{ __('app.member_data.register_notice') }}
-                            <a href="{{ route('privacy') }}" class="underline">{{ __('app.member_data.privacy_link') }}</a>
-                        </p>
                     </form>
                 </div>
             @endif
         </div>
     </div>
 
-    @if ($signupOpen)
-        <p class="mt-4 text-center text-sm">
-            <a href="{{ route('privacy') }}" class="inline-flex min-h-11 items-center px-2 text-zinc-500 underline dark:text-zinc-400">{{ __('app.member_data.privacy_link') }}</a>
-        </p>
+    <p class="mt-4 text-center text-sm">
+        <a href="{{ route('privacy') }}" class="inline-flex min-h-11 items-center px-2 text-zinc-500 underline dark:text-zinc-400">{{ __('app.member_data.privacy_link') }}</a>
+    </p>
 
+    @if ($signupOpen)
         <x-ui.email-confirm-dialog id="confirm-register-email" :confirm-label="__('app.member_portal.confirm_email_register')" />
     @endif
 </x-layouts.minimal>
