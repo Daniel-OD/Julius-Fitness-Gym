@@ -5,10 +5,10 @@
 <x-layouts.minimal title="Politica de confidențialitate">
     <article lang="ro" class="space-y-4 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 [&_h1]:text-2xl [&_h1]:font-bold [&_h2]:pt-3 [&_h2]:text-lg [&_h2]:font-semibold [&_li]:ml-5 [&_li]:list-disc [&_a]:underline">
         <h1>Politica de confidențialitate</h1>
-        <p><strong>Proiect de text</strong>, în curs de verificare. Ultima actualizare: 30.12.2026.</p>
+        <p><strong>Proiect de text</strong>, în curs de verificare. Ultima actualizare: 02.01.2027.</p>
 
         <h2>Cine suntem</h2>
-        <p>FITGYM DIAMANU S.R.L., CUI 35587227, nr. în registrul comerțului J2016000080315, cu sediul în Str. Wesselényi Miklós 2, Jibou, administrează Julius Fitness Gym (Str. Tudor Vladimirescu 2, Jibou) și este operatorul datelor tale.</p>
+        <p>FITGYM DIAMANU S.R.L., CUI 35587227, nr. în registrul comerțului J2016000080315, cu sediul în Str. Wesselényi Miklós nr. 2, Jibou, Sălaj, administrează Julius Fitness Gym (la aceeași adresă) și este operatorul datelor tale.</p>
         <p>Pentru orice cerere despre date ne poți scrie la <a href="mailto:contact@juliusgym.ro">contact@juliusgym.ro</a> {!! $confirm('testarea adresei') !!}, poți cere la recepție sau ne poți trimite o scrisoare la sediu.</p>
 
         <h2>Ce date prelucrăm, de ce și în ce temei</h2>
