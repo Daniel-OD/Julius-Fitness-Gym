@@ -6,8 +6,10 @@ use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Models\Member;
 use App\Models\User;
 use App\Services\Auth\TwoStepAdministration;
+use Filament\Actions\Testing\TestAction;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
+use Filament\Auth\MultiFactor\Pages\SetUpRequiredMultiFactorAuthentication;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -33,6 +35,15 @@ it('sends staff without a code app to set one up', function (): void {
         ->assertRedirect('/admin/multi-factor-authentication/set-up');
 
     $this->get('/admin/multi-factor-authentication/set-up')->assertOk();
+});
+
+it('explains the setup for iPhone and Android', function (): void {
+    $this->actingAs(adminPanelUser());
+
+    Livewire::test(SetUpRequiredMultiFactorAuthentication::class)
+        ->mountAction(TestAction::make('setUpAppAuthentication')->schemaComponent(schema: 'content'))
+        ->assertMountedActionModalSee(__('app.two_step.help.iphone.title'))
+        ->assertMountedActionModalSee(__('app.two_step.help.android.title'));
 });
 
 it('sends front-desk staff to set one up too', function (): void {

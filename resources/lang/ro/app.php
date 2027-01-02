@@ -1428,6 +1428,30 @@ return [
         'sign_out' => 'Deconectează',
         'sign_out_confirm' => 'Colegul este deconectat de pe toate dispozitivele. Poate intra din nou cu parola și codul lui.',
         'sign_out_done' => 'Colegul a fost deconectat',
+        'help' => [
+            'intro' => 'Ai nevoie de o aplicație de coduri pe telefon. Apasă pe telefonul tău ca să vezi pașii.',
+            'iphone' => [
+                'title' => 'Am iPhone',
+                'steps' => [
+                    'Nu instalezi nimic: aplicația Parole este deja pe telefon.',
+                    'Deschide Camera și îndreapt-o spre codul QR de mai jos, apoi atinge mesajul care apare.',
+                    'Alege contul juliusgym.ro. Dacă nu îl ai în listă, creează unul nou.',
+                    'Scrie mai jos codul din 6 cifre care apare pe telefon.',
+                ],
+                'same_phone' => 'Ai pagina deschisă chiar pe iPhone? Ține apăsat pe codul QR și alege adăugarea codului de verificare în Parole.',
+            ],
+            'android' => [
+                'title' => 'Am Android',
+                'steps' => [
+                    'Instalează Google Authenticator din Google Play și deschide-l.',
+                    'Atinge +, apoi opțiunea de scanare a unui cod QR.',
+                    'Îndreaptă telefonul spre codul QR de mai jos.',
+                    'Scrie mai jos codul din 6 cifre care apare în aplicație.',
+                ],
+                'same_phone' => 'Ai pagina deschisă chiar pe telefon? Copiază codul scris sub codul QR, apoi în aplicație atinge + și alege introducerea unei chei de configurare. La nume scrie Julius Gym.',
+                'download' => 'Descarcă Google Authenticator',
+            ],
+        ],
         'last_change' => ':change, de :name, :date',
         'changes' => [
             'reset' => 'Resetat',

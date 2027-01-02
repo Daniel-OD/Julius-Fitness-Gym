@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Auth\ForcePasswordChange;
 use App\Filament\Auth\Login;
+use App\Filament\Auth\StaffAppAuthentication;
 use App\Filament\Auth\TwoStepSettings;
 use App\Filament\Office\Pages\CloseDay;
 use App\Filament\Office\Pages\Dashboard as OfficeDashboard;
@@ -34,7 +35,6 @@ use App\Providers\Filament\Concerns\RegistersAdminStaffLoginRoute;
 use App\Support\AppLocale;
 use App\Support\Filament\InitialsAvatarProvider;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
-use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Enums\ThemeMode;
 use Filament\Facades\Filament;
 use Filament\Http\Middleware\Authenticate;
@@ -88,7 +88,7 @@ class AdminPanelProvider extends PanelProvider
             ->passwordReset()
             ->profile(TwoStepSettings::class)
             ->multiFactorAuthentication([
-                AppAuthentication::make()
+                StaffAppAuthentication::make()
                     ->brandName('Julius Fitness Gym')
                     ->recoverable(),
             ], isRequired: true)

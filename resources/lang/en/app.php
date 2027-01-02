@@ -1428,6 +1428,30 @@ return [
         'sign_out' => 'Sign out everywhere',
         'sign_out_confirm' => 'Your colleague is signed out on every device. They can sign in again with their password and code.',
         'sign_out_done' => 'Your colleague was signed out',
+        'help' => [
+            'intro' => 'You need a code app on your phone. Tap your phone to see the steps.',
+            'iphone' => [
+                'title' => 'I have an iPhone',
+                'steps' => [
+                    'There is nothing to install: the Passwords app is already on the phone.',
+                    'Open the Camera, point it at the QR code below and tap the message that appears.',
+                    'Choose the juliusgym.ro account. If it is not in the list, create a new one.',
+                    'Type the 6-digit code from the phone below.',
+                ],
+                'same_phone' => 'Is this page open on the iPhone itself? Touch and hold the QR code, then choose to add the verification code in Passwords.',
+            ],
+            'android' => [
+                'title' => 'I have an Android phone',
+                'steps' => [
+                    'Install Google Authenticator from Google Play and open it.',
+                    'Tap +, then the option to scan a QR code.',
+                    'Point the phone at the QR code below.',
+                    'Type the 6-digit code from the app below.',
+                ],
+                'same_phone' => 'Is this page open on the phone itself? Copy the code written under the QR code, then tap + in the app and choose to enter a setup key. For the name, type Julius Gym.',
+                'download' => 'Get Google Authenticator',
+            ],
+        ],
         'last_change' => ':change by :name, :date',
         'changes' => [
             'reset' => 'Reset',
