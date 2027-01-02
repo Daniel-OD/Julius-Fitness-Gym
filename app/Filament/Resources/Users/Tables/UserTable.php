@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources\Users\Tables;
 
-use App\Filament\Resources\Users\Actions\TwoStepActions;
 use App\Filament\Resources\Users\Actions\ResetUserPasswordAction;
+use App\Filament\Resources\Users\Actions\TwoStepActions;
 use App\Models\User;
 use App\Support\InitialsAvatar;
 use App\Support\TwoStepStatus;

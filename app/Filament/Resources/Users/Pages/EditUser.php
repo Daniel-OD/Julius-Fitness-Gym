@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources\Users\Pages;
 
-use App\Filament\Resources\Users\Actions\TwoStepActions;
 use App\Filament\Resources\Users\Actions\ResetUserPasswordAction;
+use App\Filament\Resources\Users\Actions\TwoStepActions;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\User;
 use Filament\Actions\ActionGroup;
