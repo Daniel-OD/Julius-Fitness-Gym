@@ -1425,7 +1425,7 @@ return [
         'enable' => 'Reactivează 2FA',
         'enable_confirm' => 'La următoarea pagină deschisă, colegul va configura aplicația de coduri.',
         'enable_done' => '2FA a fost reactivat',
-        'sign_out' => 'Deconectează de peste tot',
+        'sign_out' => 'Deconectează',
         'sign_out_confirm' => 'Colegul este deconectat de pe toate dispozitivele. Poate intra din nou cu parola și codul lui.',
         'sign_out_done' => 'Colegul a fost deconectat',
         'last_change' => ':change, de :name, :date',
