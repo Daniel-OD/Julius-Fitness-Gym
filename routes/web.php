@@ -38,6 +38,9 @@ Route::middleware('throttle:10,1')->group(function (): void {
 
 Route::get('/', HomeController::class)->name('home');
 Route::view('/confidentialitate', 'privacy')->name('privacy');
+Route::get('/sitemap.xml', fn () => response()
+    ->view('sitemap', ['urls' => [route('home'), route('privacy')]])
+    ->header('Content-Type', 'application/xml'))->name('sitemap');
 Route::get('/locale/{locale}', PublicLocaleController::class)->name('public.locale');
 
 // Where the installed staff app opens (public/staff.webmanifest).

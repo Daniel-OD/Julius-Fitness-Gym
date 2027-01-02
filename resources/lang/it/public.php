@@ -2,8 +2,8 @@
 
 return [
     'meta' => [
-        'title' => 'Julius Fitness Gym',
-        'description' => 'Julius Fitness Gym — forza, condizionamento e corsi di gruppo. Unisciti oggi.',
+        'title' => 'Julius Fitness Gym – palestra a Jibou, Romania',
+        'description' => 'Palestra a Jibou, Sălaj: attrezzi, allenamento di forza, corsi di gruppo e personal trainer. Aperta lunedì–venerdì 07:00–22:00 e sabato 07:00–16:00.',
     ],
 
     'locales' => [
@@ -33,7 +33,7 @@ return [
     ],
 
     'hero' => [
-        'eyebrow' => 'Julius Fitness Gym',
+        'eyebrow' => 'Palestra a Jibou',
         'title_train' => 'Allenati.',
         'title_transform' => 'Trasformatevi.',
         'subtitle' => 'Forza. Condizionamento. Community. La palestra dove ogni ripetizione conta.',
@@ -88,12 +88,12 @@ return [
         'rows' => [
             [
                 'days' => 'Lunedì – Venerdì',
-                'hours' => '08:00 – 22:00',
+                'hours' => '07:00 – 22:00',
                 'note' => 'Palestra + corsi mattina e sera',
             ],
             [
                 'days' => 'Sabato',
-                'hours' => '08:00 – 16:00',
+                'hours' => '07:00 – 16:00',
                 'note' => 'Accesso alla sala',
             ],
             [
@@ -123,6 +123,7 @@ return [
         'subtitle' => 'Crea il tuo account o vieni a trovarci. Il primo passo è il più difficile.',
         'subtitle_closed' => 'Vieni a trovarci o chiamaci. Il primo passo è il più difficile.',
         'call_us' => 'Chiamaci',
+        'view_map' => 'Vedi sulla mappa',
     ],
 
     'footer' => [
@@ -132,8 +133,8 @@ return [
         'privacy' => 'Privacy',
         'hours_title' => 'Orari',
         'hours' => [
-            'weekdays' => 'Lun–Ven: 08:00 – 22:00',
-            'saturday' => 'Sab: 08:00 – 16:00',
+            'weekdays' => 'Lun–Ven: 07:00 – 22:00',
+            'saturday' => 'Sab: 07:00 – 16:00',
             'sunday' => 'Dom: chiuso',
         ],
     ],

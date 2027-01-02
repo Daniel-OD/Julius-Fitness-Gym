@@ -114,8 +114,8 @@ it('links to the gym social pages in the footer', function (): void {
 it('shows the current opening hours', function (): void {
     get(route('home'))
         ->assertOk()
-        ->assertSee('08:00 – 22:00')
-        ->assertSee('08:00 – 16:00')
+        ->assertSee('07:00 – 22:00')
+        ->assertSee('07:00 – 16:00')
         ->assertSee('Dum: închis')
         ->assertDontSee('23:00')
         ->assertDontSee('Deschis zilnic');

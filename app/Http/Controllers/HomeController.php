@@ -3,9 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\Status;
-use App\Helpers\Helpers;
 use App\Models\Plan;
-use App\Support\Data;
 use Illuminate\View\View;
 
 class HomeController extends Controller
@@ -26,7 +24,6 @@ class HomeController extends Controller
         return view('home', [
             'plans' => $plans,
             'highlightPlanId' => $highlightPlanId,
-            'gymPhone' => trim(Data::string(data_get(Helpers::getSettings(), 'general.gym_contact', ''))),
         ]);
     }
 }
