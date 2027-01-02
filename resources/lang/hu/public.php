@@ -2,8 +2,8 @@
 
 return [
     'meta' => [
-        'title' => 'Julius Fitness Gym',
-        'description' => 'Julius Fitness Gym — erő, állóképesség és csoportos órák. Csatlakozz ma.',
+        'title' => 'Julius Fitness Gym – edzőterem Zsibón',
+        'description' => 'Edzőterem Zsibón (Jibou), Szilágy megyében: gépek, erőedzés, csoportos órák és személyi edzés. Nyitva hétfő–péntek 07:00–22:00, szombat 07:00–16:00.',
     ],
 
     'locales' => [
@@ -33,7 +33,7 @@ return [
     ],
 
     'hero' => [
-        'eyebrow' => 'Julius Fitness Gym',
+        'eyebrow' => 'Edzőterem Zsibón',
         'title_train' => 'Edződj.',
         'title_transform' => 'Változtass.',
         'subtitle' => 'Erő. Állóképesség. Közösség. Az edzőterem, ahol minden ismétlés számít.',
@@ -88,12 +88,12 @@ return [
         'rows' => [
             [
                 'days' => 'Hétfő – Péntek',
-                'hours' => '08:00 – 22:00',
+                'hours' => '07:00 – 22:00',
                 'note' => 'Terem + reggeli és esti órák',
             ],
             [
                 'days' => 'Szombat',
-                'hours' => '08:00 – 16:00',
+                'hours' => '07:00 – 16:00',
                 'note' => 'Terembelépés',
             ],
             [
@@ -123,6 +123,7 @@ return [
         'subtitle' => 'Hozd létre a fiókodat, vagy látogass el hozzánk. Az első lépés a legnehezebb.',
         'subtitle_closed' => 'Látogass el hozzánk vagy hívj fel minket. Az első lépés a legnehezebb.',
         'call_us' => 'Hívj minket',
+        'view_map' => 'Megnyitás térképen',
     ],
 
     'footer' => [
@@ -132,8 +133,8 @@ return [
         'privacy' => 'Adatvédelem',
         'hours_title' => 'Nyitvatartás',
         'hours' => [
-            'weekdays' => 'H–P: 08:00 – 22:00',
-            'saturday' => 'Szo: 08:00 – 16:00',
+            'weekdays' => 'H–P: 07:00 – 22:00',
+            'saturday' => 'Szo: 07:00 – 16:00',
             'sunday' => 'V: zárva',
         ],
     ],

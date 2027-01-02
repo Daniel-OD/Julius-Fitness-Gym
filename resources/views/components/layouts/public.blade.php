@@ -10,7 +10,9 @@
 <head>
     <x-layouts.partials.head-meta
         :title="$title ?? __('public.meta.title')"
-        :description="$description ?? __('public.meta.description')" />
+        :description="$description ?? __('public.meta.description')"
+        :canonical="url('/')" />
+    <script type="application/ld+json">{!! json_encode(\App\Support\GymProfile::structuredData(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
@@ -135,6 +137,7 @@
                     <p class="mt-4 max-w-xs text-sm leading-relaxed text-zinc-600 dark:text-white/55">
                         {{ __('public.footer.tagline') }}
                     </p>
+                    <p class="mt-4 max-w-xs text-sm leading-relaxed text-zinc-600 dark:text-white/55">{{ \App\Support\GymProfile::address() }}</p>
                     <ul class="mt-4 flex gap-2">
                         <li>
                             <a href="https://www.facebook.com/JuliusFitnessGym/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"

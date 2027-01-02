@@ -217,12 +217,16 @@
             <p class="mx-auto mt-5 max-w-lg text-lg text-zinc-600 dark:text-white/50">
                 {{ __($hasQr ? 'public.cta.member_subtitle' : (\App\Support\PublicSignup::open() ? 'public.cta.subtitle' : 'public.cta.subtitle_closed')) }}
             </p>
+            <p class="mt-6 text-base font-medium text-zinc-900 dark:text-white">
+                {{ \App\Support\GymProfile::address() }}<br>
+                <a href="{{ \App\Support\GymProfile::mapUrl() }}" target="_blank" rel="noopener noreferrer"
+                    class="text-brand-700 underline underline-offset-4 dark:text-brand-400">{{ __('public.cta.view_map') }}</a>
+            </p>
             <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
                 <x-ui.button :href="$hasQr ? route('member.dashboard') : $plansSectionHref" variant="primary" size="lg">
                     {{ __($hasQr ? 'public.nav.portal' : 'public.plans.cta_now') }}
                 </x-ui.button>
-                {{-- The setting may hold several numbers, written as "first / second". --}}
-                @foreach (preg_split('~\s+/\s+|\s*[,;]\s*~', $gymPhone, -1, PREG_SPLIT_NO_EMPTY) as $phone)
+                @foreach (\App\Support\GymProfile::phones() as $phone)
                     <x-ui.button :href="'tel:'.preg_replace('/[^0-9+]/', '', $phone)" variant="secondary" size="lg">
                         {{ __('public.cta.call_us') }}: {{ $phone }}
                     </x-ui.button>

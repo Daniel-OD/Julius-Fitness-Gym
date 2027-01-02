@@ -2,8 +2,8 @@
 
 return [
     'meta' => [
-        'title' => 'Julius Fitness Gym',
-        'description' => 'Julius Fitness Gym — forță, condiționare și clase de grup. Alătură-te azi.',
+        'title' => 'Julius Fitness Gym – sală de fitness în Jibou',
+        'description' => 'Sală de fitness în Jibou, Sălaj: aparate, antrenament de forță, clase de grup și antrenor personal. Deschis luni–vineri 07:00–22:00 și sâmbătă 07:00–16:00.',
     ],
 
     'locales' => [
@@ -33,7 +33,7 @@ return [
     ],
 
     'hero' => [
-        'eyebrow' => 'Julius Fitness Gym',
+        'eyebrow' => 'Sală de fitness în Jibou',
         'title_train' => 'Antrenează.',
         'title_transform' => 'Transformă.',
         'subtitle' => 'Forță. Condiționare. Comunitate. Sala unde fiecare repetiție contează.',
@@ -90,12 +90,12 @@ return [
         'rows' => [
             [
                 'days' => 'Luni – Vineri',
-                'hours' => '08:00 – 22:00',
+                'hours' => '07:00 – 22:00',
                 'note' => 'Sală + clase dimineața și seara',
             ],
             [
                 'days' => 'Sâmbătă',
-                'hours' => '08:00 – 16:00',
+                'hours' => '07:00 – 16:00',
                 'note' => 'Acces sală',
             ],
             [
@@ -125,6 +125,7 @@ return [
         'subtitle' => 'Creează-ți contul sau vino la o vizită. Primul pas e cel mai greu.',
         'subtitle_closed' => 'Vino la o vizită sau sună-ne. Primul pas e cel mai greu.',
         'call_us' => 'Sună-ne',
+        'view_map' => 'Vezi pe hartă',
         'member_title' => 'Ne vedem la sală',
         'member_subtitle' => 'Ai o întrebare? Sună-ne sau întreabă la recepție.',
     ],
@@ -154,8 +155,8 @@ return [
         'privacy' => 'Confidențialitate',
         'hours_title' => 'Program',
         'hours' => [
-            'weekdays' => 'Lun–Vin: 08:00 – 22:00',
-            'saturday' => 'Sâm: 08:00 – 16:00',
+            'weekdays' => 'Lun–Vin: 07:00 – 22:00',
+            'saturday' => 'Sâm: 07:00 – 16:00',
             'sunday' => 'Dum: închis',
         ],
     ],

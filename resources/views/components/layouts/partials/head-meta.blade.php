@@ -1,6 +1,8 @@
 @props([
     'title' => null,
     'description' => null,
+    // The public address of the page; set only on pages meant for search engines.
+    'canonical' => null,
 ])
 
 <meta charset="utf-8">
@@ -15,6 +17,21 @@
 
 @if ($description)
     <meta name="description" content="{{ $description }}">
+@endif
+
+@if ($canonical)
+    <link rel="canonical" href="{{ $canonical }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Julius Fitness Gym">
+    <meta property="og:url" content="{{ $canonical }}">
+    <meta property="og:title" content="{{ $title }}">
+    @if ($description)
+        <meta property="og:description" content="{{ $description }}">
+    @endif
+    <meta property="og:image" content="{{ asset('images/app/share.png') }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
 @endif
 
 <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">

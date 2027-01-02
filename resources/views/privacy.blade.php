@@ -1,4 +1,4 @@
-<x-layouts.minimal title="Politica de confidențialitate">
+<x-layouts.minimal title="Politica de confidențialitate – Julius Fitness Gym" description="Ce date personale folosește Julius Fitness Gym din Jibou, cât le păstrează și ce drepturi ai." :canonical="route('privacy')">
     <article lang="ro" class="space-y-4 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 [&_h1]:text-2xl [&_h1]:font-bold [&_h2]:pt-3 [&_h2]:text-lg [&_h2]:font-semibold [&_li]:ml-5 [&_li]:list-disc [&_a]:underline">
         <h1>Politica de confidențialitate</h1>
         <p>Ultima actualizare: 02.01.2027.</p>
