@@ -38,7 +38,6 @@ final class Studio
             'author' => self::author(),
             'slug' => self::slug(),
             'product' => (string) config('studio.product', 'julius-fitness-gym'),
-            'repository' => self::repository(),
             'ref' => (string) config('studio.ref', 'dod-jfg-2026'),
         ];
     }
@@ -52,7 +51,6 @@ final class Studio
             'X-Built-By' => self::author(),
             'X-Studio-Slug' => self::slug(),
             'X-Studio-Product' => (string) config('studio.product', 'julius-fitness-gym'),
-            'X-Studio-Repository' => self::repository(),
         ];
     }
 }
