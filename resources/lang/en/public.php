@@ -2,8 +2,8 @@
 
 return [
     'meta' => [
-        'title' => 'Julius Fitness Gym',
-        'description' => 'Julius Fitness Gym — strength, conditioning, and group classes. Join today.',
+        'title' => 'Julius Fitness Gym – gym in Jibou, Romania',
+        'description' => 'Gym in Jibou, Sălaj: equipment, strength training, group classes and personal training. Open Monday–Friday 07:00–22:00 and Saturday 07:00–16:00.',
     ],
 
     'locales' => [
@@ -33,7 +33,7 @@ return [
     ],
 
     'hero' => [
-        'eyebrow' => 'Julius Fitness Gym',
+        'eyebrow' => 'Gym in Jibou',
         'title_train' => 'Train.',
         'title_transform' => 'Transform.',
         'subtitle' => 'Strength. Conditioning. Community. The gym where every rep counts.',
@@ -90,12 +90,12 @@ return [
         'rows' => [
             [
                 'days' => 'Monday – Friday',
-                'hours' => '08:00 – 22:00',
+                'hours' => '07:00 – 22:00',
                 'note' => 'Gym + morning and evening classes',
             ],
             [
                 'days' => 'Saturday',
-                'hours' => '08:00 – 16:00',
+                'hours' => '07:00 – 16:00',
                 'note' => 'Gym access',
             ],
             [
@@ -125,6 +125,7 @@ return [
         'subtitle' => 'Create your account or drop in for a visit. The first step is the hardest.',
         'subtitle_closed' => 'Come for a visit or give us a call. The first step is the hardest.',
         'call_us' => 'Call us',
+        'view_map' => 'View on map',
         'member_title' => 'See you at the gym',
         'member_subtitle' => 'Have a question? Call us or ask at the front desk.',
     ],
@@ -154,8 +155,8 @@ return [
         'privacy' => 'Privacy',
         'hours_title' => 'Hours',
         'hours' => [
-            'weekdays' => 'Mon–Fri: 08:00 – 22:00',
-            'saturday' => 'Sat: 08:00 – 16:00',
+            'weekdays' => 'Mon–Fri: 07:00 – 22:00',
+            'saturday' => 'Sat: 07:00 – 16:00',
             'sunday' => 'Sun: closed',
         ],
     ],

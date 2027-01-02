@@ -1,12 +1,14 @@
 @props([
     'title' => null,
+    'description' => null,
+    'canonical' => null,
 ])
 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full scroll-smooth">
 
 <head>
-    <x-layouts.partials.head-meta :title="$title" />
+    <x-layouts.partials.head-meta :title="$title" :description="$description" :canonical="$canonical" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
