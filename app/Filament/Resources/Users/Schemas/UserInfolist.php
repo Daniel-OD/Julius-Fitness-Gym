@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Users\Schemas;
 use App\Enums\Status;
 use App\Models\User;
 use App\Support\InitialsAvatar;
+use App\Support\TwoStepStatus;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Group;
@@ -62,6 +63,13 @@ class UserInfolist
                                         fn ($state): string => Str::headline($state)
                                     )
                                     ->badge(),
+                                TextEntry::make('two_step')
+                                    ->label(__('app.two_step.title'))
+                                    ->state(fn (User $record): string => TwoStepStatus::label($record))
+                                    ->color(fn (User $record): string => TwoStepStatus::color($record))
+                                    ->helperText(fn (User $record): ?string => TwoStepStatus::lastChange($record))
+                                    ->badge()
+                                    ->hidden(fn (User $record): bool => $record->isClientOnly()),
                             ])->columnSpan(4)->columns(3),
                     ])->columns(5),
                 Section::make(__('app.ui.location'))

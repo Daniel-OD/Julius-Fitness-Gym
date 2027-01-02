@@ -2,10 +2,11 @@
 
 namespace App\Filament\Resources\Users\Tables;
 
-use App\Filament\Resources\Users\Actions\ResetTwoStepAction;
+use App\Filament\Resources\Users\Actions\TwoStepActions;
 use App\Filament\Resources\Users\Actions\ResetUserPasswordAction;
 use App\Models\User;
 use App\Support\InitialsAvatar;
+use App\Support\TwoStepStatus;
 use Carbon\Carbon;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -73,6 +74,12 @@ class UserTable
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('status')
                     ->label(__('app.fields.status'))
+                    ->badge(),
+                TextColumn::make('two_step')
+                    ->label('2FA')
+                    ->state(fn (User $record): ?string => $record->isClientOnly() ? null : TwoStepStatus::label($record))
+                    ->color(fn (User $record): string => TwoStepStatus::color($record))
+                    ->placeholder(__('app.placeholders.dash'))
                     ->badge(),
             ])
             ->emptyStateIcon('heroicon-o-users')
@@ -189,7 +196,7 @@ class UserTable
                         ViewAction::make(),
                         EditAction::make(),
                         ResetUserPasswordAction::make(),
-                        ResetTwoStepAction::make(),
+                        ...TwoStepActions::all(),
                         DeleteAction::make(),
                         RestoreAction::make(),
                     ])->dropdown(false),

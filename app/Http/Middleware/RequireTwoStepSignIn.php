@@ -22,7 +22,8 @@ class RequireTwoStepSignIn extends EnsureMultiFactorAuthenticationIsEnabled
         $user = $request->user();
 
         // A temporary password is replaced first. Portal clients only reach a panel for that.
-        if ($user instanceof User && ($user->must_change_password || $user->isClientOnly())) {
+        // An administrator can also excuse a colleague, for a while or until further notice.
+        if ($user instanceof User && ($user->must_change_password || $user->isClientOnly() || $user->isTwoStepExempt())) {
             return $next($request);
         }
 

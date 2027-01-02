@@ -47,6 +47,11 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $email_verified_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property bool $two_step_exempt
+ * @property Carbon|null $two_step_exempt_until
+ * @property string|null $two_step_last_change
+ * @property string|null $two_step_changed_by
+ * @property Carbon|null $two_step_changed_at
  */
 #[Fillable([
     'photo',
@@ -84,6 +89,9 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
             'dob' => 'date',
             'status' => Status::class,
             'must_change_password' => 'boolean',
+            'two_step_exempt' => 'boolean',
+            'two_step_exempt_until' => 'datetime',
+            'two_step_changed_at' => 'datetime',
         ];
     }
 
@@ -129,6 +137,15 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     public function hasTwoStepSignIn(): bool
     {
         return filled($this->getAppAuthenticationSecret());
+    }
+
+    /**
+     * An administrator allowed this colleague to sign in with the password alone.
+     */
+    public function isTwoStepExempt(): bool
+    {
+        return $this->two_step_exempt
+            && ($this->two_step_exempt_until === null || $this->two_step_exempt_until->isFuture());
     }
 
     public function resetTwoStepSignIn(): void

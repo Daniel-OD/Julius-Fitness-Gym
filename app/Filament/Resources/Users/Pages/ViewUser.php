@@ -2,10 +2,11 @@
 
 namespace App\Filament\Resources\Users\Pages;
 
-use App\Filament\Resources\Users\Actions\ResetTwoStepAction;
+use App\Filament\Resources\Users\Actions\TwoStepActions;
 use App\Filament\Resources\Users\Actions\ResetUserPasswordAction;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\User;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
@@ -32,7 +33,11 @@ class ViewUser extends ViewRecord
         return [
             EditAction::make(),
             ResetUserPasswordAction::make()->color('gray'),
-            ResetTwoStepAction::make()->color('gray'),
+            ActionGroup::make(TwoStepActions::all())
+                ->label('2FA')
+                ->icon('heroicon-o-device-phone-mobile')
+                ->color('gray')
+                ->button(),
             DeleteAction::make(),
         ];
     }
