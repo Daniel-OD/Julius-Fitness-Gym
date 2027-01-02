@@ -127,4 +127,16 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Two-step sign-in for staff
+    |--------------------------------------------------------------------------
+    |
+    | Administrators and employees must set up a code app. Turned off only in
+    | the automated tests that are about something else.
+    |
+    */
+
+    'staff_two_step_required' => (bool) env('STAFF_TWO_STEP_REQUIRED', true),
+
 ];

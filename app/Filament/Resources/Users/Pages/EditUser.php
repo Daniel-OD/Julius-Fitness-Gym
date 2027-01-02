@@ -3,8 +3,10 @@
 namespace App\Filament\Resources\Users\Pages;
 
 use App\Filament\Resources\Users\Actions\ResetUserPasswordAction;
+use App\Filament\Resources\Users\Actions\TwoStepActions;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\User;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\RestoreAction;
@@ -30,6 +32,11 @@ class EditUser extends EditRecord
         return [
             ViewAction::make(),
             ResetUserPasswordAction::make()->color('gray'),
+            ActionGroup::make(TwoStepActions::all())
+                ->label('2FA')
+                ->icon('heroicon-o-device-phone-mobile')
+                ->color('gray')
+                ->button(),
             DeleteAction::make(),
             ForceDeleteAction::make(),
             RestoreAction::make(),

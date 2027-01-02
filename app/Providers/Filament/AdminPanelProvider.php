@@ -4,6 +4,8 @@ namespace App\Providers\Filament;
 
 use App\Filament\Auth\ForcePasswordChange;
 use App\Filament\Auth\Login;
+use App\Filament\Auth\StaffAppAuthentication;
+use App\Filament\Auth\TwoStepSettings;
 use App\Filament\Office\Pages\CloseDay;
 use App\Filament\Office\Pages\Dashboard as OfficeDashboard;
 use App\Filament\Office\Pages\SellProducts;
@@ -26,6 +28,7 @@ use App\Filament\Resources\Subscriptions\SubscriptionResource;
 use App\Filament\Resources\Users\UserResource;
 use App\Http\Middleware\EnforceFilamentPanelSession;
 use App\Http\Middleware\RequirePasswordChange;
+use App\Http\Middleware\RequireTwoStepSignIn;
 use App\Http\Middleware\SetAppLocale;
 use App\Models\CheckIn;
 use App\Providers\Filament\Concerns\RegistersAdminStaffLoginRoute;
@@ -83,6 +86,13 @@ class AdminPanelProvider extends PanelProvider
     {
         return $panel
             ->passwordReset()
+            ->profile(TwoStepSettings::class)
+            ->multiFactorAuthentication([
+                StaffAppAuthentication::make()
+                    ->brandName('Julius Fitness Gym')
+                    ->recoverable(),
+            ], isRequired: true)
+            ->multiFactorAuthenticationRequiredMiddlewareName(RequireTwoStepSignIn::class)
             ->brandName('Julius Fitness Gym')
             ->defaultAvatarProvider(InitialsAvatarProvider::class)
             ->unsavedChangesAlerts()
