@@ -8,6 +8,7 @@ use App\Http\Middleware\EnsureMemberIsAuthenticated;
 use App\Http\Middleware\EnsurePrivacyAccepted;
 use App\Http\Middleware\ForceJsonResponse;
 use App\Http\Middleware\Member\EnsureEmailIsVerified;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetAppLocale;
 use App\Http\Middleware\SignOutDeactivatedUser;
 use Illuminate\Foundation\Application;
@@ -54,6 +55,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->append([
             AppendStudioSignature::class,
+            SecurityHeaders::class,
         ]);
 
         $middleware->redirectGuestsTo(function (Request $request): string {
