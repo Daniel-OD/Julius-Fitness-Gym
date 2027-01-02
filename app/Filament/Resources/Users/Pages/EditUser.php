@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users\Pages;
 
+use App\Filament\Resources\Users\Actions\ResetTwoStepAction;
 use App\Filament\Resources\Users\Actions\ResetUserPasswordAction;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\User;
@@ -30,6 +31,7 @@ class EditUser extends EditRecord
         return [
             ViewAction::make(),
             ResetUserPasswordAction::make()->color('gray'),
+            ResetTwoStepAction::make()->color('gray'),
             DeleteAction::make(),
             ForceDeleteAction::make(),
             RestoreAction::make(),

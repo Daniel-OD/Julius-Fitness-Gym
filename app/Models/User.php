@@ -6,6 +6,10 @@ use App\Enums\Status;
 use App\Filament\Auth\ForcePasswordChange;
 use App\Filament\Auth\Login;
 use Database\Factories\UserFactory;
+use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthentication;
+use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthenticationRecovery;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
 use Filament\Facades\Filament;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasAvatar;
@@ -63,10 +67,10 @@ use Spatie\Permission\Traits\HasRoles;
     'password',
     'remember_token',
 ])]
-class User extends Authenticatable implements FilamentUser, HasAvatar
+class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery, HasAvatar
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, HasRoles, Notifiable, SoftDeletes;
+    use HasApiTokens, HasFactory, HasRoles, InteractsWithAppAuthentication, InteractsWithAppAuthenticationRecovery, Notifiable, SoftDeletes;
 
     /**
      * @return array<string, string>
@@ -120,6 +124,18 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
     public function getFilamentAvatarUrl(): ?string
     {
         return $this->photo ? Storage::disk('public')->url((string) $this->photo) : null;
+    }
+
+    public function hasTwoStepSignIn(): bool
+    {
+        return filled($this->getAppAuthenticationSecret());
+    }
+
+    public function resetTwoStepSignIn(): void
+    {
+        $this->app_authentication_secret = null;
+        $this->app_authentication_recovery_codes = null;
+        $this->save();
     }
 
     public function canAccessPanel(Panel $panel): bool

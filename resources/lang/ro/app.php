@@ -1403,4 +1403,11 @@ return [
         'invoice' => 'Factura {invoice_number} - {status}',
         'receipt' => 'Plată primită - {invoice_number}',
     ],
+
+    'two_step' => [
+        'title' => 'Autentificare în doi pași',
+        'reset' => 'Resetează codul din telefon',
+        'reset_confirm' => 'Colegul își va configura din nou aplicația de coduri la următoarea intrare. Folosește doar dacă și-a pierdut telefonul și codurile de rezervă.',
+        'reset_done' => 'Codul din telefon a fost resetat',
+    ],
 ];

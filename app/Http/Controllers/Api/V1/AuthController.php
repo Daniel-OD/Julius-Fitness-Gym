@@ -7,6 +7,7 @@ use App\Http\Requests\Api\V1\Auth\LoginRequest;
 use App\Http\Resources\V1\UserResource;
 use App\Models\User;
 use App\Support\Data;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -41,6 +42,12 @@ class AuthController extends ApiController
             ]);
         }
 
+        if ($user->hasTwoStepSignIn() && ! $this->passesTwoStep($user, Data::string($request->input('code')))) {
+            throw ValidationException::withMessages([
+                'code' => ['Enter the code from your authenticator app or a recovery code.'],
+            ]);
+        }
+
         $deviceName = Data::string($request->input('device_name')) ?: Data::string($request->userAgent(), 'api');
         $deviceName = mb_substr($deviceName, 0, 255);
 
@@ -53,6 +60,18 @@ class AuthController extends ApiController
             'token_type' => 'Bearer',
             'user' => new UserResource($user),
         ]);
+    }
+
+    private function passesTwoStep(User $user, string $code): bool
+    {
+        if ($code === '') {
+            return false;
+        }
+
+        $app = AppAuthentication::make();
+
+        return $app->verifyCode($code, $user->getAppAuthenticationSecret(), shouldPreventCodeReuse: true)
+            || $app->verifyRecoveryCode($code, $user);
     }
 
     /**

@@ -1403,4 +1403,11 @@ return [
         'invoice' => 'Invoice {invoice_number} - {status}',
         'receipt' => 'Payment received - {invoice_number}',
     ],
+
+    'two_step' => [
+        'title' => 'Two-step sign-in',
+        'reset' => 'Reset phone code',
+        'reset_confirm' => 'Your colleague will set up the code app again at the next sign-in. Use this only if they lost their phone and recovery codes.',
+        'reset_done' => 'Phone code reset',
+    ],
 ];
